@@ -1,178 +1,239 @@
-// The live panel of one session: big rotating QR, class code, countdown, live list and the End button.
-// Two things keep it fresh: we ask the server for a new QR when the old one runs out,
-// and we listen to /sessions/:id/live (Server-Sent Events) so every check-in appears at once.
+// One session's panel (spec S6, ADR-011). Live: tabs "QR code" and "Roster". Ended (Past sessions): Roster only.
+// The list stays fresh through /sessions/:id/live (Server-Sent Events): every scan appears at once.
+// Roster changes are a draft until "Save attendance" (confirm with counts). Leaving with unsaved changes asks
+// Save / Discard / Stay: for Back, End session, sidebar links and closing the browser tab.
+// Saving uses POST /sessions/:id/manual once per changed row; one bulk call (API D1) can replace that later.
 import { useEffect, useState } from 'react'
-import { api, ApiError } from '../lib/api'
+import { useNavigate } from 'react-router-dom'
+import { api } from '../lib/api'
+import { useAuth } from '../auth/AuthContext'
+import { roleLabels } from '../lib/labels'
 import { Button } from './Button'
+import { Modal } from './Modal'
+import { PageHeader } from './PageHeader'
+import { ErrorCard, Skeleton } from './States'
+import { Tabs } from './Tabs'
+import { useToast } from './Toast'
+import { QrPanel } from './live/QrPanel'
+import { Roster, type Draft } from './live/Roster'
+import type { Snapshot, Status } from './live/types'
 
-type Status = 'PRESENT' | 'LATE' | 'ABSENT' | 'LEAVE'
-type Row = { userId: number; name: string; code: string | null; status: Status | null; method: string | null; checkedInAt: string | null }
-type Snapshot = {
-  session: { id: number; classCode: string; status: 'LIVE' | 'ENDED'; isGate: boolean }
-  rows: Row[]
-  counts: { total: number; present: number; late: number; absent: number; leave: number; notYet: number }
-}
-type Qr = { svg: string; secondsLeft: number; classCode: string }
-
-const BADGE: Record<Status, string> = {
-  PRESENT: 'bg-green-100 text-green-700',
-  LATE: 'bg-amber-100 text-amber-700',
-  ABSENT: 'bg-red-100 text-danger',
-  LEAVE: 'bg-primary-light text-primary',
-}
+type Pending = { kind: 'back' } | { kind: 'end' } | { kind: 'link'; href: string } | null
 
 export function LiveSession({ id, className, onClose }: { id: number; className: string; onClose: () => void }) {
-  const [snap, setSnap] = useState<Snapshot | null>(null)
-  const [qr, setQr] = useState<Qr | null>(null)
-  const [left, setLeft] = useState(0)
-  const [error, setError] = useState('')
-  const [ending, setEnding] = useState(false)
-  const ended = snap?.session.status === 'ENDED'
+  const { user } = useAuth()
+  const toast = useToast()
+  const navigate = useNavigate()
+  const labels = roleLabels(user!.org.type)
 
-  // Live list: the browser keeps one connection open and the server pushes a new snapshot on every change.
+  const [snap, setSnap] = useState<Snapshot | null>(null)
+  const [lost, setLost] = useState(false) // live connection dropped (the browser reconnects by itself)
+  const [mode, setMode] = useState<'QR' | 'ROSTER'>(() => (localStorage.getItem('markit.liveMode') as 'QR' | 'ROSTER') ?? 'QR')
+  const [draft, setDraft] = useState<Draft>({})
+  const [confirmSave, setConfirmSave] = useState(false)
+  const [saving, setSaving] = useState(false)
+  const [pending, setPending] = useState<Pending>(null) // what to do after the unsaved-changes dialog
+  const [confirmEnd, setConfirmEnd] = useState(false)
+  const [ending, setEnding] = useState(false)
+  const [now, setNow] = useState(() => Date.now())
+
+  const ended = snap?.session.status === 'ENDED'
+  const dirty = Object.keys(draft).length
+
+  // Live list via Server-Sent Events.
   useEffect(() => {
     const source = new EventSource(`/api/sessions/${id}/live`)
-    source.onmessage = (e) => setSnap(JSON.parse(e.data))
+    source.onmessage = (e) => { setSnap(JSON.parse(e.data)); setLost(false) }
+    source.onerror = () => setLost(true)
     return () => source.close()
   }, [id])
 
-  // Rotating QR: fetch a new one just after the current one expires. Stops once the session has ended.
+  // "Live for 12:30" timer
   useEffect(() => {
-    if (ended) return
-    let timer: ReturnType<typeof setTimeout>
-    let stopped = false
-    const load = async () => {
-      try {
-        const r = await api<Qr>(`/sessions/${id}/qr`)
-        if (stopped) return
-        setQr(r)
-        setLeft(r.secondsLeft)
-        timer = setTimeout(load, r.secondsLeft * 1000 + 300)
-      } catch (e) {
-        if (!stopped && !(e instanceof ApiError && e.status === 409)) setError((e as Error).message)
-      }
-    }
-    load()
-    return () => {
-      stopped = true
-      clearTimeout(timer)
-    }
-  }, [id, ended])
-
-  // Countdown number under the QR
-  useEffect(() => {
-    const t = setInterval(() => setLeft((s) => Math.max(0, s - 1)), 1000)
+    const t = setInterval(() => setNow(Date.now()), 1000)
     return () => clearInterval(t)
   }, [])
 
+  useEffect(() => localStorage.setItem('markit.liveMode', mode), [mode])
+
+  // Unsaved-changes guard: browser tab close / reload ...
+  useEffect(() => {
+    if (!dirty) return
+    const onUnload = (e: BeforeUnloadEvent) => e.preventDefault()
+    window.addEventListener('beforeunload', onUnload)
+    return () => window.removeEventListener('beforeunload', onUnload)
+  }, [dirty])
+
+  // ... and clicks on in-app links (sidebar, tab bar) while there are unsaved changes.
+  useEffect(() => {
+    if (!dirty) return
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as HTMLElement).closest('a[href]') as HTMLAnchorElement | null
+      if (!a || a.target === '_blank' || a.origin !== location.origin) return
+      e.preventDefault()
+      e.stopPropagation()
+      setPending({ kind: 'link', href: a.pathname + a.search })
+    }
+    document.addEventListener('click', onClick, true)
+    return () => document.removeEventListener('click', onClick, true)
+  }, [dirty])
+
+  // Counts as they will be after saving (saved status, overridden by the draft).
+  const rows = snap?.rows ?? []
+  const effective = rows.map((r) => draft[r.userId] ?? r.status)
+  const count = (s: Status) => effective.filter((x) => x === s).length
+
+  async function save(): Promise<boolean> {
+    setSaving(true)
+    const entries = Object.entries(draft)
+    let failed = 0
+    const left: Draft = {}
+    for (const [userId, status] of entries) {
+      try {
+        await api(`/sessions/${id}/manual`, 'POST', { userId: Number(userId), status })
+      } catch {
+        failed++
+        left[Number(userId)] = status
+      }
+    }
+    setSaving(false)
+    setConfirmSave(false)
+    setDraft(left) // keep only what failed, so nothing is lost
+    if (failed) {
+      toast.error(`Couldn't save ${failed} of ${entries.length} changes. They are still here.`)
+      return false
+    }
+    toast.success('Attendance saved')
+    return true
+  }
+
+  function runPending(p: Pending) {
+    setPending(null)
+    if (!p) return
+    if (p.kind === 'back') onClose()
+    if (p.kind === 'end') setConfirmEnd(true)
+    if (p.kind === 'link') navigate(p.href)
+  }
+
   async function end() {
-    if (!window.confirm('End this session? Everyone who has not checked in will be marked absent.')) return
     setEnding(true)
     try {
       await api(`/sessions/${id}/end`, 'POST')
+      setConfirmEnd(false)
+      toast.success(`${className} ended`)
     } catch (e) {
-      setError((e as Error).message)
+      toast.error((e as Error).message)
     } finally {
       setEnding(false)
     }
   }
 
-  async function mark(userId: number, status: Status) {
-    try {
-      await api(`/sessions/${id}/manual`, 'POST', { userId, status })
-    } catch (e) {
-      setError((e as Error).message)
-    }
+  const header = (
+    <PageHeader
+      title={ended ? className : 'Live session'}
+      subtitle={snap ? [
+        ended ? `Ended ${new Date(snap.session.endsAt ?? snap.session.startsAt).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}` : className,
+        `Started ${new Date(snap.session.startsAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}${snap.session.isGate ? ' · Kiosk gate session' : ''}`,
+      ] : [className]}
+      actions={<>
+        {snap && !ended && <LiveFor since={snap.session.startsAt} now={now} />}
+        <Button block={false} variant="secondary" onClick={() => (dirty ? setPending({ kind: 'back' }) : onClose())}>Back</Button>
+        {snap && !ended && (
+          <Button block={false} variant="danger" onClick={() => (dirty ? setPending({ kind: 'end' }) : setConfirmEnd(true))}>End session</Button>
+        )}
+      </>}
+    />
+  )
+
+  if (!snap) {
+    return (
+      <div className="flex flex-col gap-6">
+        {header}
+        {lost ? <ErrorCard title="Couldn't open this session" reason="The live connection failed. It retries by itself." />
+          : <Skeleton className="h-[480px] rounded-2xl" />}
+      </div>
+    )
   }
 
-  const c = snap?.counts
   return (
-    <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h2 className="text-xl font-bold">
-            {className}
-            {snap?.session.isGate && <span className="ml-2 rounded bg-canvas px-2 py-0.5 text-xs font-medium text-muted">Gate</span>}
-          </h2>
-          <p className="text-sm text-muted">{ended ? 'Session ended' : 'Live now'}</p>
-        </div>
-        <div className="flex gap-3">
-          <button onClick={onClose} className="cursor-pointer rounded-lg border border-line bg-white px-4 py-2.5 text-sm font-semibold">
-            Back
-          </button>
-          {!ended && (
-            <Button loading={ending} onClick={end} className="!w-auto !bg-danger">
-              End session
-            </Button>
-          )}
-        </div>
-      </div>
+    <div className={`flex flex-col gap-6 ${dirty ? 'pb-24' : ''}`}>
+      {header}
 
-      {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-danger">{error}</p>}
+      {lost && <p role="status" className="self-start rounded-md bg-surface-muted px-2.5 py-1 text-xs font-medium text-muted">Reconnecting…</p>}
 
-      <div className="grid gap-6 lg:grid-cols-[320px_1fr]">
-        {!ended && (
-          <div className="flex flex-col items-center gap-3 rounded-xl border border-line bg-white p-6">
-            {qr ? (
-              <div className="w-full max-w-[260px]" dangerouslySetInnerHTML={{ __html: qr.svg }} />
-            ) : (
-              <div className="size-[260px] animate-pulse rounded-lg bg-canvas" />
-            )}
-            <p className="text-xs text-muted">New QR in {left}s</p>
-            <div className="text-center">
-              <p className="text-xs text-muted">Or type this class code</p>
-              <p className="text-3xl font-bold tracking-[0.25em]">{snap?.session.classCode ?? qr?.classCode ?? '······'}</p>
+      {!ended && (
+        <Tabs label="Marking mode" value={mode} onChange={setMode}
+          items={[{ value: 'QR', label: 'QR code' }, { value: 'ROSTER', label: 'Roster' }]} />
+      )}
+
+      {!ended && mode === 'QR' ? (
+        <QrPanel snap={snap} onManual={() => setMode('ROSTER')} />
+      ) : (
+        <Roster rows={rows} draft={draft} onChange={setDraft} memberLabel={labels.MEMBER.one} />
+      )}
+
+      {/* Sticky save bar: counts after saving + unsaved count + Discard / Save */}
+      {dirty > 0 && (
+        <div className="fixed inset-x-0 bottom-0 z-20 border-t border-line bg-white/95 backdrop-blur md:left-[248px]">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-8 py-3 max-md:px-4">
+            <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm tabular-nums">
+              <span><b className="text-success">{count('PRESENT')}</b> Present</span>
+              <span><b className="text-warning">{count('LATE')}</b> Late</span>
+              <span><b className="text-danger">{count('ABSENT')}</b> Absent</span>
+              <span><b className="text-leave">{count('LEAVE')}</b> Leave</span>
+            </div>
+            <span className="text-sm font-semibold text-primary tabular-nums">
+              {dirty} unsaved {dirty === 1 ? 'change' : 'changes'}
+            </span>
+            <div className="ml-auto flex gap-3">
+              <Button block={false} variant="secondary" onClick={() => setDraft({})}>Discard</Button>
+              <Button block={false} onClick={() => setConfirmSave(true)}>Save attendance</Button>
             </div>
           </div>
-        )}
-
-        <div className="flex flex-col gap-4 rounded-xl border border-line bg-white p-6">
-          {c && (
-            <div className="flex flex-wrap gap-2 text-sm">
-              <Count label="Present" n={c.present} cls={BADGE.PRESENT} />
-              <Count label="Late" n={c.late} cls={BADGE.LATE} />
-              <Count label="Absent" n={c.absent} cls={BADGE.ABSENT} />
-              <Count label="Leave" n={c.leave} cls={BADGE.LEAVE} />
-              <Count label="Not yet" n={c.notYet} cls="bg-canvas text-muted" />
-            </div>
-          )}
-          <ul className="divide-y divide-line">
-            {snap?.rows.map((r) => (
-              <li key={r.userId} className="flex items-center justify-between gap-3 py-2.5">
-                <div className="min-w-0">
-                  <div className="truncate text-sm font-medium">{r.name}</div>
-                  <div className="text-xs text-muted">
-                    {r.code}
-                    {r.checkedInAt && ` · ${new Date(r.checkedInAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`}
-                    {r.method && ` · ${r.method.toLowerCase()}`}
-                  </div>
-                </div>
-                <select
-                  value={r.status ?? ''}
-                  onChange={(e) => mark(r.userId, e.target.value as Status)}
-                  className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold outline-none ${r.status ? BADGE[r.status] : 'bg-canvas text-muted'}`}
-                  aria-label={`Status of ${r.name}`}
-                >
-                  {!r.status && <option value="">Not yet</option>}
-                  <option value="PRESENT">Present</option>
-                  <option value="LATE">Late</option>
-                  <option value="ABSENT">Absent</option>
-                  <option value="LEAVE">Leave</option>
-                </select>
-              </li>
-            ))}
-            {snap && snap.rows.length === 0 && <li className="py-6 text-center text-sm text-muted">No members in this class yet.</li>}
-          </ul>
         </div>
-      </div>
+      )}
+
+      <Modal open={confirmSave} title={`Save attendance for ${className}?`} confirmLabel="Save" loading={saving}
+        onClose={() => setConfirmSave(false)} onConfirm={save}>
+        <span className="tabular-nums">
+          {count('PRESENT')} Present, {count('LATE')} Late, {count('ABSENT')} Absent{count('LEAVE') ? `, ${count('LEAVE')} Leave` : ''}.
+        </span>{' '}
+        {dirty} {dirty === 1 ? 'change' : 'changes'} will be saved.
+      </Modal>
+
+      <Modal open={pending !== null} title={`You have ${dirty} unsaved ${dirty === 1 ? 'change' : 'changes'}`} confirmLabel="Save"
+        loading={saving} onClose={() => setPending(null)}
+        onConfirm={async () => { const p = pending; if (await save()) runPending(p) }}
+        extra={<Button block={false} variant="secondary" onClick={() => { const p = pending; setDraft({}); runPending(p) }}>Discard</Button>}>
+        Save them before you go on, or discard them. Cancel keeps you here.
+      </Modal>
+
+      <Modal open={confirmEnd} danger title={`End ${className}?`} confirmLabel="End session" loading={ending}
+        onClose={() => setConfirmEnd(false)} onConfirm={end}>
+        {snap.counts.notYet === 0 ? (
+          'Everyone has a status, so no one will be marked Absent. '
+        ) : (
+          <>
+            <span className="tabular-nums">{snap.counts.notYet}</span>{' '}
+            {snap.counts.notYet === 1 ? labels.MEMBER.one.toLowerCase() : labels.MEMBER.many.toLowerCase()} without a status will be marked Absent.
+            People with approved leave will be marked Leave.{' '}
+          </>
+        )}
+        Check-ins stop when it ends.
+      </Modal>
     </div>
   )
 }
 
-function Count({ label, n, cls }: { label: string; n: number; cls: string }) {
+function LiveFor({ since, now }: { since: string; now: number }) {
+  const secs = Math.max(0, Math.floor((now - new Date(since).getTime()) / 1000))
+  const h = Math.floor(secs / 3600)
+  const m = Math.floor((secs % 3600) / 60)
+  const s = secs % 60
+  const text = `${h ? `${h}:` : ''}${String(m).padStart(h ? 2 : 1, '0')}:${String(s).padStart(2, '0')}`
   return (
-    <span className={`rounded-full px-3 py-1 font-semibold ${cls}`}>
-      {n} {label}
+    <span className="inline-flex h-10 items-center rounded-[10px] bg-warning-subtle px-3 text-sm font-semibold text-warning tabular-nums">
+      Live for {text}
     </span>
   )
 }

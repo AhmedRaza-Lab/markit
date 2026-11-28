@@ -1,99 +1,115 @@
-// Check-in page for teachers / managers / admins: pick a class and start a session, or reopen one that is live.
-import { useEffect, useState } from 'react'
+// Live session page for teachers and admins (spec S6, step 0): the classes I may start, with Start,
+// or Open + a LIVE chip when that class is already live. Opening one shows the live panel (LiveSession).
+import { useCallback, useEffect, useState } from 'react'
 import { api } from '../lib/api'
+import { useAuth } from '../auth/AuthContext'
 import { Button } from '../components/Button'
-import { Input } from '../components/Input'
+import { Card } from '../components/Card'
 import { LiveSession } from '../components/LiveSession'
+import { LiveChip } from '../components/live/QrPanel'
+import { PageHeader } from '../components/PageHeader'
+import { EmptyState, ErrorCard, TableSkeleton } from '../components/States'
+import { useToast } from '../components/Toast'
 
 type Group = { id: number; name: string }
-type Session = { id: number; classCode: string; isGate: boolean; group: { name: string } }
+type Session = { id: number; groupId: number; classCode: string; isGate: boolean; startsAt: string; group: { name: string } }
 
 export default function TeacherCheckIn() {
-  const [groups, setGroups] = useState<Group[]>([])
+  const { user } = useAuth()
+  const toast = useToast()
+  const [groups, setGroups] = useState<Group[] | null>(null)
   const [live, setLive] = useState<Session[]>([])
-  const [groupId, setGroupId] = useState('')
+  const [failed, setFailed] = useState(false)
   const [open, setOpen] = useState<Session | null>(null) // the session shown in the live panel
-  const [starting, setStarting] = useState(false)
-  const [error, setError] = useState('')
+  const [starting, setStarting] = useState<number | null>(null) // group id being started
 
-  const reload = () => api<{ sessions: Session[] }>('/sessions?status=LIVE').then((r) => setLive(r.sessions))
-
-  useEffect(() => {
-    api<{ groups: Group[] }>('/sessions/groups').then((r) => {
-      setGroups(r.groups)
-      if (r.groups.length === 1) setGroupId(String(r.groups[0].id))
-    })
-    reload()
+  const load = useCallback(() => {
+    setFailed(false)
+    Promise.all([api<{ groups: Group[] }>('/sessions/groups'), api<{ sessions: Session[] }>('/sessions?status=LIVE')])
+      .then(([g, s]) => {
+        setGroups(g.groups)
+        setLive(s.sessions)
+      })
+      .catch(() => setFailed(true))
   }, [])
+  useEffect(load, [load])
 
-  async function start() {
-    setError('')
-    setStarting(true)
+  async function start(group: Group) {
+    setStarting(group.id)
     try {
-      const r = await api<{ session: Session }>('/sessions', 'POST', { groupId: Number(groupId) })
+      const r = await api<{ session: Session }>('/sessions', 'POST', { groupId: group.id })
       setOpen(r.session)
-      reload()
     } catch (e) {
-      setError((e as Error).message)
+      toast.error((e as Error).message) // e.g. 409 "already has a live session"
+      load()
     } finally {
-      setStarting(false)
+      setStarting(null)
     }
   }
 
   if (open) {
-    return (
-      <LiveSession
-        id={open.id}
-        className={open.group.name}
-        onClose={() => {
-          setOpen(null)
-          reload()
-        }}
-      />
-    )
+    return <LiveSession id={open.id} className={open.group.name} onClose={() => { setOpen(null); load() }} />
   }
 
+  const liveFor = (groupId: number) => live.find((s) => s.groupId === groupId && !s.isGate)
+  const gates = live.filter((s) => s.isGate)
+
   return (
-    <div className="flex max-w-xl flex-col gap-6">
-      <h1 className="text-[28px] font-bold">Check-in</h1>
+    <div className="flex max-w-3xl flex-col gap-6">
+      <PageHeader title="Live session" subtitle={['Pick a class to start taking attendance.']}
+        actions={user?.role === 'ADMIN' && (
+          <a href="/kiosk" target="_blank" rel="noreferrer"
+            className="inline-flex h-10 items-center rounded-[10px] border border-line bg-white px-4 text-sm font-semibold hover:bg-surface-muted">
+            Open check-in kiosk
+          </a>
+        )} />
 
-      <div className="flex flex-col gap-4 rounded-xl border border-line bg-white p-6">
-        <h2 className="text-base font-semibold">Start a session</h2>
-        <Input
-          label="Class"
-          value={groupId}
-          onChange={(e) => setGroupId(e.target.value)}
-          options={[{ value: '', label: 'Choose a class' }, ...groups.map((g) => ({ value: String(g.id), label: g.name }))]}
-          error={error}
-        />
-        <Button disabled={!groupId} loading={starting} onClick={start}>
-          Start
-        </Button>
-        {groups.length === 0 && <p className="text-sm text-muted">You are not a manager of any class yet.</p>}
-      </div>
+      {failed && <ErrorCard title="Couldn't load your classes" reason="The server didn't answer." onRetry={load} />}
+      {!failed && !groups && <Card><TableSkeleton rows={3} /></Card>}
 
-      {live.length > 0 && (
-        <div className="flex flex-col gap-3 rounded-xl border border-line bg-white p-6">
-          <h2 className="text-base font-semibold">Live now</h2>
-          {live.map((s) => (
-            <button
-              key={s.id}
-              onClick={() => setOpen(s)}
-              className="flex cursor-pointer items-center justify-between rounded-lg border border-line px-4 py-3 text-left hover:bg-canvas"
-            >
-              <span className="text-sm font-medium">
-                {s.group.name}
-                {s.isGate && <span className="ml-2 rounded bg-canvas px-2 py-0.5 text-xs text-muted">Gate</span>}
-              </span>
-              <span className="text-sm font-bold tracking-widest text-primary">{s.classCode}</span>
-            </button>
-          ))}
-        </div>
+      {groups && groups.length === 0 && (
+        <Card>
+          <EmptyState icon="users" title="You don't teach any class yet" help="Ask your admin to add you as a teacher of a class." />
+        </Card>
       )}
 
-      <a href="/kiosk" target="_blank" className="text-sm font-medium text-primary">
-        Open the gate kiosk page ↗
-      </a>
+      {groups && groups.length > 0 && (
+        <Card title="Your classes">
+          <ul className="divide-y divide-line border-t border-line">
+            {groups.map((g) => {
+              const s = liveFor(g.id)
+              return (
+                <li key={g.id} className="flex items-center justify-between gap-4 py-3">
+                  <div className="flex min-w-0 items-center gap-3">
+                    <span className="truncate text-sm font-semibold">{g.name}</span>
+                    {s && <LiveChip />}
+                  </div>
+                  {s ? (
+                    <Button block={false} variant="secondary" onClick={() => setOpen(s)}>Open</Button>
+                  ) : (
+                    <Button block={false} loading={starting === g.id} disabled={starting !== null} onClick={() => start(g)}>
+                      Start
+                    </Button>
+                  )}
+                </li>
+              )
+            })}
+          </ul>
+        </Card>
+      )}
+
+      {gates.length > 0 && (
+        <Card title="Kiosk gate sessions today" subtitle="Made by the kiosk when no class was live">
+          <ul className="divide-y divide-line border-t border-line">
+            {gates.map((s) => (
+              <li key={s.id} className="flex items-center justify-between gap-4 py-3">
+                <span className="text-sm font-semibold">{s.group.name}</span>
+                <Button block={false} variant="secondary" onClick={() => setOpen(s)}>Open</Button>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
     </div>
   )
 }

@@ -1,16 +1,29 @@
 // Settings → Custom timings card (ADR-006). People here use their own start time / late-after / working days
 // instead of the organization's. Empty field = "use the organization's value".
+// "Add custom timing" searches a person by name or ID code, then opens the same editor as "Edit".
 import { useEffect, useState } from 'react'
 import { api, ApiError } from '../lib/api'
 import { Button } from './Button'
+import { Card } from './Card'
+import { Icon } from './Icon'
 import { Input } from './Input'
+import { EmptyState, ErrorCard, TableSkeleton } from './States'
+import { useToast } from './Toast'
 import { WorkingDays } from './WorkingDays'
 
 type Person = { id: number; name: string; code: string | null }
 type Timing = Person & { dayStart: string | null; lateAfterMinutes: number | null; workingDays: string | null }
 
+const dayList = (days: string) =>
+  days
+    .split(',')
+    .map((d) => d.charAt(0) + d.slice(1).toLowerCase())
+    .join(', ')
+
 export function CustomTimings() {
-  const [rows, setRows] = useState<Timing[]>([])
+  const toast = useToast()
+  const [rows, setRows] = useState<Timing[] | null>(null)
+  const [loadError, setLoadError] = useState('')
   const [editing, setEditing] = useState<Person | null>(null) // the person being added or edited
   const [search, setSearch] = useState('')
   const [matches, setMatches] = useState<Person[]>([])
@@ -19,8 +32,14 @@ export function CustomTimings() {
   const [days, setDays] = useState<string[]>([])
   const [errors, setErrors] = useState<Record<string, string>>({})
   const [adding, setAdding] = useState(false)
+  const [saving, setSaving] = useState(false)
 
-  const load = () => api<{ members: Timing[] }>('/members/timings').then((r) => setRows(r.members))
+  function load() {
+    setLoadError('')
+    return api<{ members: Timing[] }>('/members/timings')
+      .then((r) => setRows(r.members))
+      .catch((err) => setLoadError(err instanceof ApiError ? err.message : 'Something went wrong'))
+  }
   useEffect(() => {
     load()
   }, [])
@@ -49,97 +68,148 @@ export function CustomTimings() {
     setErrors({})
   }
 
-  async function send(id: number, body: { dayStart: string | null; lateAfterMinutes: number | null; workingDays: string[] | null }) {
+  async function send(id: number, body: { dayStart: string | null; lateAfterMinutes: number | null; workingDays: string[] | null }, done: string) {
+    setSaving(true)
     try {
       await api(`/members/${id}/timing`, 'PATCH', body)
       await load()
       close()
+      toast.success(done)
     } catch (err) {
-      if (err instanceof ApiError) setErrors(Object.keys(err.fields).length ? err.fields : { form: err.message })
+      if (err instanceof ApiError) {
+        setErrors(Object.keys(err.fields).length ? err.fields : { form: err.message })
+        toast.error(err.message)
+      }
+    } finally {
+      setSaving(false)
     }
   }
 
   const save = () =>
-    send(editing!.id, {
-      dayStart: dayStart || null,
-      lateAfterMinutes: lateAfter === '' ? null : Number(lateAfter),
-      workingDays: days.length ? days : null,
-    })
+    send(
+      editing!.id,
+      {
+        dayStart: dayStart || null,
+        lateAfterMinutes: lateAfter === '' ? null : Number(lateAfter),
+        workingDays: days.length ? days : null,
+      },
+      'Custom timing saved',
+    )
 
-  const clear = (id: number) => send(id, { dayStart: null, lateAfterMinutes: null, workingDays: null })
+  const clear = (id: number) => send(id, { dayStart: null, lateAfterMinutes: null, workingDays: null }, 'Custom timing cleared')
 
   return (
-    <div className="mt-6 flex flex-col gap-5 rounded-xl border border-line bg-white p-6">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <h2 className="text-lg font-semibold">Custom timings</h2>
-          <p className="text-sm text-muted">People with their own shift. Anything left empty follows the organization.</p>
-        </div>
-        {!adding && (
-          <button type="button" onClick={() => setAdding(true)} className="cursor-pointer rounded-lg border border-line px-4 py-2 text-sm font-semibold">
-            + Add custom timing
-          </button>
-        )}
-      </div>
-
-      {rows.length === 0 && !adding && <p className="text-sm text-muted">No one has a custom timing yet.</p>}
-
-      {rows.map((r) => (
-        <div key={r.id} className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-          <div>
-            <div className="text-sm font-semibold">
-              {r.name} {r.code && <span className="font-normal text-muted">· {r.code}</span>}
-            </div>
-            <div className="text-xs text-muted">
-              Starts {r.dayStart ?? 'as org'} · late after {r.lateAfterMinutes ?? 'as org'} min · days {r.workingDays?.replaceAll(',', ', ') ?? 'as org'}
-            </div>
-          </div>
-          <div className="flex gap-4 text-[13px] font-semibold">
-            <button type="button" className="cursor-pointer text-primary" onClick={() => startEdit(r, r)}>
-              Edit
-            </button>
-            <button type="button" className="cursor-pointer text-danger" onClick={() => clear(r.id)}>
-              Clear
-            </button>
-          </div>
-        </div>
-      ))}
-
+    <Card
+      title="Custom timings"
+      subtitle="Use this for night shift or part-time people. Everyone else follows the attendance rules."
+      icon="clock"
+      action={
+        !adding && (
+          <Button variant="secondary" block={false} onClick={() => setAdding(true)}>
+            <Icon name="plus" className="size-4" /> Add custom timing
+          </Button>
+        )
+      }
+    >
       {adding && (
-        <div className="flex flex-col gap-4 rounded-lg border border-line bg-canvas p-4">
+        <div className="mb-5 flex flex-col gap-4 rounded-xl border border-line bg-canvas p-4">
           {!editing ? (
             <div className="flex flex-col gap-2">
-              <Input label="Person" placeholder="Search by name or ID code" value={search} onChange={(e) => setSearch(e.target.value)} />
-              {matches.map((m) => (
-                <button key={m.id} type="button" onClick={() => startEdit(m)} className="cursor-pointer rounded-lg bg-white px-3 py-2 text-left text-sm hover:bg-primary-light">
-                  {m.name} {m.code && <span className="text-muted">· {m.code}</span>}
-                </button>
-              ))}
+              <Input label="Person" placeholder="Search by name or ID code" autoFocus value={search} onChange={(e) => setSearch(e.target.value)} />
+              {matches.length > 0 && (
+                <ul className="divide-y divide-line overflow-hidden rounded-lg border border-line bg-white">
+                  {matches.map((m) => (
+                    <li key={m.id}>
+                      <button
+                        type="button"
+                        onClick={() => startEdit(m)}
+                        className="flex w-full cursor-pointer items-center justify-between gap-3 px-3 py-2.5 text-left text-sm hover:bg-primary-subtle focus-visible:bg-primary-subtle focus-visible:outline-none"
+                      >
+                        <span className="font-medium">{m.name}</span>
+                        {m.code && <span className="text-muted tabular-nums">{m.code}</span>}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+              {search.trim() && matches.length === 0 && <p className="text-xs text-muted">No matching people yet. Keep typing.</p>}
             </div>
           ) : (
             <>
-              <div className="text-sm font-semibold">{editing.name}</div>
+              <p className="text-sm font-semibold">
+                {editing.name} {editing.code && <span className="font-normal text-muted tabular-nums">· {editing.code}</span>}
+              </p>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Input label="Day starts at (empty = org)" type="time" value={dayStart} onChange={(e) => setDayStart(e.target.value)} error={errors.dayStart} />
-                <Input label="Late after, minutes (empty = org)" type="number" min={0} value={lateAfter} onChange={(e) => setLateAfter(e.target.value)} error={errors.lateAfterMinutes} />
+                <Input
+                  label="Day starts at"
+                  hint="Leave empty to use the organization's time."
+                  type="time"
+                  value={dayStart}
+                  onChange={(e) => setDayStart(e.target.value)}
+                  error={errors.dayStart}
+                />
+                <Input
+                  label="Late after (minutes)"
+                  hint="Leave empty to use the organization's value."
+                  type="number"
+                  min={0}
+                  max={240}
+                  value={lateAfter}
+                  onChange={(e) => setLateAfter(e.target.value)}
+                  error={errors.lateAfterMinutes}
+                />
               </div>
-              <WorkingDays value={days} onChange={setDays} error={errors.workingDays} />
-              <p className="text-xs text-muted">No days selected = the organization's working days.</p>
+              <div>
+                <WorkingDays value={days} onChange={setDays} error={errors.workingDays} />
+                <p className="mt-2 text-xs text-muted">No days selected means the organization's working days.</p>
+              </div>
             </>
           )}
           {errors.form && <p className="text-xs text-danger">{errors.form}</p>}
           <div className="flex justify-end gap-3">
-            <button type="button" onClick={close} className="cursor-pointer rounded-lg border border-line bg-white px-[18px] py-[11px] text-sm font-semibold">
+            <Button variant="secondary" block={false} onClick={close}>
               Cancel
-            </button>
+            </Button>
             {editing && (
-              <div className="w-32">
-                <Button onClick={save}>Save</Button>
-              </div>
+              <Button block={false} loading={saving} onClick={save}>
+                {saving ? 'Saving…' : 'Save'}
+              </Button>
             )}
           </div>
         </div>
       )}
-    </div>
+
+      {loadError ? (
+        <ErrorCard title="Couldn't load custom timings" reason={loadError} onRetry={load} />
+      ) : !rows ? (
+        <TableSkeleton rows={3} />
+      ) : rows.length === 0 ? (
+        !adding && <EmptyState icon="clock" title="No custom timings yet" help="Everyone follows the organization's attendance rules." />
+      ) : (
+        <ul className="divide-y divide-line border-t border-line">
+          {rows.map((r) => (
+            <li key={r.id} className="flex min-h-14 flex-wrap items-center justify-between gap-3 py-3">
+              <div className="min-w-0">
+                <p className="text-sm font-semibold">
+                  {r.name} {r.code && <span className="font-normal text-muted tabular-nums">· {r.code}</span>}
+                </p>
+                <p className="text-xs text-muted tabular-nums">
+                  Starts {r.dayStart ?? 'as organization'} · Late after {r.lateAfterMinutes == null ? 'as organization' : `${r.lateAfterMinutes} min`} ·{' '}
+                  {r.workingDays ? dayList(r.workingDays) : 'Organization days'}
+                </p>
+              </div>
+              <div className="flex gap-1">
+                <Button variant="ghost" block={false} onClick={() => startEdit(r, r)}>
+                  Edit
+                </Button>
+                <Button variant="ghost" block={false} className="text-danger hover:bg-danger-subtle" onClick={() => clear(r.id)}>
+                  Clear
+                </Button>
+              </div>
+            </li>
+          ))}
+        </ul>
+      )}
+    </Card>
   )
 }

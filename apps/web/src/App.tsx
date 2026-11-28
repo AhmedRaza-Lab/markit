@@ -13,6 +13,9 @@ import Reports from './pages/Reports'
 import Onboarding from './pages/Onboarding'
 import Settings from './pages/Settings'
 import Login from './pages/Login'
+import UiKit from './pages/UiKit'
+import Profile from './pages/Profile'
+import NotFound from './pages/NotFound'
 
 // Only logged-in users may see this page; others go to /login.
 // An admin whose organization is not set up yet is sent to /onboarding first.
@@ -58,11 +61,15 @@ export default function App() {
         <Route path="/leave" element={<Leave />} />
         <Route path="/reports" element={<RoleOnly roles={['ADMIN', 'MANAGER']}><Reports /></RoleOnly>} />
         <Route path="/settings" element={<RoleOnly roles={['ADMIN']}><Settings /></RoleOnly>} />
+        <Route path="/profile" element={<Profile />} />
+        {/* Unknown address while logged in: 404 page inside the layout (spec S21) */}
+        <Route path="*" element={<NotFound />} />
+        {/* Temporary, design branch only: shared components preview */}
+        <Route path="/ui-kit" element={<UiKit />} />
       </Route>
       <Route path="/kiosk" element={<Kiosk />} />
       <Route path="/login" element={<Public><Login /></Public>} />
       <Route path="/onboarding" element={<OnboardingOnly><Onboarding /></OnboardingOnly>} />
-      <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   )
 }

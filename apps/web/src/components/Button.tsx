@@ -1,13 +1,29 @@
-// Primary button from Figma (blue, 8px radius). `loading` shows a spinner and disables it.
-import type { ButtonHTMLAttributes } from 'react'
+// Button from the Figma kit. `variant` picks the colour, `loading` shows a spinner and disables it.
+// It is full width by default (forms); pass `block={false}` for buttons in a row (page headers, dialogs).
+import type { ButtonHTMLAttributes, Ref } from 'react'
 
-type Props = ButtonHTMLAttributes<HTMLButtonElement> & { loading?: boolean }
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'success'
 
-export function Button({ loading, children, disabled, className = '', ...rest }: Props) {
+type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
+  ref?: Ref<HTMLButtonElement> // React 19: a ref is a normal prop (the Modal focuses Cancel with it)
+  loading?: boolean
+  variant?: Variant
+  block?: boolean
+}
+
+const VARIANT: Record<Variant, string> = {
+  primary: 'bg-primary text-white hover:bg-primary-dark',
+  secondary: 'border border-line bg-white text-ink hover:bg-surface-muted',
+  ghost: 'text-primary hover:bg-primary-subtle',
+  danger: 'bg-danger text-white hover:bg-red-800',
+  success: 'bg-success text-white hover:bg-green-800',
+}
+
+export function Button({ loading, variant = 'primary', block = true, children, disabled, className = '', ...rest }: Props) {
   return (
     <button
       disabled={disabled || loading}
-      className={`flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-[18px] py-[11px] text-sm font-semibold text-white transition-colors hover:bg-primary-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-70 ${className}`}
+      className={`${block ? 'flex w-full' : 'inline-flex'} h-10 items-center justify-center gap-2 rounded-[10px] px-4 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 max-md:h-11 ${VARIANT[variant]} ${className}`}
       {...rest}
     >
       {loading && (

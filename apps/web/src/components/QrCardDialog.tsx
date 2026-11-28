@@ -1,61 +1,84 @@
-// Shows a member's personal QR on an ID-card style box (Figma "ID card preview"), with Print and Download PNG.
-import { useEffect, useState } from 'react'
-import { api } from '../lib/api'
+// QR ID card dialog (spec S12): the member's card with their personal QR, plus Print and Download PNG.
+// Printing uses the #qr-card rule in index.css, which hides everything except the card.
+import { useCallback, useEffect, useState } from 'react'
+import { api, ApiError } from '../lib/api'
 import { Button } from './Button'
+import { Icon } from './Icon'
+import { Skeleton } from './States'
+import { IdCard, downloadCardPng } from './members/IdCard'
+import { useFocusTrap } from './members/useFocusTrap'
 
 type Qr = { name: string; code: string | null; orgName: string; svg: string }
 
-export function QrCardDialog({ memberId, onClose }: { memberId: number; onClose: () => void }) {
-  const [qr, setQr] = useState<Qr | null>(null)
+type Props = {
+  memberId: number
+  classes?: string // class names from the table row (the QR API does not send them)
+  onClose: () => void
+}
 
-  useEffect(() => {
-    api<Qr>(`/members/${memberId}/qr`).then(setQr)
+export function QrCardDialog({ memberId, classes = '', onClose }: Props) {
+  const [qr, setQr] = useState<Qr | null>(null)
+  const [error, setError] = useState('')
+  const { ref, onKeyDown } = useFocusTrap<HTMLDivElement>(onClose)
+
+  const load = useCallback(() => {
+    setError('')
+    setQr(null)
+    api<Qr>(`/members/${memberId}/qr`)
+      .then(setQr)
+      .catch((err) => setError(err instanceof ApiError ? err.message : 'Something went wrong'))
   }, [memberId])
 
-  // Draw the SVG QR onto a canvas, then save the canvas as a PNG file.
-  function download() {
-    if (!qr) return
-    const img = new Image()
-    img.onload = () => {
-      const canvas = document.createElement('canvas')
-      canvas.width = canvas.height = 600
-      const ctx = canvas.getContext('2d')!
-      ctx.fillStyle = '#fff'
-      ctx.fillRect(0, 0, 600, 600)
-      ctx.drawImage(img, 0, 0, 600, 600)
-      const a = document.createElement('a')
-      a.href = canvas.toDataURL('image/png')
-      a.download = `qr-${qr.code ?? qr.name}.png`.replace(/\s+/g, '-')
-      a.click()
-    }
-    img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(qr.svg)}`
-  }
+  useEffect(load, [load])
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/60 p-4" onClick={onClose}>
-      <div className="flex w-full max-w-[380px] flex-col gap-4 rounded-xl bg-white p-6" onClick={(e) => e.stopPropagation()}>
-        {qr ? (
-          <>
-            {/* #qr-card is the only thing printed (see index.css) */}
-            <div id="qr-card" className="flex items-center justify-between gap-4 rounded-xl bg-primary p-5 text-white">
-              <div className="min-w-0">
-                <div className="text-xs font-medium opacity-90">{qr.orgName}</div>
-                <div className="mt-1 truncate text-xl font-bold">{qr.name}</div>
-                <div className="text-xs opacity-90">{qr.code ?? ''}</div>
-              </div>
-              <div className="size-28 shrink-0 rounded-lg bg-white p-1 [&>svg]:size-full" dangerouslySetInnerHTML={{ __html: qr.svg }} />
-            </div>
-            <div className="flex gap-3">
-              <Button onClick={() => window.print()}>Print</Button>
-              <Button onClick={download}>Download PNG</Button>
-            </div>
-          </>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-950/40 p-4" onClick={onClose}>
+      <div
+        ref={ref}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="qr-title"
+        onKeyDown={onKeyDown}
+        onClick={(e) => e.stopPropagation()}
+        className="flex w-full max-w-[420px] flex-col gap-5 rounded-2xl border border-line bg-white p-6 shadow-[var(--shadow-overlay)] max-md:p-4"
+      >
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <h2 id="qr-title" className="text-xl font-semibold">QR ID card</h2>
+            <p className="mt-0.5 text-sm text-muted">Scan this card at the kiosk to check in.</p>
+          </div>
+          <button type="button" onClick={onClose} aria-label="Close"
+            className="grid size-9 shrink-0 place-items-center rounded-lg text-muted hover:bg-surface-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+            <Icon name="x" />
+          </button>
+        </div>
+
+        {error ? (
+          <div role="alert" className="flex flex-col items-start gap-2 rounded-xl border border-danger/30 bg-danger-subtle/40 p-4">
+            <p className="font-semibold">QR couldn't be made</p>
+            <p className="text-sm text-muted">{error}</p>
+            <Button variant="secondary" block={false} onClick={load}>
+              <Icon name="refresh" className="size-4" /> Try again
+            </Button>
+          </div>
+        ) : qr ? (
+          /* #qr-card is the only thing printed (see index.css) */
+          <IdCard id="qr-card" orgName={qr.orgName} name={qr.name} code={qr.code} classes={classes} qrSvg={qr.svg} />
         ) : (
-          <p className="text-sm text-muted">Loading…</p>
+          <div role="status" aria-label="Loading">
+            <Skeleton className="aspect-[85.6/54] w-full rounded-2xl" />
+          </div>
         )}
-        <button onClick={onClose} className="cursor-pointer text-[13px] font-semibold text-muted">
-          Close
-        </button>
+
+        <div className="flex flex-wrap justify-end gap-3">
+          <Button variant="secondary" block={false} disabled={!qr}
+            onClick={() => qr && downloadCardPng({ orgName: qr.orgName, name: qr.name, code: qr.code, classes, qrSvg: qr.svg })}>
+            Download PNG
+          </Button>
+          <Button block={false} disabled={!qr} onClick={() => window.print()}>
+            Print
+          </Button>
+        </div>
       </div>
     </div>
   )

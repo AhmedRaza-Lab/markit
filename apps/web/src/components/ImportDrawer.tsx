@@ -1,9 +1,14 @@
-// Bulk upload drawer (Excel .xlsx). Flow: choose file → preview with errors → import the valid rows.
+// Bulk upload drawer (spec S11, Excel .xlsx). Step 1: drop or choose a file. Step 2: preview with
+// Ready / Problems tabs (the server checks every row in a dry run). Step 3: import the ready rows and show the result.
 // The browser reads the file; the server checks every row again before saving.
-import { useState, type ChangeEvent } from 'react'
+import { useRef, useState, type DragEvent } from 'react'
 import { readSheet } from 'read-excel-file/browser'
 import { api, ApiError } from '../lib/api'
 import { Button } from './Button'
+import { Icon } from './Icon'
+import { Tabs } from './Tabs'
+import { Drawer } from './members/Drawer'
+import { Segmented } from './members/Fields'
 
 type RowResult = { row: number; name: string; ok: boolean; errors: string[] }
 type Preview = { results: RowResult[]; validCount: number; errorCount: number; created: number }
@@ -15,6 +20,7 @@ const HEADERS: Record<string, string> = {
   'roll no': 'code',
   'roll no.': 'code',
   'roll number': 'code',
+  'roll/id': 'code',
   'employee id': 'code',
   id: 'code',
   code: 'code',
@@ -24,20 +30,31 @@ const HEADERS: Record<string, string> = {
   class: 'className',
   group: 'className',
 }
+const MAX_ROWS = 500 // same limit as the server
 
-export function ImportDrawer({ onClose, onDone }: { onClose: () => void; onDone: () => void }) {
+type Props = {
+  onClose: () => void
+  onDone: (created: number) => void // the list reloads after this
+  onSwitchToSingle?: () => void // the "Single member" segment
+}
+
+export function ImportDrawer({ onClose, onDone, onSwitchToSingle }: Props) {
+  const [fileName, setFileName] = useState('')
   const [rows, setRows] = useState<Record<string, string>[] | null>(null)
   const [preview, setPreview] = useState<Preview | null>(null)
+  const [tab, setTab] = useState<'ready' | 'problems'>('ready')
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
-  const [done, setDone] = useState<number | null>(null)
+  const [dragging, setDragging] = useState(false)
+  const [done, setDone] = useState<Preview | null>(null) // result after the real import
+  const fileInput = useRef<HTMLInputElement>(null)
 
-  async function onFile(e: ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0]
-    if (!file) return
+  async function readFile(file: File) {
     setError('')
     setPreview(null)
     setRows(null)
+    setFileName(file.name)
+    if (!file.name.toLowerCase().endsWith('.xlsx')) return setError('Use an .xlsx file.')
     try {
       const sheet = await readSheet(file) // array of rows, first row = headers
       const [head, ...body] = sheet
@@ -53,10 +70,12 @@ export function ImportDrawer({ onClose, onDone }: { onClose: () => void; onDone:
           })
           return obj
         })
+      if (parsed.length === 0) return setError('This file has no rows.')
+      if (parsed.length > MAX_ROWS) return setError(`Split the file: at most ${MAX_ROWS} rows at a time (this one has ${parsed.length}).`)
       setRows(parsed)
       await send(parsed, true)
-    } catch (err) {
-      setError(err instanceof ApiError ? err.fields.rows ?? err.message : 'Could not read this file. Use an .xlsx file.')
+    } catch {
+      setError('Could not read this file. Use an .xlsx file.')
     }
   }
 
@@ -64,10 +83,12 @@ export function ImportDrawer({ onClose, onDone }: { onClose: () => void; onDone:
     setLoading(true)
     try {
       const r = await api<Preview>('/members/import', 'POST', { rows: data, dryRun })
-      setPreview(r)
-      if (!dryRun) {
-        setDone(r.created)
-        onDone()
+      if (dryRun) {
+        setPreview(r)
+        setTab(r.validCount > 0 ? 'ready' : 'problems')
+      } else {
+        setDone(r)
+        onDone(r.created)
       }
     } catch (err) {
       setError(err instanceof ApiError ? err.fields.rows ?? err.message : 'Something went wrong')
@@ -76,67 +97,140 @@ export function ImportDrawer({ onClose, onDone }: { onClose: () => void; onDone:
     }
   }
 
-  const bad = preview?.results.filter((r) => !r.ok) ?? []
+  function onDrop(e: DragEvent) {
+    e.preventDefault()
+    setDragging(false)
+    const file = e.dataTransfer.files[0]
+    if (file) readFile(file)
+  }
+
+  function chooseAgain() {
+    setPreview(null)
+    setRows(null)
+    setError('')
+    setFileName('')
+    if (fileInput.current) fileInput.current.value = ''
+  }
+
+  const shown = preview?.results.filter((r) => (tab === 'ready' ? r.ok : !r.ok)) ?? []
+
+  const footer = done ? (
+    <Button block={false} onClick={onClose}>Done</Button>
+  ) : preview ? (
+    <>
+      <Button variant="secondary" block={false} onClick={chooseAgain}>Choose another file</Button>
+      <Button block={false} loading={loading} disabled={preview.validCount === 0} onClick={() => send(rows!, false)}>
+        {loading ? 'Importing…' : `Import ${preview.validCount.toLocaleString()} members`}
+      </Button>
+    </>
+  ) : (
+    <Button variant="secondary" block={false} onClick={onClose}>Cancel</Button>
+  )
 
   return (
-    <div className="fixed inset-0 z-40 flex justify-end bg-ink/60" onClick={onClose}>
-      <aside className="flex h-full w-full max-w-[560px] flex-col gap-4 overflow-y-auto bg-white p-6" onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-start justify-between">
-          <div>
-            <h2 className="text-xl font-bold">Bulk upload</h2>
-            <p className="text-sm text-muted">Import members from an Excel file (.xlsx).</p>
-          </div>
-          <button onClick={onClose} aria-label="Close" className="cursor-pointer text-2xl leading-none text-muted">
-            ×
+    <Drawer title="Add members" subtitle="Import many people at once from an Excel file." onClose={onClose} footer={footer}>
+      {onSwitchToSingle && !done && (
+        <Segmented label="How to add" value="bulk" onChange={(v) => v === 'single' && onSwitchToSingle()}
+          options={[{ value: 'single', label: 'Single member' }, { value: 'bulk', label: 'Bulk upload (Excel)' }]} />
+      )}
+
+      {/* Step 3: result */}
+      {done && (
+        <div role="status" className="flex flex-col items-start gap-2 rounded-xl border border-success/30 bg-success-subtle p-5">
+          <span className="grid size-10 place-items-center rounded-full bg-white text-success"><Icon name="check" /></span>
+          <p className="font-semibold tabular-nums">
+            {done.created.toLocaleString()} added · {done.errorCount.toLocaleString()} skipped
+          </p>
+          <p className="text-sm text-muted">New members can log in now. Skipped rows were not saved; fix them in the file and upload again.</p>
+        </div>
+      )}
+
+      {/* Step 1: pick a file */}
+      {!done && !preview && (
+        <>
+          <button
+            type="button"
+            onClick={() => fileInput.current?.click()}
+            onDragOver={(e) => { e.preventDefault(); setDragging(true) }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={onDrop}
+            disabled={loading}
+            className={`flex flex-col items-start gap-2 rounded-xl border border-dashed p-6 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+              dragging ? 'border-primary bg-primary-subtle' : 'border-line-strong hover:border-primary'
+            }`}
+          >
+            <span className="grid size-10 place-items-center rounded-full bg-primary-subtle text-primary"><Icon name="inbox" /></span>
+            <span className="text-sm font-semibold">
+              {loading ? `Checking ${fileName}…` : <>Drop an .xlsx file here or <span className="text-primary underline">Choose file</span></>}
+            </span>
+            <span className="text-xs text-muted">One sheet, at most {MAX_ROWS} rows.</span>
           </button>
-        </div>
+          <input ref={fileInput} type="file" accept=".xlsx" className="sr-only" tabIndex={-1} aria-hidden
+            onChange={(e) => e.target.files?.[0] && readFile(e.target.files[0])} />
 
-        <div className="rounded-lg bg-canvas p-4 text-[13px] text-muted">
-          First row = column names: <b className="text-ink">Name</b> (required), <b className="text-ink">Roll No</b>, <b className="text-ink">Email</b> (one of the two is required),
-          Password, Role (Student / Teacher / Admin…), Class. If Password is empty, the Roll No is the first password.
-        </div>
-
-        {done === null && <input type="file" accept=".xlsx" onChange={onFile} className="text-sm" />}
-        {error && <p className="text-sm text-danger">{error}</p>}
-
-        {preview && done === null && (
-          <>
-            <p className="text-sm">
-              <b>{preview.validCount}</b> ready to import · <b className={preview.errorCount ? 'text-danger' : ''}>{preview.errorCount}</b> with problems (these are skipped)
+          {error && (
+            <p role="alert" className="flex items-center gap-1.5 text-sm text-danger">
+              <Icon name="alert" className="size-4 shrink-0" /> {error}
             </p>
-            {bad.length > 0 && (
-              <ul className="flex max-h-72 flex-col gap-2 overflow-y-auto rounded-lg border border-line p-3 text-[13px]">
-                {bad.map((r) => (
-                  <li key={r.row}>
-                    <b>Row {r.row}</b> {r.name && `(${r.name})`}: <span className="text-danger">{r.errors.join('; ')}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <div className="flex justify-end gap-3">
-              <button type="button" onClick={onClose} className="cursor-pointer rounded-lg border border-line bg-white px-[18px] py-[11px] text-sm font-semibold">
-                Cancel
-              </button>
-              <div className="w-48">
-                <Button loading={loading} disabled={preview.validCount === 0} onClick={() => send(rows!, false)}>
-                  Import {preview.validCount} members
-                </Button>
-              </div>
-            </div>
-          </>
-        )}
+          )}
 
-        {done !== null && (
-          <>
-            <p className="text-sm">
-              Imported <b>{done}</b> members.
+          <div className="rounded-xl border border-line p-4 text-[13px]">
+            <p className="font-semibold text-ink">Columns in the first row</p>
+            <p className="mt-1 text-muted">
+              <b className="font-semibold text-ink">Name</b> (required), Role, <b className="font-semibold text-ink">Roll/ID</b>, <b className="font-semibold text-ink">Email</b>, Class, Password
             </p>
-            <div className="w-32 self-end">
-              <Button onClick={onClose}>Done</Button>
+            <ul className="mt-3 list-disc space-y-1 pl-4 text-muted">
+              <li>Each row needs a Roll/ID or an Email, so the person can log in.</li>
+              <li>Role is Student, Teacher, Employee, Manager, Member or Admin. Empty means a member.</li>
+              <li>The class must already exist in Settings.</li>
+              <li>If Password is empty, the Roll/ID is the first password.</li>
+            </ul>
+          </div>
+        </>
+      )}
+
+      {/* Step 2: preview */}
+      {!done && preview && (
+        <>
+          <div>
+            <p className="text-sm text-muted">{fileName}</p>
+            <p className="mt-1 font-semibold tabular-nums">
+              {preview.validCount.toLocaleString()} ready · <span className={preview.errorCount ? 'text-danger' : ''}>{preview.errorCount.toLocaleString()} with problems</span>
+            </p>
+            {preview.errorCount > 0 && <p className="mt-1 text-[13px] text-muted">Rows with problems are skipped.</p>}
+          </div>
+
+          <Tabs label="Import preview" value={tab} onChange={setTab}
+            items={[{ value: 'ready', label: 'Ready', count: preview.validCount }, { value: 'problems', label: 'Problems', count: preview.errorCount }]} />
+
+          {error && <p role="alert" className="text-sm text-danger">{error}</p>}
+
+          {shown.length === 0 ? (
+            <p className="text-sm text-muted">{tab === 'ready' ? 'No rows are ready to import.' : 'No problems found.'}</p>
+          ) : (
+            <div className="overflow-hidden rounded-xl border border-line">
+              <table className="w-full text-left text-sm">
+                <thead>
+                  <tr className="border-b border-line bg-canvas text-xs font-semibold tracking-wide text-muted uppercase">
+                    <th scope="col" className="w-16 px-3 py-2.5">Row</th>
+                    <th scope="col" className="px-3 py-2.5">Name</th>
+                    {tab === 'problems' && <th scope="col" className="px-3 py-2.5">Problem</th>}
+                  </tr>
+                </thead>
+                <tbody>
+                  {shown.map((r) => (
+                    <tr key={r.row} className="border-b border-line align-top last:border-0">
+                      <th scope="row" className="px-3 py-2.5 font-medium text-muted tabular-nums">{r.row}</th>
+                      <td className="px-3 py-2.5">{r.name || '—'}</td>
+                      {tab === 'problems' && <td className="px-3 py-2.5 text-danger">{r.errors.join('; ')}</td>}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
             </div>
-          </>
-        )}
-      </aside>
-    </div>
+          )}
+        </>
+      )}
+    </Drawer>
   )
 }

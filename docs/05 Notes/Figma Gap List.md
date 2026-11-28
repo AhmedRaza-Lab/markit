@@ -87,6 +87,19 @@ Check this list with the owner: it is possible that Figma should win for some of
 - Figma shows "Section A · Data Structures · Room 204". We have no subject or room fields in the data model.
 - Weeks 1–2 pages (Login, Onboarding, Members, Add-member drawer, Settings) were built with Figma frames in mind, but **have not been re-checked side by side yet**. To do when the owner asks.
 
+## Where each gap is fixed in the design spec (2026-11-28)
+The target design for every gap above is now written in [[02 Screens]] (part of [[00 Design Spec]]):
+- Shared look: [[03 Components]] (tokens, status badge, avatar, stat card, page header, chips, table)
+- Sidebar: [[01 Plan]] → Navigation; [[03 Components]] #26
+- 03 Dashboard → S4
+- 12 Live session → S6 (plus the new Roster tab)
+- 04 Reports → S16
+- 15 Leave → S17
+- 05 Kiosk → S8
+- Mobile 07 → S5; 08, 18, 19, 20 → S7; 09 → S15; 23 → S18; 27 → S20
+- Weeks 1–2 pages: 01, 10 → S2, S3; 13 → S9; 14 → S10–S12; 16 → S19
+- Not V1: the list in [[04 Data Model]] → "Shown in Figma but not V1"
+
 ## Polish checklist (nothing done yet)
 - [ ] Shared UI: icon set, avatars, bordered status pills, tinted stat cards, page header with subtitle + buttons, navy filter chips
 - [ ] Sidebar: org member count, teacher menu names, red leave badge, role label

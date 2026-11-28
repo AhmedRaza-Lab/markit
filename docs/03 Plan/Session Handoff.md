@@ -1,6 +1,26 @@
 # Session Handoff (temp)
 
-Read this first when starting a new chat. Updated 2026-11-25. Overwrite it each session.
+Read this first when starting a new chat. Updated 2026-11-28. Overwrite it each session.
+
+## Status 2026-11-29: flow rework PROPOSED. Read [[Revised Flow Plan]] (branch `plan/scan-flow-rework`, uncommitted). Owner must answer B1–B8 before any build.
+
+## Status 2026-11-28 night: design polish P1–P12 all built, uncommitted on `design/ui-polish`
+Next:
+1. Admin browser check (Members, Settings, Onboarding).
+2. Remove `/ui-kit`.
+3. The owner says commit.
+4. Then a backend branch for D1–D19.
+
+## If the chat was lost: read [[Design Polish Status]] first
+It lists what is done (P1–P4, part of P12), what the 4 parallel workers were doing (P5–P11), their files, and how to resume. Git rules: [[Git Workflow]].
+
+## Latest (2026-11-28)
+- **Git:** the repo is now under git. `main` has the first commit. **One branch per feature** from `main`. The current branch is `design/v1-spec` (docs only).
+- **Code:** Weeks 1–4 are built and type-check. Nothing is broken. The older notes below still say "placeholders" for Weeks 3–4 pages, but those are all built now.
+- **Design spec V1 is written:** [[00 Design Spec]] in `docs/06 Design/` (Figma inventory, sitemap, flows, 21 screen specs with all states, 39 components, data changes D1–D17, checklist). Figma is read through the **Figma connector** (now connected).
+- **Waiting on the owner:** Q1 roster mode ("Mark all present"), Q2 class code style, Q3 member bottom tab bar, Q4 kiosk undo.
+- **Next:** answers become ADR-011 onward. Then add the kit components in Figma, then build one screen per branch, **only when the owner says go** (Feedback Log rule).
+- Owner feedback for this session is in [[Feedback Log]] (2026-11-28).
 
 ## Where we are
 - Runs **locally only**, no deployment for now → [[ADR-004 Local only for now]]

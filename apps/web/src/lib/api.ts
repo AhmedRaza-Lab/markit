@@ -30,10 +30,15 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
       body: body ? JSON.stringify(body) : undefined,
     })
   } catch {
+    // Tell the layout to show the "Can't reach MarkIt" banner (spec S21)
+    window.dispatchEvent(new Event('server-down'))
     throw new ApiError(0, 'Cannot reach the server. Is the API running?')
   }
+  window.dispatchEvent(new Event('server-up'))
 
   const data = await res.json().catch(() => ({}))
+  // Logged out on the server (cookie expired) while using the app: AuthContext sends the user to /login.
+  if (res.status === 401 && !path.startsWith('/auth/')) window.dispatchEvent(new Event('session-expired'))
   if (!res.ok) {
     const fields: Record<string, string> = {}
     for (const f of data.fields ?? []) fields[f.field] = f.message

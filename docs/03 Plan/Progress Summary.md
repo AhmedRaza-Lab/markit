@@ -1,6 +1,13 @@
 # Progress Summary
 
-Where MarkIt stands. Updated 2026-11-25.
+Where MarkIt stands. Updated 2026-11-28.
+
+## Now (2026-11-28)
+- **Code:** V1 is built end to end (Roadmap 1–32) in `apps/api` and `apps/web`. Both type-check.
+- **Git:** `main` plus a branch per feature.
+- **Design:** the full V1 spec is in [[00 Design Spec]]. The built pages still need the Figma polish ([[Figma Gap List]]).
+- **Left:** owner answers Q1–Q4, the polish build (one screen per branch), the hand tests ([[Pending Tests]]) and the demo video.
+- The sections below are the older history.
 
 ## Done
 - Figma design: ~26 screens + component kit

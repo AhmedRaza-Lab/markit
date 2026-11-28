@@ -26,6 +26,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       .finally(() => setLoading(false))
   }, [])
 
+  // The cookie ran out while the app was open (api.ts sends this event): forget the user, so pages go to /login.
+  useEffect(() => {
+    const expired = () => setUser(null)
+    window.addEventListener('session-expired', expired)
+    return () => window.removeEventListener('session-expired', expired)
+  }, [])
+
   const value: AuthValue = {
     user,
     loading,

@@ -14,10 +14,51 @@
   --color-line: #e3e8f2; /* borders */
   --color-canvas: #f6f8fc; /* page background */
   --color-danger: #b91c1c;
+
+  /* Added 2026-11-28 from the Figma variables (docs/06 Design/03 Components.md) */
+  --color-primary-subtle: #eff6ff; /* selected rows, active nav */
+  --color-brand-800: #1e3a8a;
+  --color-brand-950: #0b1b4d; /* deep navy: scan screen, gradient end */
+  --color-surface-muted: #eef2f9; /* chips, table head, numpad keys */
+  --color-line-strong: #c9d2e3; /* input borders */
+  --color-success: #15803d; /* Present */
+  --color-success-subtle: #e8f7ee;
+  --color-warning: #b45309; /* Late */
+  --color-warning-subtle: #fef3e2;
+  --color-danger-subtle: #fdecec; /* Absent, errors */
+  --color-leave: #0e7c7b; /* Leave (teal, never primary blue) */
+  --color-leave-subtle: #e6f4f3;
+  --shadow-overlay: 0 8px 24px rgb(11 21 48 / 0.12); /* drawers, modals, toasts only */
+}
+
+/* The one brand gradient: login panel, member Today card, dashboard rate card */
+.bg-brand-gradient {
+  background: radial-gradient(60% 50% at 20% 0%, rgb(255 255 255 / 0.18), transparent),
+    linear-gradient(135deg, #2563eb 0%, #1e3a8a 65%, #0b1b4d 100%);
+}
+
+/* Moving shine for loading skeletons; off when the user prefers less motion */
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+.skeleton {
+  background: linear-gradient(90deg, #eef2f9 25%, #f6f8fc 50%, #eef2f9 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton { animation: none; }
 }
 
 body {
   @apply bg-canvas font-sans text-ink antialiased;
+}
+
+/* Swiss direction (docs/06 Design/03 Components.md): numbers line up in columns everywhere */
+table,
+time {
+  font-variant-numeric: tabular-nums;
 }
 
 /* Printing a QR card: hide everything except the card (#qr-card in QrCardDialog) */

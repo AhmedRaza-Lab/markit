@@ -9,10 +9,15 @@ Figma: https://www.figma.com/design/on0vNAQh8bBKWpo5ooTY5O
 - [[Roles & Permissions]]
 - [[User Flows]]
 
+## Design
+- [[00 Design Spec]]: the full V1 design spec (folder `06 Design`), with [[01 Plan]], [[02 Screens]], [[03 Components]], [[04 Data Model]], [[05 Checklist]] and [[Figma Inventory]]
+- [[Design Audit]], [[Figma Gap List]]
+
 ## Tech
 - [[Tech Stack]]
 - [[Folder Structure]]
 - [[Data Model]]
+- [[Git Workflow]]: branches, the no-commit rule, commands
 - [[API Endpoints]]
 
 ## Plan
@@ -30,3 +35,9 @@ Figma: https://www.figma.com/design/on0vNAQh8bBKWpo5ooTY5O
 - [[ADR-004 Local only for now]]
 - [[ADR-005 No public signup]]
 - [[ADR-006 Custom timing per person]]
+- [[ADR-011 Roster mark all present]]
+- [[ADR-012 Class code and class label]]
+- [[ADR-013 Member bottom tab bar]]
+- [[ADR-014 Kiosk undo and audit log]]
+- [[ADR-015 Staff scan student QR]] (proposed)
+- Plan: [[Revised Flow Plan]] (2026-11-29, staff scan the student QR)

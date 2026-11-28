@@ -15,4 +15,51 @@ Every piece of owner feedback or correction goes here, newest last. Read it with
 - **"you don't have to build anything you just have to notice and document then"** (word for word) → Do NOT build or change code for the Figma differences now. Only notice them and write them down. Done: [[Figma Gap List]] (page-by-page differences, reference images in `figma-refs/`). The few code changes I had started were reverted. Building the polish happens only when the owner says so.
 - Where the owner feedback is stored: this file (`docs/05 Notes/Feedback Log.md`); the differences: `docs/05 Notes/Figma Gap List.md`; images: `docs/05 Notes/figma-refs/`.
 
+## 2026-11-28
+- **"set up git in my project init git local branch just create main copy main and all feature have seprate branch"** (word for word) → Git set up locally: `main` with one first commit; every feature gets its own branch from `main` (e.g. `design/v1-spec`, `feature/<page>`). No remote yet.
+- **"ok read doc folder inside every step is documented go there read all tell progress where we are all messup backend and frontend?"** (word for word) → Read all docs. Answer: backend and frontend are both complete for V1 (Roadmap 1–32) and both type-check. Nothing is broken. What is left: the Figma polish, the hand tests, the demo video.
+- **Senior product designer brief** (summary: read every Figma page, frame, component and style; say what is unclear; ask only critical questions; plan sitemap, flows, screens, components, data and edge cases; full design of every screen with empty/loading/error/success, validation, search/filter/sort/pagination, bulk actions, permissions, responsive and accessibility; prioritise fast daily marking, "bulk mark all present, then change exceptions"; self-audit; output in 7 sections).
+  - Answers given during planning: Figma is read through the **connector** (the owner connected it); the output is a **spec doc in docs/**; scope is **only the existing V1** (no notifications).
+  - Done: [[00 Design Spec]] and the rest of `docs/06 Design/`.
+- **"don't forget to document everything in docs add that in plan too"** (word for word) → Everything from this work is in `docs/`: the Figma inventory, all frame screenshots in `figma-refs/`, the spec, assumptions with a status, this log, the Dev Log and the Handoff. Nothing stays only in chat.
+- **"dont commit will make new branch untill it's done we are not commiting to main fully now ."** (word for word) → No commits at all for now, and nothing goes to `main`. The work stays uncommitted on its own branch until it is done.
+- **Answers to Q1–Q4** (owner's text, word for word):
+  > Yes to all four.
+  > 1. Keep Roster "Mark all present" mode. Teacher will change exceptions after that. Add save confirmation, counts, and unsaved-changes warning.
+  > 2. Keep the class code random 6 characters for security. Use readable characters only, avoid confusing ones like 0/O and 1/I. DS-204 can stay as the class label, not the secret code.
+  > 3. Yes, students/members on phones should get the bottom tab bar from Figma. Keep it simple: Home/QR, Scan, History, Profile.
+  > 4. Yes, keep the kiosk 10-second "Not you? Undo". It should cancel only the just-created check-in from the same kiosk/session and write an audit log. After 10 seconds, only teacher/admin can fix it.
+
+  → Recorded as [[ADR-011 Roster mark all present]], [[ADR-012 Class code and class label]], [[ADR-013 Member bottom tab bar]] and [[ADR-014 Kiosk undo and audit log]]; the spec is updated.
+- **"skip the 6 task and let go make a plan make a branch for design specifically where you just design and lets go"** (word for word) → Skip step 6 (the demo video) for now. A new branch, `design/ui-polish`, holds **design work only** (frontend look, from the spec). Backend and API items (D1, D3, D18, D19…) wait for a separate branch. The plan is in [[Roadmap]] under "Design polish".
+- **"tell him to use /frontend-design skill now and updated in plan"** (word for word, sent from a side session) → The `frontend-design` skill is loaded and used for all design work.
+  - Picked the **Swiss** anchor, held inside the Figma tokens. The colours and font are kept, because Figma wins.
+  - Rules: left-aligned type, hairline grids, one accent, tabular numbers. Signature: the register grid.
+  - Content discipline: no fabricated data, samples labelled as samples.
+  - Written in [[03 Components]] → "Visual direction" and [[02 Screens]]; added to the plan file and [[Roadmap]].
+  - Code changed to match: tabular numbers in stat cards and tabs, left-aligned empty and error states, and `/ui-kit` says its data are samples.
+  - The Figma kiosk name "Main Gate" is removed from the spec, because no kiosk name is stored.
+- **Hosting question (side session): Hostinger Business web hosting.** The short answer from that session:
+  - It works for Node.js + MySQL.
+  - Each request is cut after 120 s, so the SSE live list should switch to polling.
+  - Express should serve the built React app.
+  - SSL is needed for the phone camera.
+  - **No action now.** Decide later in an ADR (follows [[ADR-004 Local only for now]]).
+- The owner asked to use the skills `/design`, `/design-sync` and `/design-consent`. They are not installed in this session. The Figma connector was used instead, and DesignSync is only for claude.ai/design projects.
+
 Related: [[Roadmap]], [[Design Audit]]
+
+## 2026-11-28 (night)
+- **"I think the student full systemis not good the full page calender is not make sense at all leave requiest dashboard all are just shit rebuild with /frontend-design /design-skills:design-elevation /design:design-critique"** (word for word)
+  - What it means: the student Home, History (calendar) and Leave screens are not useful. Critique them and rebuild them with the three design skills.
+  - Done: calendar replaced by a class-days strip; the standing card says what the % means; Leave shows requests first. Details are in `Dev Log/2026-11-28.md` → "Student screens rebuilt after owner critique".
+- **"make a demo user for testing student and admin share password so i can do the testing"** (word for word). Done: `npm run seed:testers` with `test.admin@markit.local`, `test.teacher@markit.local`, `TEST-001`, all with password `password123` (README).
+
+## 2026-11-29
+- **"There is a major flow issue in the app. Please rethink and propose a revised plan for MarkIt. make a seprate brach for this and do not commit to the main."** + the points (word for word, summarised by topic):
+  - "On the admin/teacher side, the app shows a QR code for students to scan. This is wrong. The scanner should be entirely on the teacher/admin/kiosk side. Each student/member should have their own actual QR code on the student side. Students should be able to show their QR in the app and also print it as a QR card. The teacher/admin/kiosk scans the student QR and marks attendance."
+  - Timing: "class start time, end time, arrival/check-in time, late threshold, grace period, and custom timings … Late automatically … timings per organization, department, group/class, and session."
+  - Groups: "which student belongs to which class/group and which session is active … A student may belong to multiple groups/classes."
+  - Scale: "physical scanners … thousands of classes … scalable schema for organizations, campuses, departments, groups/classes, students, teachers, sessions, schedules, scanner devices, attendance events, and audit logs."
+  - Also asked for: work done so far, the status of Figma / docs / frontend / backend / database, blockers, next steps with dependencies, V1 vs V2, and a final checklist.
+  - Done: branch `plan/scan-flow-rework` (not committed). Plan written: [[Revised Flow Plan]]; decision recorded as [[ADR-015 Staff scan student QR]] (proposed). No code changed.

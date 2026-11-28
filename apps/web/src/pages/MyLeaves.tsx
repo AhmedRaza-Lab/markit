@@ -1,82 +1,102 @@
-// Member: apply for leave (type, dates, reason) and see my requests with their status.
-// File attachments are not part of V1.
-import { useEffect, useState } from 'react'
-import { api, ApiError } from '../lib/api'
+// Student leave page (spec S18), rebuilt 2026-11-28 after the owner's critique.
+// Students open this page mostly to see "was my leave approved?", so the requests come first with a
+// Pending / Approved / Rejected summary, and the form opens only when they press "New request"
+// (or by itself when they have never asked). File attachments, balances and Cancel need API changes.
+import { useCallback, useEffect, useState } from 'react'
+import { api } from '../lib/api'
 import { Button } from '../components/Button'
-import { Input } from '../components/Input'
-import { StatusBadge, type AnyStatus } from '../components/StatusBadge'
-
-type Leave = { id: number; type: string; fromDate: string; toDate: string; reason: string | null; status: AnyStatus; reviewedBy: { name: string } | null }
-
-const TYPES = [
-  { value: 'SICK', label: 'Sick leave' },
-  { value: 'CASUAL', label: 'Casual leave' },
-  { value: 'ANNUAL', label: 'Annual leave' },
-  { value: 'OTHER', label: 'Other' },
-]
-
-export const dateText = (iso: string) => new Date(iso.slice(0, 10) + 'T00:00').toLocaleDateString([], { day: 'numeric', month: 'short' })
+import { Icon } from '../components/Icon'
+import { PageHeader } from '../components/PageHeader'
+import { EmptyState, ErrorCard, TableSkeleton } from '../components/States'
+import { StatusBadge } from '../components/StatusBadge'
+import { ApplyLeaveForm } from '../components/leave/ApplyLeaveForm'
+import { dayCount, daysText, rangeText, TypeChip, type LeaveItem } from '../components/leave/leaveShared'
 
 export default function MyLeaves() {
-  const today = new Date().toLocaleDateString('en-CA') // 2026-11-25
-  const [type, setType] = useState('SICK')
-  const [fromDate, setFromDate] = useState(today)
-  const [toDate, setToDate] = useState(today)
-  const [reason, setReason] = useState('')
-  const [errors, setErrors] = useState<Record<string, string>>({})
-  const [sending, setSending] = useState(false)
-  const [leaves, setLeaves] = useState<Leave[]>([])
+  const [leaves, setLeaves] = useState<LeaveItem[] | null>(null)
+  const [failed, setFailed] = useState('')
+  const [formOpen, setFormOpen] = useState(false)
 
-  const load = () => api<{ leaves: Leave[] }>('/leaves?mine=1').then((r) => setLeaves(r.leaves))
-  useEffect(() => {
-    load()
+  const load = useCallback(() => {
+    setFailed('')
+    api<{ leaves: LeaveItem[] }>('/leaves?mine=1')
+      .then((r) => {
+        setLeaves(r.leaves)
+        if (r.leaves.length === 0) setFormOpen(true) // nothing to look at yet: show the form straight away
+      })
+      .catch((e: Error) => setFailed(e.message))
   }, [])
+  useEffect(load, [load])
 
-  async function submit(e: React.FormEvent) {
-    e.preventDefault()
-    setErrors({})
-    setSending(true)
-    try {
-      await api('/leaves', 'POST', { type, fromDate, toDate, reason: reason || undefined })
-      setReason('')
-      await load()
-    } catch (err) {
-      setErrors(err instanceof ApiError ? { ...err.fields, form: err.message } : { form: 'Something went wrong' })
-    } finally {
-      setSending(false)
-    }
-  }
+  const n = (s: string) => leaves?.filter((l) => l.status === s).length ?? 0
 
   return (
-    <div className="grid max-w-4xl gap-6 lg:grid-cols-[360px_1fr]">
-      <form onSubmit={submit} className="flex flex-col gap-4 self-start rounded-xl border border-line bg-white p-6">
-        <h1 className="text-xl font-bold">Apply for leave</h1>
-        <Input label="Type" value={type} onChange={(e) => setType(e.target.value)} options={TYPES} />
-        <Input label="From" type="date" value={fromDate} onChange={(e) => setFromDate(e.target.value)} />
-        <Input label="To" type="date" value={toDate} min={fromDate} onChange={(e) => setToDate(e.target.value)} error={errors.toDate} />
-        <Input label="Reason (optional)" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={500} />
-        {errors.form && !errors.toDate && <p className="text-sm text-danger">{errors.form}</p>}
-        <Button type="submit" loading={sending}>
-          Send request
-        </Button>
-      </form>
+    <div className="mx-auto flex max-w-[760px] flex-col gap-5">
+      <PageHeader title="Leave" subtitle={['Ask for leave and see the answer here.']}
+        actions={!formOpen && (
+          <Button block={false} onClick={() => setFormOpen(true)}><Icon name="plus" className="size-4" /> New request</Button>
+        )} />
 
-      <div className="flex flex-col gap-3 self-start rounded-xl border border-line bg-white p-6">
-        <h2 className="text-base font-semibold">My requests</h2>
-        {leaves.length === 0 && <p className="text-sm text-muted">No requests yet.</p>}
-        {leaves.map((l) => (
-          <div key={l.id} className="flex items-center justify-between gap-3 border-t border-line pt-3 first:border-0 first:pt-0">
-            <div>
-              <div className="text-sm font-medium">
-                {TYPES.find((t) => t.value === l.type)?.label} · {dateText(l.fromDate)}
-                {l.toDate !== l.fromDate && ` – ${dateText(l.toDate)}`}
-              </div>
-              {l.reason && <div className="text-xs text-muted">{l.reason}</div>}
-            </div>
-            <StatusBadge status={l.status} />
+      {formOpen && (
+        <ApplyLeaveForm
+          onSent={() => { setFormOpen(false); load() }}
+          onCancel={leaves && leaves.length > 0 ? () => setFormOpen(false) : undefined} />
+      )}
+
+      {failed && <ErrorCard title="Couldn't load your requests" reason={failed} onRetry={load} />}
+      {!failed && !leaves && <section className="rounded-2xl border border-line bg-white"><TableSkeleton rows={3} /></section>}
+
+      {leaves && leaves.length > 0 && (
+        <section aria-labelledby="my-requests" className="rounded-2xl border border-line bg-white">
+          <div className="border-b border-line px-5 py-4">
+            <h2 id="my-requests" className="text-base font-semibold">My requests</h2>
+            {/* Three counts in one hairline row */}
+            <dl className="mt-3 grid grid-cols-3 divide-x divide-line">
+              {[
+                { label: 'Pending', value: n('PENDING'), cls: 'text-warning' },
+                { label: 'Approved', value: n('APPROVED'), cls: 'text-success' },
+                { label: 'Rejected', value: n('REJECTED'), cls: 'text-danger' },
+              ].map((c) => (
+                <div key={c.label} className="px-3 first:pl-0">
+                  <dt className="text-xs text-muted">{c.label}</dt>
+                  <dd className={`text-xl font-bold tabular-nums ${c.value ? c.cls : 'text-faint'}`}>{c.value}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
-        ))}
-      </div>
+          <MyLeaveList leaves={leaves} />
+        </section>
+      )}
+
+      {leaves?.length === 0 && !formOpen && (
+        <section className="rounded-2xl border border-line bg-white px-4">
+          <EmptyState icon="calendar" title="You haven't asked for leave yet" help="Requests you send appear here with their status." />
+        </section>
+      )}
     </div>
+  )
+}
+
+// One row per request: the answer (status) is on the right where the eye lands; dates and type on the left.
+export function MyLeaveList({ leaves }: { leaves: LeaveItem[] }) {
+  return (
+    <ul className="divide-y divide-line">
+      {leaves.map((l) => (
+        <li key={l.id} className="flex items-start gap-4 px-5 py-4">
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold tabular-nums">
+              {rangeText(l.fromDate, l.toDate)}
+              <span className="ml-2 font-normal text-muted">{daysText(dayCount(l.fromDate, l.toDate))}</span>
+            </p>
+            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs text-muted">
+              <TypeChip type={l.type} />
+              {l.reviewedBy && <span>by {l.reviewedBy.name}</span>}
+            </div>
+            {l.reason && <p className="mt-2 text-[13px] text-muted">“{l.reason}”</p>}
+          </div>
+          <StatusBadge status={l.status} />
+        </li>
+      ))}
+    </ul>
   )
 }

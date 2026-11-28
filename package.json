@@ -4,7 +4,8 @@
   "scripts": {
     "dev": "concurrently -n api,web -c blue,green \"npm --prefix apps/api run dev\" \"npm --prefix apps/web run dev\"",
     "seed": "npm --prefix apps/api run seed",
-    "seed:demo": "npm --prefix apps/api run seed:demo"
+    "seed:demo": "npm --prefix apps/api run seed:demo",
+    "seed:testers": "npm --prefix apps/api run seed:testers"
   },
   "devDependencies": {
     "concurrently": "^10.0.7"

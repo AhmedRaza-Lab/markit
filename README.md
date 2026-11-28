@@ -35,6 +35,18 @@ Open http://localhost:5173.
 | Teacher (MANAGER) | `teacher@markit.local` |
 | Student (MEMBER) | `BSCS-21-001` (roll number) |
 
+The seed admin above is **not onboarded**: it shows the setup screens first (for testing onboarding).
+
+## Test logins for hand testing (`npm run seed:testers`, password `password123`)
+A separate organization, "MarkIt Test College", that is **already onboarded**, so the admin goes straight to the dashboard.
+| Role | Login |
+|------|-------|
+| Admin | `test.admin@markit.local` |
+| Teacher (MANAGER) | `test.teacher@markit.local` |
+| Student (MEMBER) | `TEST-001` (also `TEST-002`, `TEST-003`) |
+
+All three are in "Test Class". Safe to run again: it only creates what is missing.
+
 There is no public signup: accounts are created by the seed, then by admins inside the app (see `docs/04 Decisions/ADR-005 No public signup.md`).
 
 ## Demo data and demo script

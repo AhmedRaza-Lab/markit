@@ -50,8 +50,26 @@ Then (stop + test after each):
 - [x] 32. Demo prep: `npm run seed:demo` (one month of history), README demo script
 - [ ] Record demo video for Upwork (from localhost) — owner does this
 
+## Design polish — branch `design/ui-polish` (started 2026-11-28)
+Frontend look only, built to [[02 Screens]] and the Figma frames. **No commits until the owner says** ([[Feedback Log]]). Each step: build, type-check, then stop and show how to test.
+Every step uses the **frontend-design skill** (Swiss anchor inside the Figma tokens; content discipline; see [[03 Components]] → "Visual direction") and ends with the skill's "Before shipping" check.
+- [x] P1. UI kit: Figma tokens in `index.css` (status, leave, surface, borders) + shared components (Button variants, StatusBadge with icon and border, Avatar, StatCard, PageHeader, Tabs, Card, EmptyState, ErrorCard, Skeleton, Toast, Modal). Test: a temporary `/ui-kit` page shows every component and state
+- [x] P2. Layout: Sidebar to match Figma (org card with member count, role labels, red leave badge, user card with role); member bottom tab bar on phones ([[ADR-013 Member bottom tab bar]]). Test: each role at desktop and 390 px
+- [x] P3. Dashboard (S4): header, stat cards (lead rate card), Live now, today table with tabs and avatars. Week chart, By class, the Absent tab and "vs yesterday" wait for API D4. They are **left out** rather than shown as placeholders (frontend-design content rule)
+- [x] P4. Live session + Roster (S6): QR card per Figma, progress card, Checked in / Not yet tabs, Roster tab with Mark all present, P/L/A/Lv control, save bar with counts, confirmation, unsaved-changes warning ([[ADR-011 Roster mark all present]]). Save uses the existing `/manual` per changed row until D1 exists
+- [x] P5. Member check-in (S7): dark scan screen, bottom sheet code entry, Success / Expired / Already / Wrong class / Camera blocked
+- [x] P6. Member Home, History, Profile (S5, S15, S20). Personal QR on Home waits for D8
+- [x] P7. Members, drawer, bulk upload, QR card (S9–S12)
+- [x] P8. Reports (S16): filters, stat cards from the register, register grid per Figma
+- [x] P9. Leave review + apply (S17, S18)
+- [x] P10. Kiosk (S8): top bar, numpad, full-panel results. Undo button waits for D3
+- [x] P11. Settings, Onboarding, Login (S19, S2, S3, S1)
+- [x] P12. System pages + an empty / loading / error pass on every page (S21, [[05 Checklist]])
+
+Later, a separate backend branch: D1, D3 + D18 (AuditLog), D19, D4–D17 from [[04 Data Model]].
+
 ## Parked
-- Deploy / hosting: decide when needed ([[ADR-004 Local only for now]])
+- Deploy / hosting: decide when needed ([[ADR-004 Local only for now]]). Candidate: Hostinger Business. Notes for that ADR: a 120 s request limit (change the SSE live list to polling), Express serves the built React app, SSL is needed for the phone camera ([[Feedback Log]] 2026-11-28)
 - Hand tests not done yet: [[Pending Tests]]
 - Phone camera scan needs HTTPS or localhost, see [[ADR-008 HTTPS for phone camera]]
 
