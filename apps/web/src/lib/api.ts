@@ -1,0 +1,43 @@
+// Small helper to call our backend. Every page uses this instead of raw fetch.
+// It sends/receives JSON and turns error responses into an ApiError we can show in the form.
+
+export type User = {
+  id: number
+  name: string
+  email: string | null
+  code: string | null
+  role: 'ADMIN' | 'MANAGER' | 'MEMBER'
+  orgId: number
+  org: { name: string; type: 'SCHOOL' | 'COLLEGE' | 'OFFICE' | 'OTHER'; onboarded: boolean }
+}
+
+export class ApiError extends Error {
+  status: number
+  fields: Record<string, string> // field name -> message (from Zod errors)
+  constructor(status: number, message: string, fields: Record<string, string> = {}) {
+    super(message)
+    this.status = status
+    this.fields = fields
+  }
+}
+
+export async function api<T>(path: string, method = 'GET', body?: unknown): Promise<T> {
+  let res: Response
+  try {
+    res = await fetch(`/api${path}`, {
+      method,
+      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      body: body ? JSON.stringify(body) : undefined,
+    })
+  } catch {
+    throw new ApiError(0, 'Cannot reach the server. Is the API running?')
+  }
+
+  const data = await res.json().catch(() => ({}))
+  if (!res.ok) {
+    const fields: Record<string, string> = {}
+    for (const f of data.fields ?? []) fields[f.field] = f.message
+    throw new ApiError(res.status, data.error ?? 'Something went wrong', fields)
+  }
+  return data as T
+}

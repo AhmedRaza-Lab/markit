@@ -1,0 +1,234 @@
+{
+  "main": {
+    "id": "106e728c343e5165",
+    "type": "split",
+    "children": [
+      {
+        "id": "f943419436634ba9",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "e265a17b2ade7078",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "00 Home.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "00 Home"
+            }
+          },
+          {
+            "id": "c59f0e9ff77b9b85",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "03 Plan/Dev Log/2026-11-23.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "2026-11-23"
+            }
+          },
+          {
+            "id": "1043caa9f2974498",
+            "type": "leaf",
+            "state": {
+              "type": "markdown",
+              "state": {
+                "file": "file:C:/Users/Ahmed/.claude/skills/hallmark/SKILL.md",
+                "mode": "source",
+                "source": false
+              },
+              "icon": "lucide-file",
+              "title": "SKILL"
+            }
+          }
+        ],
+        "currentTab": 2
+      }
+    ],
+    "direction": "vertical"
+  },
+  "left": {
+    "id": "e44c0a1fd33d4589",
+    "type": "split",
+    "children": [
+      {
+        "id": "393911ee0a4f8a7e",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "96cff705f025222e",
+            "type": "leaf",
+            "state": {
+              "type": "file-explorer",
+              "state": {
+                "sortOrder": "alphabetical",
+                "autoReveal": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-folder-closed",
+              "title": "Files"
+            }
+          },
+          {
+            "id": "a256d3c138bd91e4",
+            "type": "leaf",
+            "state": {
+              "type": "search",
+              "state": {
+                "query": "",
+                "matchingCase": false,
+                "explainSearch": false,
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical"
+              },
+              "icon": "lucide-search",
+              "title": "Search"
+            }
+          },
+          {
+            "id": "4c57ad9755e2a0b0",
+            "type": "leaf",
+            "state": {
+              "type": "bookmarks",
+              "state": {
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-bookmark",
+              "title": "Bookmarks"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300
+  },
+  "right": {
+    "id": "eed12b8662112519",
+    "type": "split",
+    "children": [
+      {
+        "id": "974a8b71e5331bd7",
+        "type": "tabs",
+        "children": [
+          {
+            "id": "25db9bb480c1427f",
+            "type": "leaf",
+            "state": {
+              "type": "backlink",
+              "state": {
+                "collapseAll": false,
+                "extraContext": false,
+                "sortOrder": "alphabetical",
+                "showSearch": false,
+                "searchQuery": "",
+                "backlinkCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-coming-in",
+              "title": "Backlinks"
+            }
+          },
+          {
+            "id": "8226c2f7bca6d302",
+            "type": "leaf",
+            "state": {
+              "type": "outgoing-link",
+              "state": {
+                "linksCollapsed": false,
+                "unlinkedCollapsed": true
+              },
+              "icon": "links-going-out",
+              "title": "Outgoing links"
+            }
+          },
+          {
+            "id": "d04a5038b06acc31",
+            "type": "leaf",
+            "state": {
+              "type": "tag",
+              "state": {
+                "sortOrder": "frequency",
+                "useHierarchy": true,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-tags",
+              "title": "Tags"
+            }
+          },
+          {
+            "id": "3b6db0e2281e5eb8",
+            "type": "leaf",
+            "state": {
+              "type": "all-properties",
+              "state": {
+                "sortOrder": "frequency",
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-archive",
+              "title": "All properties"
+            }
+          },
+          {
+            "id": "22c879888097feff",
+            "type": "leaf",
+            "state": {
+              "type": "outline",
+              "state": {
+                "followCursor": false,
+                "showSearch": false,
+                "searchQuery": ""
+              },
+              "icon": "lucide-list",
+              "title": "Outline"
+            }
+          }
+        ]
+      }
+    ],
+    "direction": "horizontal",
+    "width": 300,
+    "collapsed": true
+  },
+  "left-ribbon": {
+    "hiddenItems": {
+      "switcher:Open quick switcher": false,
+      "graph:Open graph view": false,
+      "canvas:Create new canvas": false,
+      "daily-notes:Open today's daily note": false,
+      "templates:Insert template": false,
+      "command-palette:Open command palette": false,
+      "bases:Create new base": false
+    }
+  },
+  "active": "1043caa9f2974498",
+  "lastOpenFiles": [
+    "03 Plan/sedr7ySGm",
+    "03 Plan/seduHFVUs",
+    "03 Plan/sedB45Hp1",
+    "03 Plan/sedBWeeyK",
+    "03 Plan/Dev Log/sedJfdC13",
+    "03 Plan/sedTOnuq0",
+    "03 Plan/sedFLvDjk",
+    "03 Plan/sed29OJA4",
+    "03 Plan/sedEDMmT9",
+    "03 Plan/Session Handoff.md.tmp.10260.d1c03472b8c3",
+    "03 Plan/Design Audit.md.tmp.10260.820d51c79dc5",
+    "03 Plan/Design Audit.md",
+    "03 Plan/Session Handoff.md",
+    "00 Home.md"
+  ]
+}

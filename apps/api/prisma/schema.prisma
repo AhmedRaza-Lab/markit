@@ -1,0 +1,167 @@
+// Prisma schema: describes our MySQL tables. `prisma migrate dev` turns this into real tables.
+// All V1 tables, see docs/02 Tech/Data Model.md.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum OrgType {
+  SCHOOL
+  COLLEGE
+  OFFICE
+  OTHER
+}
+
+enum Role {
+  ADMIN
+  MANAGER
+  MEMBER
+}
+
+enum SessionStatus {
+  LIVE
+  ENDED
+}
+
+enum AttendanceStatus {
+  PRESENT
+  LATE
+  ABSENT
+  LEAVE
+}
+
+enum AttendanceMethod {
+  QR
+  CODE
+  KIOSK
+  MANUAL
+}
+
+enum LeaveType {
+  SICK
+  CASUAL
+  ANNUAL
+  OTHER
+}
+
+enum LeaveStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Organization {
+  id               Int       @id @default(autoincrement())
+  name             String
+  type             OrgType
+  dayStart         String    @default("09:00") // when the day starts, e.g. "09:00"
+  lateAfterMinutes Int       @default(15)
+  workingDays      String    @default("MON,TUE,WED,THU,FRI")
+  onboardedAt      DateTime? // empty until the admin finishes onboarding
+  createdAt        DateTime  @default(now())
+
+  users  User[]
+  groups Group[]
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  orgId        Int
+  name         String
+  email        String?  @unique // optional: members may only have an ID code
+  code         String? // roll no. / employee ID, unique inside one organization
+  passwordHash String
+  role         Role     @default(MEMBER)
+  qrToken      String?  @unique
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+
+  // Custom timing (ADR-006): empty = use the Organization's value
+  dayStart         String?
+  lateAfterMinutes Int?
+  workingDays      String?
+
+  org             Organization   @relation(fields: [orgId], references: [id])
+  memberships     Membership[]
+  startedSessions Session[]      @relation("SessionStarter")
+  attendances     Attendance[]
+  leaves          LeaveRequest[] @relation("LeaveApplicant")
+  reviewedLeaves  LeaveRequest[] @relation("LeaveReviewer")
+
+  @@unique([orgId, code])
+}
+
+// A class / team, e.g. "BSCS 5th – A"
+model Group {
+  id         Int     @id @default(autoincrement())
+  orgId      Int
+  name       String
+  department String?
+
+  org         Organization @relation(fields: [orgId], references: [id])
+  memberships Membership[]
+  sessions    Session[]
+}
+
+// Links a user to a group. isManager = the teacher / team lead of that group.
+model Membership {
+  userId    Int
+  groupId   Int
+  isManager Boolean @default(false)
+
+  user  User  @relation(fields: [userId], references: [id])
+  group Group @relation(fields: [groupId], references: [id])
+
+  @@id([userId, groupId])
+}
+
+// One live attendance round (a lecture, a shift start...)
+model Session {
+  id          Int           @id @default(autoincrement())
+  groupId     Int
+  startedById Int
+  startsAt    DateTime
+  endsAt      DateTime?
+  classCode   String
+  status      SessionStatus @default(LIVE)
+  isGate      Boolean       @default(false) // daily session the kiosk creates when no class is live (ADR-009)
+
+  group       Group        @relation(fields: [groupId], references: [id])
+  startedBy   User         @relation("SessionStarter", fields: [startedById], references: [id])
+  attendances Attendance[]
+}
+
+// One person's result in one session
+model Attendance {
+  id          Int              @id @default(autoincrement())
+  sessionId   Int
+  userId      Int
+  status      AttendanceStatus
+  method      AttendanceMethod
+  checkedInAt DateTime?
+
+  session Session @relation(fields: [sessionId], references: [id])
+  user    User    @relation(fields: [userId], references: [id])
+
+  @@unique([sessionId, userId])
+}
+
+model LeaveRequest {
+  id           Int         @id @default(autoincrement())
+  userId       Int
+  type         LeaveType
+  fromDate     DateTime    @db.Date
+  toDate       DateTime    @db.Date
+  reason       String?
+  fileUrl      String?
+  status       LeaveStatus @default(PENDING)
+  reviewedById Int?
+
+  user       User  @relation("LeaveApplicant", fields: [userId], references: [id])
+  reviewedBy User? @relation("LeaveReviewer", fields: [reviewedById], references: [id])
+}

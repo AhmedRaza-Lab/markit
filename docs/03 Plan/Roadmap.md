@@ -1,0 +1,59 @@
+# Roadmap (V1 — 4 weeks)
+
+## Week 1 — Foundation
+Auth slice first (stop and test after each step):
+- [x] 1. Figma `Auth` page: Login (default, error, loading). Signup frames removed → [[ADR-005 No public signup]]
+- [x] 2. `apps/api` + Prisma (Organization + User only) + local MySQL `markit` + `GET /api/health`
+- [x] 3. Auth API: login, logout, `/me` (signup built, then removed — see ADR-005)
+- [x] 4. Web: Login page, "Logged in as …" page (Signup page removed)
+- [x] 5. Local-only + no signup change ([[ADR-004 Local only for now]]): seed script (org, admin, teacher, 10 students), root `npm run dev`, README
+
+Then (stop + test after each):
+- [x] 1. Schema: add Group, Membership, Session, Attendance, LeaveRequest + enums from [[Data Model]]; nullable `dayStart`, `lateAfterMinutes`, `workingDays` on User ([[ADR-006 Custom timing per person]]); `onboardedAt DateTime?` on Organization. Test: `prisma migrate dev` runs; Prisma Studio shows new tables/columns
+- [x] 2. Seed classes: idempotent per part (org, users, groups). Groups "BSCS 5th – A" (students 1–5) and "– B" (6–10), teacher `isManager` in both, one student with custom timing, org left not-onboarded. Test: run seed twice → no duplicates
+- [x] 3. Role middleware: `middleware/roles.ts` `requireRole(...roles)` after `requireAuth`; first use on `GET /api/orgs/current`. Test: admin 200, student 403, no cookie 401
+- [x] 4. Sidebar layout: React Router, `AppLayout` + `Sidebar` from Figma components, menu filtered by role, placeholder pages, mobile collapse. Test: admin/teacher/student see different menus
+
+## Week 2 — Members & setup
+- [x] 5. Onboarding: `/auth/me` returns `org.onboarded`; admin with `onboardedAt = null` goes to `/onboarding`. Step 1 use case, step 2 details (name, departments, classes, start time, late after) → `POST /api/orgs/current/onboarding` (Zod) → dashboard. Update API doc (replaces `POST /orgs`). Test: finish once; re-login skips it
+- [x] 6. Settings: Attendance rules — `PATCH /api/orgs/current` (dayStart, lateAfterMinutes, workingDays). Test: change, reload, value stays; bad time → 400
+- [x] 7. Settings: Custom timings — list/add/edit/clear via `PATCH /api/members/:id/timing` (null = use org); same-org users only. Test: set/clear; other org's id → 404
+- [x] 8. Groups CRUD: list/add/rename/delete classes
+- [x] 9. Members list: `GET /api/members?search=&groupId=&role=&page=`, table page
+- [x] 10. Add member + edit/deactivate/reset password (admin sets password; no OTP in V1)
+- [x] 11. Excel import: `POST /api/members/import`, preview + error rows
+- [x] 12. Personal QR: `GET /api/members/:id/qr`, download/print
+
+## Week 3 — Check-in (core) ✅ done 2026-11-25
+- [x] 13. Timing rules: `lib/timing.ts` `effectiveTiming(user, org)` + `checkinStatus(time, startsAt, timing)` → PRESENT / LATE; non-working day → PRESENT. Test: `tsx` script, 4 cases
+- [x] 14. Session API: `POST /sessions {groupId}` (ADMIN, or MANAGER with `isManager` in that group), 6-char class code, one LIVE per group (409); `POST /sessions/:id/end`; `GET /sessions?status=LIVE`. Test: curl start/end, student 403, second start 409
+- [x] 15. Rotating QR: `GET /sessions/:id/qr` → `HMAC(sessionId + window, QR_SECRET)` + secondsLeft (`QR_SECRET` in `.env` / `.env.example`). Test: two calls 30 s apart give different tokens
+- [x] 16. Teacher live page (web): Check-in menu → pick class → Start → big refreshing QR, class code, countdown, End button. Test in browser as teacher
+- [x] 17. Check-in API: `POST /checkins/scan {token}`, `POST /checkins/code {classCode}` (MEMBER). Errors: expired 410, already marked 409, not in this class 403. Test: curl each case
+- [x] 18. Live list (SSE): `GET /sessions/:id/live`, list + counts on teacher page, `POST /sessions/:id/manual {userId, status}`. Test: teacher page + student check-in in a second browser
+- [x] 19. Member scan page: `html5-qrcode` + class-code fallback + result screens (success, expired, already marked, wrong class). Test on laptop camera at localhost, then phone (`@vitejs/plugin-basic-ssl` + `vite --host` → ADR-008)
+- [x] 20. Kiosk page: `POST /checkins/kiosk {code}` with `KIOSK_KEY` header; marks into the member's LIVE session, else a daily "gate" session per group
+- [x] 21. Auto-absent on end: in the end-session transaction, members without a row get ABSENT (LEAVE if approved leave covers today); skip non-working days. Test: check in 2 of 5, end → 3 ABSENT rows
+- Decided: who may start a session = ADMIN any class, MANAGER only where `isManager`
+
+## Week 4 — Admin value + ship ✅ built 2026-11-25 (demo video still to record)
+- [x] 22. Pending tests note: [[Pending Tests]] (camera on laptop/phone, Excel picker, QR print, sidebar on phone)
+- [x] 23. Dashboard API: `GET /api/dashboard/today` (counts, rate, latest 20 check-ins, live sessions). ADMIN = org, MANAGER = own classes, MEMBER = own status. Test: curl as each role
+- [x] 24. Dashboard page: `Home.tsx` with StatCards, today table, live sessions; member sees own status + month %. Test: check in a student, reload
+- [x] 25. My attendance (member): `GET /api/me/attendance?month=` + Attendance page (month picker, days with badge, month %). Test as `BSCS-21-001`
+- [x] 26. Past sessions (teacher/admin): `GET /api/sessions?status=ENDED&groupId=&month=` + Attendance page, fix a status with `/sessions/:id/manual`. Test: ABSENT → PRESENT
+- [x] 27. Monthly register API: `GET /api/reports/register?groupId=&month=` (members × days, %, `short` if < 75%, uses working days). Test: curl, check one % by hand
+- [x] 28. Reports page: class + month pickers, register table, Short badge, sticky name column
+- [x] 29. Excel export: `GET /api/reports/register.xlsx` (`exceljs`) + Export button. Test: opens in Excel, numbers match
+- [x] 30. Leave apply (member): `POST /api/leaves`, `GET /api/leaves?mine=1`, Leave page form + my requests (no file attachment in V1). Test: apply → PENDING; to before from → 400
+- [x] 31. Leave review: `GET /api/leaves?status=`, `POST /leaves/:id/approve|reject` (MANAGER only own classes); approve turns ABSENT in range into LEAVE; sidebar pending badge. Test: approve → register shows LEAVE
+- [x] 32. Demo prep: `npm run seed:demo` (one month of history), README demo script
+- [ ] Record demo video for Upwork (from localhost) — owner does this
+
+## Parked
+- Deploy / hosting: decide when needed ([[ADR-004 Local only for now]])
+- Hand tests not done yet: [[Pending Tests]]
+- Phone camera scan needs HTTPS or localhost, see [[ADR-008 HTTPS for phone camera]]
+
+## ✅ Done
+(move items here)

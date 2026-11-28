@@ -1,0 +1,40 @@
+/* Global styles. Tailwind + our design tokens from the Figma file. */
+@import 'tailwindcss';
+@import '@fontsource-variable/inter';
+
+/* @theme turns these into Tailwind classes: bg-primary, text-ink, border-line, ... */
+@theme {
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --color-primary: #2563eb;
+  --color-primary-dark: #1d4ed8;
+  --color-primary-light: #dbeafe;
+  --color-ink: #0b1530; /* main text */
+  --color-muted: #5a6785; /* secondary text */
+  --color-faint: #8a94ad; /* placeholders */
+  --color-line: #e3e8f2; /* borders */
+  --color-canvas: #f6f8fc; /* page background */
+  --color-danger: #b91c1c;
+}
+
+body {
+  @apply bg-canvas font-sans text-ink antialiased;
+}
+
+/* Printing a QR card: hide everything except the card (#qr-card in QrCardDialog) */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #qr-card,
+  #qr-card * {
+    visibility: visible;
+  }
+  #qr-card {
+    position: fixed;
+    top: 24px;
+    left: 24px;
+    width: 340px;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
