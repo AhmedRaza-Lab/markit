@@ -1,6 +1,7 @@
 // "Apply for leave" form (spec S18, Figma 23): type as a segmented control, From / To side by side,
 // a live total of days, an optional reason with a counter. It sends POST /leaves and calls onSent() after.
 import { useState, type FormEvent } from 'react'
+import { useAuth } from '../../auth/AuthContext'
 import { api, ApiError } from '../../lib/api'
 import { Button } from '../Button'
 import { Input } from '../Input'
@@ -12,6 +13,7 @@ const END_BEFORE_START = 'End date must be on or after start date.'
 
 export function ApplyLeaveForm({ onSent, onCancel }: { onSent: () => void; onCancel?: () => void }) {
   const toast = useToast()
+  const teacher = useAuth().user?.role === 'MANAGER' // a teacher's own request is reviewed by an admin
   const [type, setType] = useState<LeaveType>('SICK')
   const [fromDate, setFromDate] = useState(todayText)
   const [toDate, setToDate] = useState(todayText)
@@ -89,7 +91,7 @@ export function ApplyLeaveForm({ onSent, onCancel }: { onSent: () => void; onCan
       <div className="flex flex-col gap-1.5">
         <label htmlFor="leave-reason" className="text-[13px] font-medium">Reason (optional)</label>
         <textarea id="leave-reason" rows={3} value={reason} maxLength={MAX_REASON} aria-describedby="leave-reason-count"
-          onChange={(e) => setReason(e.target.value)} placeholder="Tell your teacher why you need leave"
+          onChange={(e) => setReason(e.target.value)} placeholder={teacher ? 'Why do you need leave?' : 'Tell your teacher why you need leave'}
           aria-invalid={!!errors.reason}
           className={`w-full resize-y rounded-lg border bg-white px-3 py-2.5 text-sm outline-none placeholder:text-faint focus:border-primary focus:ring-2 focus:ring-primary/20 ${errors.reason ? 'border-danger' : 'border-line'}`} />
         <div className="flex justify-between gap-3 text-xs">
@@ -98,7 +100,7 @@ export function ApplyLeaveForm({ onSent, onCancel }: { onSent: () => void; onCan
         </div>
       </div>
 
-      <p className="text-xs text-muted">Goes to: your class teacher(s) and admins.</p>
+      <p className="text-xs text-muted">Goes to: {teacher ? 'the admins' : 'your class teacher(s) and admins'}.</p>
 
       <div className="flex flex-wrap gap-3">
         <Button type="submit" loading={sending} className="md:w-auto">

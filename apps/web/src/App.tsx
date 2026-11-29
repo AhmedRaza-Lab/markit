@@ -3,17 +3,22 @@ import type { ReactElement } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './auth/AuthContext'
 import Attendance from './pages/Attendance'
+import SessionRecords from './pages/SessionRecords'
 import AppLayout from './components/AppLayout'
-import CheckIn from './pages/CheckIn'
+import Classes from './pages/Classes'
+import ClassDetail from './pages/ClassDetail'
+import MyQr from './pages/MyQr'
+import SessionLive from './pages/SessionLive'
+import Today from './pages/Today'
 import Leave from './pages/Leave'
 import Home from './pages/Home'
 import Kiosk from './pages/Kiosk'
-import Members from './pages/Members'
+import Students from './pages/Students'
+import Teachers from './pages/Teachers'
 import Reports from './pages/Reports'
 import Onboarding from './pages/Onboarding'
 import Settings from './pages/Settings'
 import Login from './pages/Login'
-import UiKit from './pages/UiKit'
 import Profile from './pages/Profile'
 import NotFound from './pages/NotFound'
 
@@ -40,6 +45,11 @@ function RoleOnly({ roles, children }: { roles: string[]; children: ReactElement
   return user && roles.includes(user.role) ? children : <Navigate to="/" replace />
 }
 
+function CheckInRedirect() {
+  const { user } = useAuth()
+  return <Navigate to={user?.role === 'MEMBER' ? '/my-qr' : '/today'} replace />
+}
+
 // Login is for logged-out users; if already logged in, go home.
 function Public({ children }: { children: ReactElement }) {
   const { user } = useAuth()
@@ -55,17 +65,23 @@ export default function App() {
       {/* Logged-in pages share the sidebar layout */}
       <Route element={<Private><AppLayout /></Private>}>
         <Route path="/" element={<Home />} />
-        <Route path="/check-in" element={<CheckIn />} />
-        <Route path="/members" element={<RoleOnly roles={['ADMIN']}><Members /></RoleOnly>} />
+        {/* Old address from the scan-the-class-QR flow: staff go to Today, students to My QR */}
+        <Route path="/check-in" element={<CheckInRedirect />} />
+        <Route path="/today" element={<RoleOnly roles={['ADMIN', 'MANAGER']}><Today /></RoleOnly>} />
+        <Route path="/today/:sessionId" element={<RoleOnly roles={['ADMIN', 'MANAGER']}><SessionLive /></RoleOnly>} />
+        <Route path="/classes" element={<RoleOnly roles={['ADMIN', 'MANAGER']}><Classes /></RoleOnly>} />
+        <Route path="/classes/:id/:tab?" element={<RoleOnly roles={['ADMIN', 'MANAGER']}><ClassDetail /></RoleOnly>} />
+        <Route path="/my-qr" element={<MyQr />} />
+        <Route path="/members" element={<RoleOnly roles={['ADMIN']}><Students /></RoleOnly>} />
+        <Route path="/teachers" element={<RoleOnly roles={['ADMIN']}><Teachers /></RoleOnly>} />
         <Route path="/attendance" element={<Attendance />} />
+        <Route path="/attendance/:sessionId" element={<RoleOnly roles={['ADMIN', 'MANAGER']}><SessionRecords /></RoleOnly>} />
         <Route path="/leave" element={<Leave />} />
-        <Route path="/reports" element={<RoleOnly roles={['ADMIN', 'MANAGER']}><Reports /></RoleOnly>} />
-        <Route path="/settings" element={<RoleOnly roles={['ADMIN']}><Settings /></RoleOnly>} />
+        <Route path="/reports/:type?" element={<RoleOnly roles={['ADMIN', 'MANAGER']}><Reports /></RoleOnly>} />
+        <Route path="/settings/:tab?" element={<RoleOnly roles={['ADMIN']}><Settings /></RoleOnly>} />
         <Route path="/profile" element={<Profile />} />
         {/* Unknown address while logged in: 404 page inside the layout (spec S21) */}
         <Route path="*" element={<NotFound />} />
-        {/* Temporary, design branch only: shared components preview */}
-        <Route path="/ui-kit" element={<UiKit />} />
       </Route>
       <Route path="/kiosk" element={<Kiosk />} />
       <Route path="/login" element={<Public><Login /></Public>} />

@@ -56,7 +56,8 @@ export function RowMenu({ label, items }: { label: string; items: MenuItem[] }) 
   }
 
   return (
-    <>
+    // clicks in the menu must not also count as a click on the table row behind it
+    <span className="contents" onClick={(e) => e.stopPropagation()}>
       <button
         ref={buttonRef}
         type="button"
@@ -93,6 +94,6 @@ export function RowMenu({ label, items }: { label: string; items: MenuItem[] }) 
           ))}
         </div>
       )}
-    </>
+    </span>
   )
 }

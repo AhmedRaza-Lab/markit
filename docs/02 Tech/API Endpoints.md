@@ -1,56 +1,90 @@
 # API Endpoints (V1)
 
-Base: `/api`. All routes except auth need a logged-in user. Roles are from [[Roles & Permissions]].
+Base: `/api`. All routes need a logged-in user (cookie) unless marked **device** or **none**. `orgId` and role always come from the server. Request and response types: `apps/web/src/api/contracts.ts`. Schema: [[Data Model]].
 
-## Auth
-- No public signup ([[ADR-005 No public signup]]): the first admin comes from `npm run seed`; admins add users via `POST /members`.
-- `POST /auth/login` — { identifier (email or code), password }
-- `POST /auth/logout`
-- `GET  /auth/me`
+Roles: **A** = ADMIN, **T** = MANAGER (teacher; only their own classes), **M** = MEMBER.
+Errors: `{ error, fields?: [{ field, message }] }`; a schedule conflict (409) also has `conflicts: string[]`. Lists marked *paged* return `{ items, page, pageSize, total }`.
 
-## Organization (admin)
-- `POST /orgs/current/onboarding` — first-login setup, once ({ type, name, department?, classes[], dayStart, lateAfterMinutes, workingDays[] }); creates the classes and sets `onboardedAt`. Replaces `POST /orgs` (no signup, see [[ADR-005 No public signup]])
-- `GET/PATCH /orgs/current` — PATCH changes only { dayStart, lateAfterMinutes, workingDays } (Settings → Attendance rules)
-- `GET /auth/me` also returns `org.onboarded`; an admin with `onboarded = false` is sent to `/onboarding`
-- `GET/POST /groups`, `PATCH/DELETE /groups/:id`
+## Auth and setup
+| Route | Who | Does |
+|---|---|---|
+| `POST /auth/login` · `POST /auth/logout` · `GET /auth/me` | any | login by email or ID code; 5 wrong tries per minute |
+| `GET /orgs/current` · `PATCH /orgs/current` | A | old attendance rules (also writes the default timing) |
+| `POST /orgs/current/onboarding` | A | first setup, once: org, default timing, department, classes |
+| `GET /org` · `PATCH /org` | A | name, time zone |
 
-## Members (admin)
-- `GET /members?search=&groupId=&role=&page=`
-- `GET /members/timings` — people with a custom timing; `GET /members/lookup?q=` — small search for the "Add custom timing" picker
-- `PATCH /members/:id/timing` — { dayStart, lateAfterMinutes, workingDays }, each a value or `null` (= use the org's); same-org only, else 404 ([[ADR-006 Custom timing per person]])
-- `POST /members` — add one ({ name, role, email?, code?, password, groupIds[] }; needs an email or a code; the admin sets the password, no OTP in V1)
-- `PATCH /members/:id` — edit details / role / classes, or deactivate with `{ active: false }` (an admin cannot deactivate or demote themselves)
-- `POST /members/:id/password` — { password } admin resets a member's password
-- `POST /members/import` — { rows[], dryRun } the browser reads the .xlsx and sends the rows as JSON (max 500). `dryRun: true` = preview with per-row errors; `false` = saves the valid rows and skips the bad ones. Empty password = the ID code is the first password
-- `GET /members/:id/qr` — personal QR for the ID card / kiosk: { name, code, orgName, svg }; the QR holds the member's `qrToken` (created on first request for people made before QR existed)
+No public signup ([[ADR-005 No public signup]]).
 
-## Sessions (manager)
-- `GET  /sessions?status=LIVE` — list; `GET /sessions/groups` — classes I may start
-- `POST /sessions` — { groupId } → starts LIVE session (ADMIN, or MANAGER of that group; 409 if live)
-- `GET  /sessions/:id/qr` — current rotating token + seconds left
-- `GET  /sessions/:id/live` — SSE stream of check-ins
-- `POST /sessions/:id/end`
-- `POST /sessions/:id/manual` — { userId, status }
+## Departments and teachers
+| Route | Who |
+|---|---|
+| `GET /departments` (A, T) · `POST /departments` · `PATCH /departments/:id` { name?, archived? } | A |
+| `GET /teachers` — names for pickers | A, T |
+| `GET /teachers/list?search&status&page` *paged* · `POST /teachers` { name, email?, code?, password, classIds } · `PATCH /teachers/:id` { name?, email?, code?, active?, classIds? } | A |
 
-## Check-in
-- `POST /checkins/scan` — { token } (member)
-- `POST /checkins/code` — { classCode } (member)
-- `POST /checkins/kiosk` — { code } (header `x-kiosk-key` = KIOSK_KEY; into the live session, else a daily gate session → ADR-009)
-- Errors: expired 410, already marked 409, not in this class 403
+## Classes
+| Route | Who |
+|---|---|
+| `GET /classes?search&departmentId&teacherId&status&attention&sort&page` *paged* · `GET /classes/:id` | A, T |
+| `POST /classes` (a teacher becomes its teacher) · `PATCH /classes/:id` (incl. `rules`) | A, T |
+| `POST /classes/:id/archive` { archived } | A |
+| `GET/PATCH /classes/:id/enrollments` { add?, remove?, moveTo?, teachers? } | A, T |
+| `GET/PUT /classes/:id/schedule` { slots, force } | A, T |
+| `GET /classes/:id/sessions` | A, T |
+| `GET /classes/:id/custom-timings` · `PUT/DELETE /classes/:id/custom-timings/:userId` | A, T |
 
-## Dashboard & reports
-- `GET /dashboard/today`
-- `GET /reports/register?groupId=&month=` — rows × days
-- `GET /reports/register.xlsx?groupId=&month=`
-- `GET /me/attendance?month=` — member's own history
+## Timing
+| Route | Who |
+|---|---|
+| `GET/PUT /timing/policies/:type/:id` (ORG, DEPARTMENT: admin; GROUP: own) | A, T |
+| `GET /timing/inherited/:type/:id` · `GET /timing/effective?groupId&sessionId&userId&exclude` | A, T |
+
+For `ORG` the id in the URL is ignored: it is always the caller's organization.
+
+## Sessions and attendance
+| Route | Who |
+|---|---|
+| `GET /sessions/today` (creates today's sessions from the schedule) · `GET /sessions/:id` | A, T |
+| `POST /sessions` { groupId, sessionId?, scheduleSlotId?, override? } · `POST /sessions/:id/end` | A, T |
+| `POST /sessions/:id/cancel` { reason } | A |
+| `GET /attendance/sessions?from&to&departmentId&classId&teacherId&status&page` *paged* | A, T |
+| `GET /attendance/records?sessionId` | A, T |
+| `POST /attendance/records/:id/correct` { sessionId, userId, status, time?, reason } | A, T |
+| `POST /attendance/records/bulk-correct` { items, status, reason } | A, T |
+
+## Scanning and kiosk
+| Route | Who | Does |
+|---|---|---|
+| `POST /scans` { token, byCode?, sessionId?, clientEventId, deviceKey? } | A, T or **device** | one answer: ACCEPTED, DUPLICATE, WRONG_CLASS, NO_SESSION, TOO_EARLY, CLOSED, UNKNOWN, REVOKED, INACTIVE. The same `clientEventId` returns the same answer |
+| `POST /kiosk/undo` { scanEventId, undoToken, deviceKey } | **device** | undo within 10 s |
+| `GET /devices/lookup?key=` | **none** (the key) | the kiosk's own name; 404 if not accepted |
+
+## People
+| Route | Who |
+|---|---|
+| `GET /students?search&classId&departmentId&status&card&customTiming&below75&sort&page` *paged* | A, T (own classes) |
+| `POST /students` { name, code, email?, classIds, custom?, password? } · `PATCH /students/:id` (`custom: null` clears) | A |
+| `POST /students/bulk` { ids, action, classId? } | A |
+| `GET /students/:id/records?from&to` | A, T |
+| `POST /members/import` { rows, dryRun } ([[ADR-007 Excel import in the browser]]) · `POST /members/:id/password` · `POST /members/:id/credential/reissue` | A |
+| `GET /members/qr?ids=1,2` — cards to print | A, T |
+| `GET /me/qr` · `GET /me/today` · `GET /me/records?from&to` | any (own data) |
+
+## Dashboard, reports, devices, audit
+| Route | Who |
+|---|---|
+| `GET /dashboard/v2` | A, T |
+| `GET /reports/v2/:type` (overview, by-class, by-student, late, absent, leave) `?from&to&departmentId&classId&studentId&status&search` | A, T |
+| `GET /reports/register-v2?classId&month` · `GET /reports/register.xlsx?classId&month` | A, T |
+| `GET /devices` · `POST /devices` (key shown once) · `POST /devices/:id/revoke` | A |
+| `GET /audit-log?from&to&actor&action&page` *paged* | A |
 
 ## Leave
-- `POST /leaves`, `GET /leaves?status=`
-- `POST /leaves/:id/approve`, `POST /leaves/:id/reject`
+| Route | Who |
+|---|---|
+| `POST /leaves` { type, fromDate, toDate, reason? } | M, T |
+| `GET /leaves?mine=1` own · `GET /leaves?status=` review (A: students and teachers; T: own students) · `GET /leaves/pending-count` | |
+| `POST /leaves/:id/approve` or `/reject` — approving turns Absent days into Leave | A, T |
 
-## Added in Week 4
-- `GET /dashboard/today` — ADMIN org / MANAGER own classes: counts, rate, latest 20, live sessions. MEMBER: own status today + month summary
-- `GET /me/attendance?month=2026-11` — own days + summary (any logged-in user)
-- `GET /sessions?status=ENDED&groupId=&month=` — with per-session counts; `GET /sessions/:id` — one session with every member (ADMIN / MANAGER)
-- `GET /reports/register?groupId=&month=` and `/reports/register.xlsx` — monthly register (ADMIN / MANAGER of that class)
-- `POST /leaves` (MEMBER) — { type, fromDate, toDate, reason? }; `GET /leaves?mine=1` own; `GET /leaves?status=` review list (ADMIN / MANAGER); `GET /leaves/pending-count`; `POST /leaves/:id/approve|reject` (approve: ABSENT rows in the dates become LEAVE)
+## Removed 2026-11-29 (old flow, [[ADR-015 Staff scan student QR]])
+`/checkins/*`, `/sessions/:id/qr`, `/sessions/:id/live`, `/sessions/:id/manual`, `/sessions/groups`, `/groups/*`, `/members` (list, add, edit, timings, lookup, single QR), `/dashboard/today`, `/me/attendance`, `/reports/register` (JSON).

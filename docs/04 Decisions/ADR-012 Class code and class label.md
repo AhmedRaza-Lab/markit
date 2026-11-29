@@ -1,6 +1,6 @@
 # ADR-012: Secret class code vs. readable class label
 
-**Date:** 2026-11-28 · **Status:** Accepted (owner)
+**Date:** 2026-11-28 · **Status:** Superseded in part by [[ADR-015 Staff scan student QR]] (2026-11-29). The secret class code goes; the class label stays
 
 ## Decision
 - The **class code** members type to check in stays **random, 6 characters**, new for every session.

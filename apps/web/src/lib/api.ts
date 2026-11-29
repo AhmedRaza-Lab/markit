@@ -42,7 +42,8 @@ export async function api<T>(path: string, method = 'GET', body?: unknown): Prom
   if (!res.ok) {
     const fields: Record<string, string> = {}
     for (const f of data.fields ?? []) fields[f.field] = f.message
-    throw new ApiError(res.status, data.error ?? 'Something went wrong', fields)
+    // `conflicts` comes with a 409 from the schedule (overlapping slots)
+    throw Object.assign(new ApiError(res.status, data.error ?? 'Something went wrong', fields), { conflicts: data.conflicts as string[] | undefined })
   }
   return data as T
 }

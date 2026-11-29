@@ -1,6 +1,7 @@
 // Keeps "who is logged in" in one place so every page can read it with useAuth().
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { api, ApiError, type User } from '../lib/api'
+import { setMockUser } from '../mocks/db'
 
 type AuthValue = {
   user: User | null
@@ -13,7 +14,12 @@ type AuthValue = {
 const AuthContext = createContext<AuthValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null)
+  const [user, setUserState] = useState<User | null>(null)
+  // The mock layer must know the user before any page asks it for data, so set it in the same step.
+  const setUser = (u: User | null) => {
+    setMockUser(u ? { id: u.id, name: u.name, code: u.code, email: u.email, role: u.role } : null)
+    setUserState(u)
+  }
   const [loading, setLoading] = useState(true)
 
   // On page load (or refresh), ask the server if our cookie is still valid.

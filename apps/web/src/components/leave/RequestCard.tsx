@@ -47,7 +47,7 @@ export function RequestCard({ leave: l, memberLabel, selected, onSelect, onAppro
         {pending ? (
           <>
             <Button variant="secondary" block={false} onClick={onReject} aria-label={`Reject request from ${l.user.name}`}>Reject</Button>
-            <Button variant="success" block={false} onClick={onApprove} aria-label={`Approve request from ${l.user.name}`}>Approve</Button>
+            <Button block={false} onClick={onApprove} aria-label={`Approve request from ${l.user.name}`}>Approve</Button>
           </>
         ) : (
           <>

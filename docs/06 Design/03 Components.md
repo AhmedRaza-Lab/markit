@@ -17,7 +17,7 @@ The owner asked for the `frontend-design` skill to be used. The skill picks one 
   - Left-aligned type and asymmetric layouts. Page titles, card titles, empty and error states are all left-aligned. The only exceptions are the Figma frames that are centred on purpose: Login form, Onboarding title, scan results, kiosk result.
   - **Structure by 1 px hairline rules** (`border` #E3E8F2) and an 8-column / 12-column grid, not by shadows. Shadows exist only on overlays.
   - **One accent, used deliberately.** Primary blue marks the action and the current place, nothing else. Green, orange, red and teal are status meanings only, never decoration.
-  - **Numbers as composition.** Every number uses `tabular-nums`. The big numbers are the visual anchors of their screens: attendance %, today's counts, "32 / 45", the class code, the register %.
+  - **Numbers as composition.** Every number uses `tabular-nums`. The big numbers are the visual anchors of their screens: attendance %, today's counts, "32 / 45", the register %.
 - **Differentiator (the one memorable move):** **the register grid as the signature.** Wherever attendance is shown (dashboard week, roster, history calendar, monthly register), it is the same hairline grid of square status cells with a letter (P / L / A / Lv), and the big tabular % sits at the row's end. A user who has seen one screen recognises the others.
 
 ### Content discipline (from the skill; applies to every screen)
@@ -107,8 +107,8 @@ Every interactive component has these states: default, hover, **focus-visible** 
 | 29 | **Bar chart** | vertical (week) · horizontal (by class) | % labels on the bars; hidden data table for screen readers | ➕ new (drawn in 03) |
 | 30 | **Calendar month** | day cell × status + today ring + non-working grey | History, leave picker | ➕ new (drawn in 09) |
 | 31 | **Register grid** | P / A / L / Lv cells, sticky name column | Reports | ➕ new (drawn in 04) |
-| 32 | **QR box** | rotating (with countdown) · personal (static) · ID card | | ➕ new |
-| 33 | **Class code display** | large monospace, split in 2 groups of 3 | | ➕ new |
+| 32 | **QR box** | personal (static) QR on My QR, Home, ID card. The rotating QR was removed (2026-11-29) | | ➕ new |
+| 33 | ~~Class code display~~ | removed with the class code ([[ADR-015 Staff scan student QR]]) | | ✖ removed |
 | 34 | **Numpad** | 1–9, Clear, 0, ⌫; 72 px keys | Kiosk | ➕ new (drawn in 05) |
 | 35 | **Roster row** | avatar, name, ID, time, method icon, status segmented control, checkbox; locked state | The fast-marking core | ➕ new |
 | 36 | **Stepper** | 2 steps, done / current / next | Onboarding | ➕ new (drawn in 01) |
@@ -126,3 +126,22 @@ Every interactive component has these states: default, hover, **focus-visible** 
 Add the ➕ components to the kit, with the variants above, before redrawing the screens. Then rebuild screens 03, 12, 13, 04, 15, 05 and the member screens from these components.
 
 Related: [[02 Screens]], [[Design Audit]], [[Figma Gap List]]
+
+
+## Components added for the scan flow (2026-11-29, branch `feature/frontend-rework`)
+Code in `apps/web/src/components/`. Shared pieces are used by two or more screens.
+| Component | Where | What it does |
+|---|---|---|
+| DataTable | `DataTable.tsx` | One table for every list: sortable headers (`aria-sort`), selectable rows, sticky header, skeleton rows, card list on phones |
+| FilterBar, SearchBox, FilterSelect, DateRangePicker | `FilterBar.tsx` | Shared filter row; search waits 300 ms; date presets Today / This week / This month / Last month |
+| Pagination, BulkBar | `Pagination.tsx`, `BulkBar.tsx` | "Showing 1–25 of N", page size 25/50/100; the "N selected" action bar (sticks to the bottom on phones) |
+| Drawer, useFocusTrap | `Drawer.tsx`, `useFocusTrap.ts` | Moved from `members/`; used by every side panel |
+| Form set | `form.tsx` | TextField, SelectField, NumberField (minutes), TimeField, Toggle, ChipSelect, Segmented |
+| EntityPicker | `EntityPicker.tsx` | Search-as-you-type picker for students, teachers, classes (keyboard: arrows, Enter, Esc) |
+| TimingEditor, TimingPanel | `timing/` | Each field is **Inherit** (value + source chip) or **Override**; saves only overrides |
+| EffectiveTimingSummary, SourceChip, TimingTimeline | `timing/` | One line + source chips; the bar opens → present → late → ends → closes, with exact times under it |
+| QrDisplay, printCards | `qr/` | The QR box and the A4 sheet of ID cards (8 per page) |
+| ScannerPanel, ScanResultCard, WedgeInput, RecentScans, StartSessionDialog | `scanner/` | Camera + USB scanner, green / orange / blue / red result card with sound, recent 20 scans, "start for today only" timing |
+| RecordDrawer, CorrectionModal | `attendance/` | Record history and correction with a required reason |
+| StatusBadge (extended) | `StatusBadge.tsx` | Also Scheduled, Live, Ended, Cancelled |
+| DemoDataChip | `DemoDataChip.tsx` | "Demo data" chip while mocks are on, with "Reset demo data" |

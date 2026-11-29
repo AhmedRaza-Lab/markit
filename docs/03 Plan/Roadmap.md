@@ -68,6 +68,52 @@ Every step uses the **frontend-design skill** (Swiss anchor inside the Figma tok
 
 Later, a separate backend branch: D1, D3 + D18 (AuditLog), D19, D4–D17 from [[04 Data Model]].
 
+## Scan flow rework (branch plan → backend/scan-flow → feature/scan-flow-web)
+Staff scan the member's QR; layered timing; departments, schedules, devices. Plan: [[Revised Flow Plan]] §10. Decision: [[ADR-015 Staff scan student QR]]. Docs first, then Figma, then code (B7).
+- [x] 1. Owner answers B1–B8; ADR-015 accepted
+- [x] 2. Commit the polish work on `design/ui-polish` (`8b0b6ca`)
+- [x] 3. Update docs: MVP Scope, User Flows, Roles, Data Model, API Endpoints, design spec, ADR-013, Figma Gap List (2026-11-29)
+- [ ] 4. Figma: new frames (My QR, Scanner, Kiosk scanner, Classes detail, Devices), mark old ones
+- [x] 5. Schema migration 1: Department, Enrollment (from Membership), Credential (from qrToken), Organization.timezone
+- [x] 6. Schema migration 2: TimingPolicy, ScheduleSlot, Session fields, ScanEvent, Device, AuditLog, Attendance source / updatedById / note
+- [x] 7. API: `POST /scans` + timing resolver + session resolver + edge cases
+- [x] 8. API: credentials (my QR, reissue, bulk), devices, schedules, timing policies, audit log
+- [x] 9. Web: student My QR + Print card + new tab bar; remove self-scan
+- [x] 10. Web: teacher Scanner tab (camera + USB) + Today from the schedule
+- [x] 11. Web: kiosk scanner + device setup + Undo
+- [x] 12. Web: Classes page (Enrolled / Schedule / Timing), Devices, Audit log, Reissue
+- [x] 13. Seeds: departments, schedules, credentials, a test device; tests for timing rules and edge cases
+- [ ] 14. Hand tests (phone camera, USB scanner, kiosk), then the owner says merge to `main`
+
+## Frontend rework (mock-backed), branch `feature/frontend-rework` (2026-11-29)
+Status and checks: [[Frontend Rework Status]]. Decision: [[ADR-016 Mock-backed frontend]]. Not committed.
+- [x] F1 contracts, mock layer, hooks, Demo data chip, timing check script
+- [x] F2 shared components
+- [x] F3 routes and menu
+- [x] F4 student Home, My QR, History, Profile link
+- [x] F5 Classes, Class detail (8 tabs), slim Settings, Departments
+- [x] F6 Today, Scanner, Roster, Kiosk scanner-first with Undo
+- [x] F7 Attendance records and corrections
+- [x] F8 Students page
+- [x] F9 Reports (7 types, CSV, print)
+- [x] F10 Admin and teacher dashboards
+- [x] F11 Devices and Audit log
+- [ ] F12 polish: keyboard and screen-reader pass, design critique per screen, phone camera test
+  - [x] Page-by-page cleanup with `/impeccable` (2026-11-29): Dashboard, Classes, Students, QR check-in, Attendance, Leave, Reports, Settings, student Home, My QR, History. See the Dev Log.
+  - [x] Teachers page (2026-11-29, Backend Plan §6.1)
+  - [ ] Keyboard and screen-reader pass, phone camera test
+- [x] F13 docs (this pass)
+- [ ] Owner review, then the owner commits
+
+## Backend for the scan flow, branch `backend/scan-flow` (2026-11-29)
+Plan and checks: [[Backend Plan]]. Decisions: [[ADR-017 Schema v2]], [[ADR-018 Card tokens and device keys]]. Not committed.
+- [x] B1 schema v2 (2 migrations, old data kept) and server libraries
+- [x] B2 all routes (org, departments, teachers, classes, timing, sessions, records, students, scans, kiosk, devices, audit, dashboard, reports, leave)
+- [x] B3 Teachers page, mocks off, legacy pages and old routes removed, small gaps
+- [x] B4 seeds, `scan-check.ts`, browser walk-through, docs
+- [ ] Owner hand tests: phone camera, USB scanner, printing and downloads ([[Pending Tests]])
+- [ ] Owner commits
+
 ## Parked
 - Deploy / hosting: decide when needed ([[ADR-004 Local only for now]]). Candidate: Hostinger Business. Notes for that ADR: a 120 s request limit (change the SSE live list to polling), Express serves the built React app, SSL is needed for the phone camera ([[Feedback Log]] 2026-11-28)
 - Hand tests not done yet: [[Pending Tests]]

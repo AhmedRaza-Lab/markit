@@ -1,111 +1,148 @@
-// Student home (spec S5), rebuilt 2026-11-28 after the owner's critique. One job per block, in the order a student needs it:
-// 1) Today: am I marked? -> Scan button.  2) Standing: the big % and what it means.  3) Recent classes as the
-// register strip (the signature) + the 4 counts.  4) Leave: my latest request, or a link to ask.
-// Data: GET /dashboard/today (today + month counts), GET /me/attendance (class days), GET /leaves?mine=1.
-import { useEffect, useState } from 'react'
+// Student home (plan D1), rebuilt for the scan flow. The student never scans: staff scan THEM.
+// Order on a phone, by what a student needs: 1) My QR to show  2) Today: am I marked, when, by whom, and what timing applies
+// 3) the % and what it means  4) the last class days as the register strip  5) the latest leave request.
+// Data: GET /me/qr, /me/today, /me/records (mock until the backend exists), /leaves?mine=1 (real).
+import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
+import { myQr, myRecords, myToday } from '../../api/endpoints/people'
+import type { MemberToday } from '../../api/contracts'
 import { api } from '../../lib/api'
+import { addDays, isoDay, timeOf } from '../../lib/format'
+import { useApi } from '../../lib/useApi'
+import { Button } from '../Button'
 import { Icon } from '../Icon'
-import { SvgIcon } from '../SvgIcon'
-import { StatusBadge, timeOf, type AnyStatus } from '../StatusBadge'
+import { ErrorCard, Skeleton } from '../States'
+import { StatusBadge, type AnyStatus } from '../StatusBadge'
+import { QrDisplay } from '../qr/QrDisplay'
+import { printCards } from '../qr/printCards'
+import { dayCount, daysText, rangeText, type LeaveItem } from '../leave/leaveShared'
 import { RateCard } from './RateCard'
 import { RegisterStrip, type StripDay } from './RegisterStrip'
-import { dayCount, daysText, rangeText, type LeaveItem } from '../leave/leaveShared'
-import qrIcon from '../../assets/icons/qr.svg'
-
-export type MemberHomeData = {
-  today: { className: string; status: AnyStatus; checkedInAt: string | null }[]
-  month: { present: number; late: number; absent: number; leave: number; percent: number | null }
-}
 
 const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
-const RECENT = 12 // how many class days the strip shows on the home page
+const RECENT = 12
+// "09:00" + 10 min -> "09:10"
+const addMin = (hhmm: string, min: number) => { const [h, m] = hhmm.split(':').map(Number); const t = h! * 60 + m! + min; return `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}` }
 
-export function MemberHome({ data }: { data: MemberHomeData }) {
+export function MemberHome() {
+  const today = useApi(myToday, [])
+  if (today.error) return <ErrorCard title="Couldn't load your day" reason={today.error.message} onRetry={today.reload} />
   return (
-    <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-      <div className="flex flex-col gap-5">
-        <TodayCard today={data.today} />
+    // grid-cols-1 = minmax(0, 1fr): without it the phone column grew to its widest child and the page scrolled sideways
+    <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+      <div className="flex min-w-0 flex-col gap-5">
+        <MyQrCard />
+        <TodayCard data={today.data} />
         <LeaveRow />
       </div>
-      <div className="flex flex-col gap-5">
-        <RateCard counts={data.month} />
-        <RecentClasses month={data.month} />
+      <div className="flex min-w-0 flex-col gap-5">
+        {today.data ? <RateCard counts={today.data.month} /> : <Skeleton className="h-52 rounded-2xl" />}
+        <RecentClasses month={today.data?.month} />
       </div>
     </div>
   )
 }
 
-// Today: a clear yes/no and the one action. No big empty banner.
-function TodayCard({ today }: { today: MemberHomeData['today'] }) {
-  const date = new Date().toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' })
+// My QR: the card the teacher scans. Big enough to read at a glance; "Show full screen" opens the page made for scanning.
+function MyQrCard() {
+  const { data, error, reload } = useApi(myQr, [])
+  if (error) return <ErrorCard title="Couldn't load your QR" reason={error.message} onRetry={reload} />
+  return (
+    <section aria-labelledby="qr-title" className="rounded-2xl border border-line bg-white p-6 max-md:p-5">
+      <div className="flex items-start gap-5 max-sm:flex-col">
+        {data ? <QrDisplay svg={data.svg} size={160} label={`Your QR code for ID ${data.code}`} /> : <Skeleton className="size-40 rounded-xl" />}
+        <div className="min-w-0 flex-1">
+          <h2 id="qr-title" className="text-base font-semibold">My QR</h2>
+          <p className="mt-1 text-sm text-muted">Show this to your teacher or at the kiosk to be marked.</p>
+          {data && (
+            <p className="mt-2 text-[13px] text-muted tabular-nums">
+              {data.name} · {data.code}
+              {data.version > 1 && <span className="block">Card v{data.version}, reissued {new Date(data.issuedAt).toLocaleDateString([], { day: 'numeric', month: 'short' })}</span>}
+            </p>
+          )}
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Link to="/my-qr" className={`inline-flex h-10 items-center gap-2 rounded-[10px] bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-dark ${focusRing}`}>Show full screen</Link>
+            <Button variant="secondary" block={false} disabled={!data}
+              onClick={() => data && printCards([{ name: data.name, code: data.code, orgName: data.orgName, classes: data.classes.slice(0, 2).join(', '), svg: data.svg }])}>
+              Print card
+            </Button>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+// Today: one row per class (a student can have several). Shows the result, when and who marked it, and which timing applies.
+// The date is already in the page header, so the card only says "Today".
+function TodayCard({ data }: { data: MemberToday | null }) {
   return (
     <section aria-labelledby="today-title" className="rounded-2xl border border-line bg-white p-6 max-md:p-5">
-      <p className="text-[13px] font-medium text-muted">{date}</p>
-      {today.length === 0 ? (
-        <>
-          <h2 id="today-title" className="mt-1 text-xl font-bold tracking-[-0.01em]">Not checked in yet</h2>
-          <p className="mt-1 text-sm text-muted">Scan the QR on your teacher's screen, or type the class code.</p>
-          <Link to="/check-in"
-            className={`mt-4 flex h-12 items-center justify-center gap-2 rounded-[10px] bg-primary text-[15px] font-semibold text-white hover:bg-primary-dark ${focusRing}`}>
-            <SvgIcon src={qrIcon} className="size-5" /> Scan to check in
-          </Link>
-        </>
+      <h2 id="today-title" className="text-base font-semibold">Today</h2>
+      {!data ? <Skeleton className="mt-4 h-24" /> : data.classes.length === 0 ? (
+        <p className="mt-2 text-sm text-muted">No class today.</p>
       ) : (
-        <>
-          <h2 id="today-title" className="mt-1 text-xl font-bold tracking-[-0.01em]">Today</h2>
-          <ul className="mt-3 divide-y divide-line border-y border-line">
-            {today.map((t, i) => (
-              <li key={i} className="flex items-center justify-between gap-3 py-3">
-                <div className="min-w-0">
-                  <p className="truncate text-sm font-medium">{t.className}</p>
-                  {t.checkedInAt && <time dateTime={t.checkedInAt} className="text-xs text-muted tabular-nums">{timeOf(t.checkedInAt)}</time>}
+        <ul className="mt-3 divide-y divide-line border-y border-line">
+          {data.classes.map(({ session, record, timing }) => {
+            const status: AnyStatus = record?.status ?? (session.status === 'ENDED' ? 'ABSENT' : session.status === 'LIVE' ? 'NOT_YET' : 'SCHEDULED')
+            return (
+              <li key={session.id} className="flex flex-col gap-2 py-3.5">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-semibold">{session.groupName}</p>
+                    <p className="text-xs text-muted tabular-nums">{timeOf(record?.expectedStart ?? session.startsAt)}–{timeOf(record?.expectedEnd ?? session.endsAt)}{session.room ? ` · ${session.room}` : ''}</p>
+                  </div>
+                  <StatusBadge status={status} />
                 </div>
-                <StatusBadge status={t.status} />
+                {record?.checkInAt ? (
+                  <p className="text-[13px] tabular-nums">
+                    <time dateTime={record.checkInAt}>{timeOf(record.checkInAt)}</time>
+                    {record.status === 'LATE' && record.lateByMin ? <span className="font-semibold text-warning"> · late by {record.lateByMin} min</span> : null}
+                    {record.markedBy && <span className="text-muted"> · {record.method === 'KIOSK' ? record.markedBy.name : `Scanned by ${record.markedBy.name}`}</span>}
+                  </p>
+                ) : status === 'NOT_YET' || status === 'SCHEDULED' ? <p className="text-[13px] text-muted">Show your QR when you arrive.</p> : null}
+                {/* The one rule a student needs: until when they count as Present / Late */}
+                <p className="text-xs tabular-nums text-muted">Present until {addMin(timing.startTime.value, timing.graceMin.value)} · late until {addMin(timing.startTime.value, timing.lateCutoffMin.value)}</p>
               </li>
-            ))}
-          </ul>
-          <Link to="/check-in" className={`mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline ${focusRing}`}>
-            <SvgIcon src={qrIcon} className="size-4" /> Check in to another class
-          </Link>
-        </>
+            )
+          })}
+        </ul>
       )}
     </section>
   )
 }
 
-// Recent classes: the register strip (last class days) + Present / Late / Absent / Leave in one hairline row.
-function RecentClasses({ month }: { month: MemberHomeData['month'] }) {
-  const [days, setDays] = useState<StripDay[] | null>(null)
-  useEffect(() => {
-    api<{ days: StripDay[] }>('/me/attendance')
-      .then((r) => setDays([...r.days].reverse().slice(-RECENT))) // API sends newest first; strip reads left to right
-      .catch(() => setDays([]))
-  }, [])
+// Recent classes: the register strip (signature) + the four month counts in one hairline row.
+function RecentClasses({ month }: { month?: MemberToday['month'] }) {
+  const from = useMemo(() => addDays(isoDay(new Date()), -45), [])
+  const { data } = useApi(() => myRecords(from), [from])
+  const days: StripDay[] | null = useMemo(() => {
+    if (!data) return null
+    const worst: Record<string, AnyStatus> = {}
+    const rank: Record<string, number> = { ABSENT: 4, LATE: 3, LEAVE: 2, PRESENT: 1 }
+    for (const r of data) if (r.status && (rank[r.status]! > (rank[worst[r.date] ?? ''] ?? 0))) worst[r.date] = r.status
+    return Object.entries(worst).sort(([a], [b]) => a.localeCompare(b)).slice(-RECENT).map(([date, status]) => ({ date, status }))
+  }, [data])
 
+  // Numbers stay ink (a red "0 absent" looked like a problem); a small dot carries the status colour.
   const counts = [
-    { label: 'Present', value: month.present, cls: 'text-success' },
-    { label: 'Late', value: month.late, cls: 'text-warning' },
-    { label: 'Absent', value: month.absent, cls: 'text-danger' },
-    { label: 'Leave', value: month.leave, cls: 'text-leave' },
+    { label: 'Present', value: month?.present, dot: 'bg-success' }, { label: 'Late', value: month?.late, dot: 'bg-warning' },
+    { label: 'Absent', value: month?.absent, dot: 'bg-danger' }, { label: 'Leave', value: month?.leave, dot: 'bg-leave' },
   ]
-
   return (
     <section aria-labelledby="recent-title" className="rounded-2xl border border-line bg-white p-6 max-md:p-5">
       <div className="flex items-baseline justify-between">
         <h2 id="recent-title" className="text-base font-semibold">Recent classes</h2>
-        <Link to="/attendance" className={`text-sm font-semibold text-primary hover:underline ${focusRing}`}>History</Link>
+        <Link to="/attendance" className={`text-sm font-semibold text-primary hover:underline ${focusRing}`}>See all</Link>
       </div>
       <div className="mt-4 min-h-9">
-        {days === null ? <div className="skeleton h-9 rounded-md" /> :
-          days.length === 0 ? <p className="text-sm text-muted">No classes recorded this month yet.</p> :
-          <RegisterStrip days={days} />}
+        {days === null ? <Skeleton className="h-9" /> : days.length === 0 ? <p className="text-sm text-muted">No classes recorded yet.</p> : <RegisterStrip days={days} />}
       </div>
       <dl className="mt-5 grid grid-cols-4 divide-x divide-line border-t border-line pt-4">
         {counts.map((c) => (
           <div key={c.label} className="px-3 first:pl-0">
-            <dt className="text-xs text-muted">{c.label}</dt>
-            <dd className={`text-xl font-bold tabular-nums ${c.cls}`}>{c.value}</dd>
+            <dt className="flex items-center gap-1.5 text-xs text-muted"><span aria-hidden className={`size-1.5 rounded-full ${c.dot}`} />{c.label}</dt>
+            <dd className="text-xl font-bold tabular-nums">{c.value ?? '—'}</dd>
           </div>
         ))}
       </dl>
@@ -113,24 +150,20 @@ function RecentClasses({ month }: { month: MemberHomeData['month'] }) {
   )
 }
 
-// Leave: shows the newest request and its status, so the student sees an answer without opening the page.
+// Leave: the newest request and its status, with a way to ask for a new one.
 function LeaveRow() {
-  const [latest, setLatest] = useState<LeaveItem | null | undefined>(undefined) // undefined = loading, null = none
-  useEffect(() => {
-    api<{ leaves: LeaveItem[] }>('/leaves?mine=1').then((r) => setLatest(r.leaves[0] ?? null)).catch(() => setLatest(null))
-  }, [])
-
+  const { data } = useApi(() => api<{ leaves: LeaveItem[] }>('/leaves?mine=1').then((r) => r.leaves[0] ?? null), [])
   return (
     <Link to="/leave" className={`flex min-h-16 items-center gap-3 rounded-2xl border border-line bg-white px-5 py-4 hover:bg-canvas ${focusRing}`}>
       <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary-subtle text-primary"><Icon name="calendar" className="size-[18px]" /></span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold">Leave</span>
         <span className="block truncate text-[13px] text-muted tabular-nums">
-          {latest === undefined ? 'Loading…' : latest === null ? 'Ask for leave when you can\'t attend'
-            : `${rangeText(latest.fromDate, latest.toDate)} · ${daysText(dayCount(latest.fromDate, latest.toDate))}`}
+          {data === null && 'Ask for leave when you can’t attend. '}
+          {data ? `${rangeText(data.fromDate, data.toDate)} · ${daysText(dayCount(data.fromDate, data.toDate))}` : 'New request'}
         </span>
       </span>
-      {latest && <StatusBadge status={latest.status} />}
+      {data && <StatusBadge status={data.status} />}
       <Icon name="chevronRight" className="size-4 shrink-0 text-faint" />
     </Link>
   )

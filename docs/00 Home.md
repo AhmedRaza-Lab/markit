@@ -39,5 +39,5 @@ Figma: https://www.figma.com/design/on0vNAQh8bBKWpo5ooTY5O
 - [[ADR-012 Class code and class label]]
 - [[ADR-013 Member bottom tab bar]]
 - [[ADR-014 Kiosk undo and audit log]]
-- [[ADR-015 Staff scan student QR]] (proposed)
+- [[ADR-015 Staff scan student QR]] (accepted 2026-11-29)
 - Plan: [[Revised Flow Plan]] (2026-11-29, staff scan the student QR)

@@ -22,7 +22,7 @@ export function Tabs<T extends string>({ items, value, onChange, style = 'underl
 
   return (
     <div role="tablist" aria-label={label}
-      className={style === 'underline' ? 'flex gap-6 overflow-x-auto overflow-y-hidden border-b border-line' : 'flex flex-wrap gap-2'}>
+      className={style === 'underline' ? 'flex gap-6 overflow-x-auto overflow-y-hidden border-b border-line [scrollbar-width:none]' : 'flex flex-wrap gap-2'}>
       {items.map((t, i) => {
         const active = t.value === value
         const look =

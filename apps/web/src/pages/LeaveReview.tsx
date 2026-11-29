@@ -1,4 +1,4 @@
-// Admin / teacher: review leave requests (spec S17, Figma 15). A teacher only sees members of their own classes;
+// Admin / teacher: review leave requests (spec S17, Figma 15). A teacher only sees students of their own classes;
 // the server decides. Tabs Pending / Approved / Rejected show counts from the lists we load (up to 200 each).
 // Pending cards can be approved or rejected one by one or together (bulk), always after a confirm dialog.
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -6,7 +6,7 @@ import { useAuth } from '../auth/AuthContext'
 import { api } from '../lib/api'
 import { roleLabels } from '../lib/labels'
 import { Button } from '../components/Button'
-import { Icon } from '../components/Icon'
+import { FilterBar, FilterSelect, SearchBox } from '../components/FilterBar'
 import { Modal } from '../components/Modal'
 import { PageHeader } from '../components/PageHeader'
 import { EmptyState, ErrorCard, Skeleton } from '../components/States'
@@ -60,7 +60,7 @@ export default function LeaveReview() {
   }, [lists, tab, search, type, sort])
 
   if (!user) return null
-  const memberLabel = roleLabels(user.org.type).MEMBER.one
+  const labels = roleLabels(user.org.type)
 
   function changeTab(t: Tab) {
     setTab(t)
@@ -112,8 +112,8 @@ export default function LeaveReview() {
   const anyFilter = search.trim() !== '' || type !== ''
 
   return (
-    <div className="flex max-w-4xl flex-col">
-      <PageHeader title="Leave requests" subtitle={['Review and approve leave applications']} />
+    <div className="flex max-w-4xl flex-col gap-5">
+      <PageHeader title="Leave requests" subtitle={['Approve or reject leave. Approved days show as Leave, not Absent.']} />
 
       {failed && <ErrorCard title="Couldn't load leave requests" reason={failed} onRetry={load} />}
 
@@ -122,31 +122,12 @@ export default function LeaveReview() {
           <Tabs style="pill" label="Leave status" value={tab} onChange={changeTab}
             items={STATUSES.map((s) => ({ value: s, label: s.charAt(0) + s.slice(1).toLowerCase(), count: lists?.[s].length }))} />
 
-          {/* Filters */}
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative min-w-48 flex-1">
-              <Icon name="search" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-faint" />
-              <label htmlFor="leave-search" className="sr-only">Search by name or ID</label>
-              <input id="leave-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name or ID"
-                className="h-10 w-full rounded-[10px] border border-line-strong bg-white pr-3 pl-9 text-sm outline-none placeholder:text-faint focus:border-primary focus:ring-2 focus:ring-primary/20 max-md:h-11" />
-            </div>
-            <label className="flex items-center gap-2 text-sm text-muted">
-              Type
-              <select value={type} onChange={(e) => setType(e.target.value as LeaveType | '')}
-                className="h-10 rounded-[10px] border border-line-strong bg-white px-2 text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 max-md:h-11">
-                <option value="">All types</option>
-                {LEAVE_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
-              </select>
-            </label>
-            <label className="flex items-center gap-2 text-sm text-muted">
-              Sort
-              <select value={sort} onChange={(e) => setSort(e.target.value as 'NEWEST' | 'START')}
-                className="h-10 rounded-[10px] border border-line-strong bg-white px-2 text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 max-md:h-11">
-                <option value="NEWEST">Newest first</option>
-                <option value="START">Start date</option>
-              </select>
-            </label>
-          </div>
+          {/* Same filter row as every other list page */}
+          <FilterBar active={anyFilter} onClear={() => { setSearch(''); setType('') }}>
+            <SearchBox value={search} onChange={setSearch} placeholder="Search name or ID" label="Search leave requests" />
+            <FilterSelect label="Leave type" value={type} onChange={(v) => setType(v as LeaveType | '')} any="All types" options={LEAVE_TYPES.map((t) => ({ value: t.value, label: t.label }))} />
+            <FilterSelect label="Sort" value={sort === 'START' ? 'START' : ''} onChange={(v) => setSort(v === 'START' ? 'START' : 'NEWEST')} any="Newest first" options={[{ value: 'START', label: 'By start date' }]} />
+          </FilterBar>
 
           {/* Bulk bar (pending tab only) */}
           {tab === 'PENDING' && pendingVisible.length > 1 && (
@@ -163,7 +144,7 @@ export default function LeaveReview() {
                     <Button variant="secondary" block={false} className="h-9" onClick={() => setConfirm({ action: 'reject', items: selectedItems })}>
                       Reject selected
                     </Button>
-                    <Button variant="success" block={false} className="h-9" onClick={() => setConfirm({ action: 'approve', items: selectedItems })}>
+                    <Button block={false} className="h-9" onClick={() => setConfirm({ action: 'approve', items: selectedItems })}>
                       Approve selected
                     </Button>
                   </div>
@@ -181,7 +162,7 @@ export default function LeaveReview() {
             </div>
           )}
           {visible.map((l) => (
-            <RequestCard key={l.id} leave={l} memberLabel={memberLabel} selected={selected.has(l.id)}
+            <RequestCard key={l.id} leave={l} memberLabel={labels[l.user.role ?? 'MEMBER'].one} selected={selected.has(l.id)}
               onSelect={() => toggle(l.id)}
               onApprove={() => setConfirm({ action: 'approve', items: [l] })}
               onReject={() => setConfirm({ action: 'reject', items: [l] })} />

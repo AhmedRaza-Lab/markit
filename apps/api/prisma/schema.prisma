@@ -24,8 +24,10 @@ enum Role {
 }
 
 enum SessionStatus {
+  SCHEDULED
   LIVE
   ENDED
+  CANCELLED
 }
 
 enum AttendanceStatus {
@@ -35,11 +37,13 @@ enum AttendanceStatus {
   LEAVE
 }
 
-enum AttendanceMethod {
-  QR
-  CODE
+// How a result was written
+enum AttendanceSource {
+  QR_SCAN
   KIOSK
   MANUAL
+  AUTO_ABSENT
+  LEAVE
 }
 
 enum LeaveType {
@@ -64,9 +68,11 @@ model Organization {
   workingDays      String    @default("MON,TUE,WED,THU,FRI")
   onboardedAt      DateTime? // empty until the admin finishes onboarding
   createdAt        DateTime  @default(now())
+  timezone         String    @default("Asia/Karachi") // decides what "today" means
 
-  users  User[]
-  groups Group[]
+  users       User[]
+  groups      Group[]
+  departments Department[]
 }
 
 model User {
@@ -77,17 +83,12 @@ model User {
   code         String? // roll no. / employee ID, unique inside one organization
   passwordHash String
   role         Role     @default(MEMBER)
-  qrToken      String?  @unique
   active       Boolean  @default(true)
   createdAt    DateTime @default(now())
 
-  // Custom timing (ADR-006): empty = use the Organization's value
-  dayStart         String?
-  lateAfterMinutes Int?
-  workingDays      String?
-
   org             Organization   @relation(fields: [orgId], references: [id])
-  memberships     Membership[]
+  enrollments     Enrollment[]
+  credentials     Credential[]
   startedSessions Session[]      @relation("SessionStarter")
   attendances     Attendance[]
   leaves          LeaveRequest[] @relation("LeaveApplicant")
@@ -96,59 +97,295 @@ model User {
   @@unique([orgId, code])
 }
 
-// A class / team, e.g. "BSCS 5th – A"
-model Group {
-  id         Int     @id @default(autoincrement())
+model Department {
+  id         Int       @id @default(autoincrement())
   orgId      Int
   name       String
-  department String?
+  archivedAt DateTime?
+  createdAt  DateTime  @default(now())
 
-  org         Organization @relation(fields: [orgId], references: [id])
-  memberships Membership[]
-  sessions    Session[]
+  org    Organization @relation(fields: [orgId], references: [id])
+  groups Group[]
+
+  @@unique([orgId, name])
 }
 
-// Links a user to a group. isManager = the teacher / team lead of that group.
-model Membership {
+// A class / team, e.g. "BSCS 5th – A" (the API calls it "class")
+model Group {
+  id           Int       @id @default(autoincrement())
+  orgId        Int
+  name         String
+  departmentId Int?
+  parentId     Int? // sections: "BSCS 5th" -> "Section A"
+  code         String? // display label like DS-204, never a secret (ADR-012)
+  room         String?
+  archivedAt   DateTime?
+  rules        Json? // { kiosk, reasonRequired, markAll, minPct }
+
+  org         Organization   @relation(fields: [orgId], references: [id])
+  department  Department?    @relation(fields: [departmentId], references: [id])
+  parent      Group?         @relation("Sections", fields: [parentId], references: [id])
+  sections    Group[]        @relation("Sections")
+  enrollments Enrollment[]
+  sessions    Session[]
+  slots       ScheduleSlot[]
+
+  @@unique([orgId, name])
+  @@index([orgId, departmentId])
+}
+
+enum EnrollRole {
+  MEMBER
+  MANAGER
+}
+
+// One person in one class, as a student (MEMBER) or teacher (MANAGER). Removing sets active = false, so history stays.
+model Enrollment {
   userId    Int
   groupId   Int
-  isManager Boolean @default(false)
+  role      EnrollRole @default(MEMBER)
+  active    Boolean    @default(true)
+  validFrom DateTime?  @db.Date
+  validTo   DateTime?  @db.Date
+  createdAt DateTime   @default(now())
 
   user  User  @relation(fields: [userId], references: [id])
   group Group @relation(fields: [groupId], references: [id])
 
   @@id([userId, groupId])
+  @@index([groupId, role, active])
 }
 
-// One live attendance round (a lecture, a shift start...)
+enum CredentialType {
+  QR_STATIC
+}
+
+// A person's QR card. Only the hash of the token is stored; reissue = revoke + new version (ADR-018).
+model Credential {
+  id        Int            @id @default(autoincrement())
+  orgId     Int
+  userId    Int
+  type      CredentialType @default(QR_STATIC)
+  tokenHash String         @unique
+  tokenHint String // last 4 characters, for support screens
+  version   Int            @default(1)
+  issuedAt  DateTime       @default(now())
+  revokedAt DateTime?
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, revokedAt])
+}
+
+// One class meeting on one day (from a weekly slot, or an extra session)
 model Session {
-  id          Int           @id @default(autoincrement())
-  groupId     Int
-  startedById Int
-  startsAt    DateTime
-  endsAt      DateTime?
-  classCode   String
-  status      SessionStatus @default(LIVE)
-  isGate      Boolean       @default(false) // daily session the kiosk creates when no class is live (ADR-009)
+  id             Int           @id @default(autoincrement())
+  orgId          Int
+  groupId        Int
+  scheduleSlotId Int?
+  date           DateTime      @db.Date // the local date in the organization's time zone
+  startsAt       DateTime
+  endsAt         DateTime
+  status         SessionStatus @default(SCHEDULED)
+  startedById    Int? // empty = not started yet, or opened by a kiosk
+  endedAt        DateTime?
+  cancelReason   String?
+  isGate         Boolean       @default(false) // old daily kiosk session (ADR-009), kept for history
 
-  group       Group        @relation(fields: [groupId], references: [id])
-  startedBy   User         @relation("SessionStarter", fields: [startedById], references: [id])
+  group       Group         @relation(fields: [groupId], references: [id])
+  slot        ScheduleSlot? @relation(fields: [scheduleSlotId], references: [id], onDelete: SetNull)
+  startedBy   User?         @relation("SessionStarter", fields: [startedById], references: [id])
   attendances Attendance[]
+  scanEvents  ScanEvent[]
+
+  @@unique([groupId, scheduleSlotId, date])
+  @@index([orgId, status, startsAt])
+  @@index([orgId, date])
+  @@index([groupId, startsAt])
 }
 
-// One person's result in one session
+// One person's final result in one session
 model Attendance {
-  id          Int              @id @default(autoincrement())
-  sessionId   Int
-  userId      Int
-  status      AttendanceStatus
-  method      AttendanceMethod
-  checkedInAt DateTime?
+  id               Int              @id @default(autoincrement())
+  sessionId        Int
+  userId           Int
+  status           AttendanceStatus
+  source           AttendanceSource
+  checkedInAt      DateTime?
+  lateByMin        Int?
+  markedById       Int? // who scanned or corrected
+  markedByDeviceId Int? // which kiosk / scanner
+  scanEventId      Int?
+  leaveId          Int? // the approved leave that covers it
+  updatedAt        DateTime         @default(now()) @updatedAt
 
-  session Session @relation(fields: [sessionId], references: [id])
-  user    User    @relation(fields: [userId], references: [id])
+  session     Session      @relation(fields: [sessionId], references: [id])
+  user        User         @relation(fields: [userId], references: [id])
+  corrections Correction[]
 
   @@unique([sessionId, userId])
+  @@index([userId, sessionId])
+}
+
+// One manual change of a result (feeds the record history)
+model Correction {
+  id           Int               @id @default(autoincrement())
+  attendanceId Int
+  byId         Int
+  fromStatus   AttendanceStatus?
+  toStatus     AttendanceStatus
+  fromTime     DateTime?
+  toTime       DateTime?
+  reason       String
+  createdAt    DateTime          @default(now())
+
+  attendance Attendance @relation(fields: [attendanceId], references: [id], onDelete: Cascade)
+}
+
+enum ScopeType {
+  ORG
+  DEPARTMENT
+  GROUP
+  SCHEDULE
+  SESSION
+  PERSON
+}
+
+enum AfterCutoff {
+  LATE
+  ABSENT
+}
+
+// Timing rules saved at one level. An empty column means "inherit from the level above".
+model TimingPolicy {
+  id                Int          @id @default(autoincrement())
+  orgId             Int
+  scopeType         ScopeType
+  scopeId           Int // org / department / class / session id; for PERSON the user id
+  groupId           Int          @default(0) // only for PERSON: the class it applies in, 0 = all classes
+  startTime         String?
+  endTime           String?
+  opensBeforeMin    Int?
+  graceMin          Int?
+  lateCutoffMin     Int?
+  afterCutoff       AfterCutoff?
+  closesAfterEndMin Int?
+  workingDays       String? // "MON,TUE,WED"
+  updatedAt         DateTime     @default(now()) @updatedAt
+
+  @@unique([scopeType, scopeId, groupId])
+  @@index([orgId])
+}
+
+// Weekly timetable. Sessions are created from these rows on demand.
+model ScheduleSlot {
+  id        Int       @id @default(autoincrement())
+  orgId     Int
+  groupId   Int
+  weekday   Int // 1 = Monday ... 7 = Sunday
+  startTime String
+  endTime   String
+  room      String?
+  validFrom DateTime? @db.Date
+  validTo   DateTime? @db.Date
+
+  group    Group     @relation(fields: [groupId], references: [id])
+  sessions Session[]
+
+  @@index([orgId, weekday])
+  @@index([groupId])
+}
+
+enum DeviceKind {
+  KIOSK
+  FIXED_SCANNER
+  STAFF_PHONE
+}
+
+// A kiosk or scanner. Only the hash of its key is stored (ADR-018).
+model Device {
+  id           Int        @id @default(autoincrement())
+  orgId        Int
+  name         String
+  kind         DeviceKind
+  place        String?
+  boundGroupId Int?
+  keyHash      String     @unique
+  lastSeenAt   DateTime?
+  revokedAt    DateTime?
+  createdAt    DateTime   @default(now())
+
+  @@index([orgId])
+}
+
+enum ScanResult {
+  ACCEPTED
+  DUPLICATE
+  WRONG_CLASS
+  NO_SESSION
+  TOO_EARLY
+  CLOSED
+  UNKNOWN
+  REVOKED
+  INACTIVE
+}
+
+// Every scan, accepted or not (append-only; only undoneAt is filled later)
+model ScanEvent {
+  id            Int        @id @default(autoincrement())
+  orgId         Int
+  sessionId     Int?
+  userId        Int?
+  credentialId  Int?
+  deviceId      Int?
+  scannedById   Int?
+  scannedAt     DateTime   @default(now())
+  result        ScanResult
+  lateByMin     Int?
+  clientEventId String
+  response      Json? // the answer we sent, returned again if the same request is retried
+  undoToken     String? // kiosk only, valid 10 seconds
+  undoneAt      DateTime?
+
+  session Session? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+
+  @@unique([orgId, clientEventId])
+  @@index([orgId, scannedAt])
+  @@index([sessionId, userId])
+  @@index([userId, scannedAt])
+}
+
+enum ActorType {
+  USER
+  DEVICE
+  SYSTEM
+}
+
+enum AuditAction {
+  CORRECTION
+  KIOSK_UNDO
+  CARD_REISSUE
+  TIMING_CHANGE
+  DEVICE_CHANGE
+  ENROLLMENT_CHANGE
+  SESSION_CANCEL
+}
+
+// Who changed what, when and why
+model AuditLog {
+  id        Int         @id @default(autoincrement())
+  orgId     Int
+  actorType ActorType
+  actorId   Int?
+  actorName String // kept as text, so the log survives renames
+  action    AuditAction
+  target    String
+  before    String?     @db.Text
+  after     String?     @db.Text
+  reason    String?     @db.Text
+  createdAt DateTime    @default(now())
+
+  @@index([orgId, createdAt])
 }
 
 model LeaveRequest {
@@ -161,6 +398,9 @@ model LeaveRequest {
   fileUrl      String?
   status       LeaveStatus @default(PENDING)
   reviewedById Int?
+  createdAt    DateTime    @default(now())
+  reviewedAt   DateTime?
+  reviewNote   String?
 
   user       User  @relation("LeaveApplicant", fields: [userId], references: [id])
   reviewedBy User? @relation("LeaveReviewer", fields: [reviewedById], references: [id])

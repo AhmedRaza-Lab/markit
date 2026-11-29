@@ -111,7 +111,7 @@ export function RegisterGrid({ data, members, dayIndexes, memberLabel }: Props) 
                 )
               })}
               <td className={`border-b border-line px-4 py-2.5 text-right font-semibold group-hover:bg-canvas ${m.short ? 'text-danger' : ''}`}>
-                {m.summary.percent === null ? 'â€”' : `${m.summary.percent}%`}
+                {m.summary.percent === null ? '—' : `${m.summary.percent}%`}
               </td>
               <td className="border-b border-line px-4 py-2.5 group-hover:bg-canvas">
                 <StandingTag member={m} />
@@ -124,13 +124,13 @@ export function RegisterGrid({ data, members, dayIndexes, memberLabel }: Props) 
   )
 }
 
-// Regular (green) or Short (red). Nobody with no counted days gets a tag.
+// Short gets a red badge (it needs action); Regular is plain grey text, so the few Short rows stand out.
 export function StandingTag({ member }: { member: RegisterMember }) {
-  if (member.summary.percent === null) return <span className="text-xs text-faint">â€”</span>
+  if (member.summary.percent === null) return <span className="text-xs text-faint">—</span>
   return member.short ? (
-    <span className="rounded-md bg-danger-subtle px-2 py-0.5 text-xs font-semibold text-danger">Short</span>
+    <span className="inline-flex h-6 items-center rounded-md border border-danger/40 bg-danger-subtle px-2 text-xs font-medium text-danger">Short</span>
   ) : (
-    <span className="rounded-md bg-success-subtle px-2 py-0.5 text-xs font-semibold text-success">Regular</span>
+    <span className="text-[13px] text-muted">Regular</span>
   )
 }
 

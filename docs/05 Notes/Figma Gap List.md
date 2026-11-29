@@ -100,6 +100,45 @@ The target design for every gap above is now written in [[02 Screens]] (part of 
 - Weeks 1–2 pages: 01, 10 → S2, S3; 13 → S9; 14 → S10–S12; 16 → S19
 - Not V1: the list in [[04 Data Model]] → "Shown in Figma but not V1"
 
+## Old flow frames (2026-11-29)
+The flow changed: staff scan the member's QR ([[Revised Flow Plan]], [[ADR-015 Staff scan student QR]]). These frames show the **old** flow and must be marked as old in Figma (not deleted yet):
+| Frame | Why it is old |
+|---|---|
+| 08 Scan QR | The student scans a class QR; the student no longer scans |
+| 12 Teacher – Live session (QR panel) | Shows the rotating class QR and class code. The header, progress card and checked-in list can stay |
+| 18 Success | Student scan result |
+| 19 Expired | Student scan result (rotating QR) |
+| 20 Already marked | Student scan result |
+| 05 Check-in Kiosk | ID typing + numpad only; needs the scanner-first design (the camera box is now wanted) |
+| 07 Home & My QR | Has "Scan to check in" and the 30-second refresh line; needs the My QR button |
+
+**New frames needed** (specs in [[02 Screens]]):
+- My QR (S7), also the Home change (S5)
+- Teacher Scanner tab with result cards green / orange / blue / red (S6)
+- Kiosk scanner idle, result and Undo (S8)
+- Classes detail: Enrolled / Schedule / Timing (S22)
+- Devices (S23)
+- Also small: Reissue card dialog (S24), Audit log (S25), Today list from the schedule (S6)
+
+## Frames to draw from code (2026-11-29)
+The frontend for the new flow was built first from the spec (owner decision, see [[Frontend Rework Status]]). These built screens still need Figma frames:
+| Screen (route) | Notes |
+|---|---|
+| My QR (`/my-qr`), Student Home with My QR card and today timing | Phone, 390 px |
+| Today (`/today`) and Start dialog | List by time, today-only timing fields |
+| Live session: Scanner + Roster tabs, result card in 4 colours, recent scans | Laptop and phone |
+| Kiosk: setup, idle scanner, result with Undo bar | Tablet landscape |
+| Classes list, Class detail (8 tabs) | Timing tab with the timeline bar |
+| Attendance list, session records, record drawer, correction dialog | |
+| Students list and drawer, student report drawer | |
+| Reports (7 types) and print layout | |
+| Staff dashboard and teacher "My day" | |
+| Settings: Organization, Default timing, Departments, Devices (key once), Audit log | |
+| Reissue card dialog | |
+
+- **Teachers** (admin, `/teachers`, 2026-11-29): table with search, status, row menu; Add / Edit drawer. Copies the Students pattern.
+- **Leave, teacher** (2026-11-29): "Review" and "My leave" tabs.
+
 ## Polish checklist (nothing done yet)
 - [ ] Shared UI: icon set, avatars, bordered status pills, tinted stat cards, page header with subtitle + buttons, navy filter chips
 - [ ] Sidebar: org member count, teacher menu names, red leave badge, role label

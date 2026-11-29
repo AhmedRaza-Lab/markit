@@ -16,18 +16,23 @@ import chartIcon from '../assets/icons/chart.svg'
 import settingsIcon from '../assets/icons/settings.svg'
 import logoIcon from '../assets/icons/logo.svg'
 import logoutIcon from '../assets/icons/logout.svg'
+import classesIcon from '../assets/icons/classes.svg'
+import teacherIcon from '../assets/icons/teacher.svg'
 
 type Role = 'ADMIN' | 'MANAGER' | 'MEMBER'
 
-// One row per menu item. `roles` = who sees it. `managerLabel` = the teacher's name for it
-// (spec 01 Plan → Navigation: teachers see "Live session" instead of "Check-in").
-const MENU: { to: string; label: string; managerLabel?: string; icon: string; roles: Role[] }[] = [
-  { to: '/', label: 'Dashboard', icon: homeIcon, roles: ['ADMIN', 'MANAGER', 'MEMBER'] },
-  { to: '/check-in', label: 'Check-in', managerLabel: 'Live session', icon: qrIcon, roles: ['ADMIN', 'MANAGER', 'MEMBER'] },
-  { to: '/members', label: 'Members', icon: usersIcon, roles: ['ADMIN'] },
-  { to: '/attendance', label: 'Attendance', icon: calendarIcon, roles: ['ADMIN', 'MANAGER', 'MEMBER'] },
-  { to: '/leave', label: 'Leave requests', icon: planeIcon, roles: ['ADMIN', 'MANAGER', 'MEMBER'] },
+// One row per menu item. `roles` = who sees it. `names` = a different label for some roles
+// (plan C3: teachers see "My classes", members see "Home" / "History"; "Students" uses the organization label).
+const MENU: { to: string; label: string; names?: Partial<Record<Role, string>>; icon: string; roles: Role[] }[] = [
+  { to: '/', label: 'Dashboard', names: { MEMBER: 'Home' }, icon: homeIcon, roles: ['ADMIN', 'MANAGER', 'MEMBER'] },
+  { to: '/today', label: 'Today', icon: qrIcon, roles: ['ADMIN', 'MANAGER'] },
+  { to: '/my-qr', label: 'My QR', icon: qrIcon, roles: ['MEMBER'] },
+  { to: '/classes', label: 'Classes', names: { MANAGER: 'My classes' }, icon: classesIcon, roles: ['ADMIN', 'MANAGER'] },
+  { to: '/members', label: 'Students', icon: usersIcon, roles: ['ADMIN'] },
+  { to: '/teachers', label: 'Teachers', icon: teacherIcon, roles: ['ADMIN'] },
+  { to: '/attendance', label: 'Attendance', names: { MEMBER: 'History' }, icon: calendarIcon, roles: ['ADMIN', 'MANAGER', 'MEMBER'] },
   { to: '/reports', label: 'Reports', icon: chartIcon, roles: ['ADMIN', 'MANAGER'] },
+  { to: '/leave', label: 'Leave requests', names: { MEMBER: 'Leave' }, icon: planeIcon, roles: ['ADMIN', 'MANAGER', 'MEMBER'] },
   { to: '/settings', label: 'Settings', icon: settingsIcon, roles: ['ADMIN'] },
 ]
 
@@ -82,7 +87,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
               }
             >
               <SvgIcon src={item.icon} />
-              {user.role === 'MANAGER' && item.managerLabel ? item.managerLabel : item.label}
+              {item.to === '/members' ? labels.MEMBER.many : item.to === '/teachers' ? labels.MANAGER.many : item.names?.[user.role] ?? item.label}
               {item.to === '/leave' && reviewer && pending > 0 && (
                 <span className="ml-auto min-w-5 rounded-full bg-danger px-1.5 py-0.5 text-center text-xs font-semibold text-white tabular-nums"
                   aria-label={`${pending} waiting`}>

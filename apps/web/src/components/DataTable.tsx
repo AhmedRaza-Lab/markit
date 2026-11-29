@@ -1,0 +1,100 @@
+// One table for every list (students, classes, records, reports). It gives each list the same things:
+// sortable headers (aria-sort), selectable rows, a sticky header, skeleton rows while loading, and a card list on phones.
+// The page passes `columns` (what to show) and optional `card` (how a row looks on a phone).
+import type { ReactNode } from 'react'
+import { Icon } from './Icon'
+import { Skeleton } from './States'
+
+export type Col<T> = {
+  key: string
+  header: string
+  render: (row: T) => ReactNode
+  sort?: string // sort key sent to the API; makes the header clickable
+  align?: 'right'
+  hideBelow?: 'md' | 'lg' | 'xl' // hide this column on narrower screens
+  className?: string
+}
+export type SortState = { key: string; dir: 'asc' | 'desc' }
+
+type Props<T> = {
+  rows: T[]
+  columns: Col<T>[]
+  rowKey: (row: T) => number | string
+  loading?: boolean
+  sort?: SortState
+  onSort?: (s: SortState) => void
+  selected?: Set<number | string>
+  onSelect?: (s: Set<number | string>) => void
+  onRowClick?: (row: T) => void
+  card?: (row: T) => ReactNode // phone layout; without it the table scrolls sideways
+  label: string // what the table is, for screen readers
+  empty?: ReactNode
+  rowClass?: (row: T) => string
+}
+
+const HIDE = { md: 'max-md:hidden', lg: 'max-lg:hidden', xl: 'max-xl:hidden' }
+
+export function DataTable<T>({ rows, columns, rowKey, loading, sort, onSort, selected, onSelect, onRowClick, card, label, empty, rowClass }: Props<T>) {
+  const allKeys = rows.map(rowKey)
+  const allOn = !!selected && allKeys.length > 0 && allKeys.every((k) => selected.has(k))
+  const toggle = (k: number | string) => { if (!selected || !onSelect) return; const n = new Set(selected); if (n.has(k)) n.delete(k); else n.add(k); onSelect(n) }
+  const toggleAll = () => { if (!onSelect || !selected) return; const n = new Set(selected); allKeys.forEach((k) => (allOn ? n.delete(k) : n.add(k))); onSelect(n) }
+  const clickSort = (c: Col<T>) => { if (!c.sort || !onSort) return; onSort({ key: c.sort, dir: sort?.key === c.sort && sort.dir === 'asc' ? 'desc' : 'asc' }) }
+
+  if (loading) return <div role="status" aria-label="Loading" className="flex flex-col gap-3 p-4">{Array.from({ length: 7 }, (_, i) => <div key={i} className="flex items-center gap-3"><Skeleton className="size-8 rounded-full" /><Skeleton className="h-4 flex-1" /><Skeleton className="h-4 w-24 max-md:hidden" /></div>)}</div>
+  if (rows.length === 0) return <>{empty}</>
+
+  return (
+    <>
+      <div className={`overflow-x-auto ${card ? 'max-md:hidden' : ''}`}>
+        <table aria-label={label} className="w-full text-left text-sm">
+          <thead className="sticky top-0 z-10">
+            <tr className="border-y border-line bg-surface-muted text-xs font-semibold tracking-wide text-muted uppercase">
+              {selected && <th scope="col" className="w-10 px-3"><input type="checkbox" aria-label="Select all on this page" checked={allOn} onChange={toggleAll} className="size-4 accent-primary" /></th>}
+              {columns.map((c) => {
+                const active = !!c.sort && sort?.key === c.sort
+                return (
+                  <th key={c.key} scope="col" aria-sort={active ? (sort!.dir === 'asc' ? 'ascending' : 'descending') : c.sort ? 'none' : undefined}
+                    className={`px-3 py-2.5 whitespace-nowrap ${c.align === 'right' ? 'text-right' : ''} ${c.hideBelow ? HIDE[c.hideBelow] : ''} ${c.className ?? ''}`}>
+                    {c.sort ? (
+                      <button type="button" onClick={() => clickSort(c)} className="inline-flex items-center gap-1 font-semibold uppercase hover:text-ink focus-visible:outline-2 focus-visible:outline-primary">
+                        {c.header}
+                        <Icon name="chevronRight" className={`size-3 transition-transform ${active ? (sort!.dir === 'asc' ? '-rotate-90 text-primary' : 'rotate-90 text-primary') : 'rotate-90 opacity-30'}`} />
+                      </button>
+                    ) : c.header}
+                  </th>
+                )
+              })}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => {
+              const k = rowKey(r)
+              const on = selected?.has(k)
+              return (
+                <tr key={k} onClick={onRowClick ? () => onRowClick(r) : undefined}
+                  className={`h-14 border-b border-line last:border-0 ${on ? 'bg-primary-subtle' : onRowClick ? 'cursor-pointer hover:bg-canvas' : ''} ${rowClass?.(r) ?? ''}`}>
+                  {selected && <td className="px-3" onClick={(e) => e.stopPropagation()}><input type="checkbox" aria-label="Select row" checked={!!on} onChange={() => toggle(k)} className="size-4 accent-primary" /></td>}
+                  {columns.map((c) => <td key={c.key} className={`px-3 ${c.align === 'right' ? 'text-right tabular-nums' : ''} ${c.hideBelow ? HIDE[c.hideBelow] : ''} ${c.className ?? ''}`}>{c.render(r)}</td>)}
+                </tr>
+              )
+            })}
+          </tbody>
+        </table>
+      </div>
+      {card && (
+        <ul className="divide-y divide-line px-4 md:hidden">
+          {rows.map((r) => {
+            const k = rowKey(r)
+            return (
+              <li key={k} className="flex items-start gap-3 py-3">
+                {selected && <input type="checkbox" aria-label="Select row" checked={!!selected.has(k)} onChange={() => toggle(k)} className="mt-1 size-5 accent-primary" />}
+                <div className={`min-w-0 flex-1 ${onRowClick ? 'cursor-pointer' : ''}`} onClick={onRowClick ? () => onRowClick(r) : undefined}>{card(r)}</div>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </>
+  )
+}

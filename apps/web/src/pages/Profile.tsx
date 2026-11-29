@@ -1,10 +1,11 @@
 // Profile page (spec S20, Figma 27) in a centred 640 px column.
-// Members: avatar card with this month's tiles (from /me/attendance), "My leave requests" with the pending count
+// Members: avatar card with this month's tiles (from /me/today), "My leave requests" with the pending count
 // (from /leaves?mine=1), read-only personal info and Log out. Admins and teachers get the short version.
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { api, type User } from '../lib/api'
+import { myToday } from '../api/endpoints/people'
 import { roleLabels } from '../lib/labels'
 import { Avatar } from '../components/Avatar'
 import { Button } from '../components/Button'
@@ -54,7 +55,8 @@ function MonthTiles() {
 
   const load = useCallback(() => {
     setFailed(false)
-    api<{ summary: Summary }>('/me/attendance').then((r) => setSummary(r.summary)).catch(() => setFailed(true))
+    // The same numbers as Home and History
+    myToday().then((r) => setSummary(r.month)).catch(() => setFailed(true))
   }, [])
   useEffect(load, [load])
 
@@ -102,6 +104,12 @@ function AttendanceLinks() {
   return (
     <section>
       <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">Attendance</h2>
+      <Link to="/my-qr"
+        className="mb-2 flex min-h-14 items-center gap-3 rounded-2xl border border-line bg-white px-4 hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+        <span className="grid size-9 place-items-center rounded-lg bg-primary-subtle text-primary"><Icon name="user" className="size-[18px]" /></span>
+        <span className="flex-1 text-sm font-medium">My QR</span>
+        <Icon name="chevronRight" className="size-4 text-faint" />
+      </Link>
       <Link to="/leave"
         className="flex min-h-14 items-center gap-3 rounded-2xl border border-line bg-white px-4 hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
         <span className="grid size-9 place-items-center rounded-lg bg-primary-subtle text-primary"><SvgIcon src={planeIcon} className="size-[18px]" /></span>

@@ -36,7 +36,7 @@ export function RateCard({ counts, label = 'This month' }: { counts: Counts; lab
           {percent === null ? '' : s.safe ? 'On track' : 'Short'}
         </p>
       </div>
-      <p className={`mt-1 text-[56px] leading-none font-bold tracking-[-0.03em] tabular-nums ${tone}`}>
+      <p className={`mt-1 text-[44px] leading-none font-bold tracking-[-0.03em] tabular-nums ${tone}`}>
         {percent === null ? '—' : `${percent}%`}
       </p>
       <p className="mt-3 text-sm text-ink">{s.text}</p>

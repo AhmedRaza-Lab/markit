@@ -7,13 +7,14 @@ import { initials } from '../Avatar'
 
 export type KioskOutcome =
   | { kind: 'present' | 'late'; name: string; time: string; className: string }
-  | { kind: 'already' | 'error'; message: string }
+  | { kind: 'already' | 'error' | 'cancelled'; message: string }
 
 const LOOK: Record<KioskOutcome['kind'], { panel: string; icon: IconName }> = {
   present: { panel: 'bg-success', icon: 'check' },
   late: { panel: 'bg-warning', icon: 'clock' },
   already: { panel: 'bg-primary', icon: 'info' },
   error: { panel: 'bg-danger', icon: 'alert' },
+  cancelled: { panel: 'bg-muted', icon: 'x' },
 }
 
 // One sentence for the screen reader (the live region in the kiosk page reads it out).

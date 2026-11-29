@@ -1,58 +1,54 @@
 // Test accounts for hand testing. Run with `npm run seed:testers` (in apps/api or the repo root).
-// Makes a separate, ALREADY ONBOARDED organization, so the admin goes straight to the dashboard
-// (the main seed org stays not-onboarded for testing onboarding). Safe to run many times.
+// A separate, ALREADY ONBOARDED organization, so the admin goes straight to the dashboard.
+// "Test Class" gets a slot EVERY DAY around the current hour, so scanning can be tested at any time:
+// run this script again later to move the slot to the new "now". Safe to run many times.
 import "dotenv/config";
 import bcrypt from "bcryptjs";
-import { PrismaClient } from "@prisma/client";
-
-const prisma = new PrismaClient();
+import { dbDate, hhmmIn, todayIn } from "../src/lib/localTime.js";
+import { prisma } from "../src/lib/prisma.js";
+import { allDays, classWith, demoKiosk, department, orgTiming, person, weekly } from "./seed-helpers.js";
 
 const PASSWORD = "password123"; // same shared password as the main seed; local test data only
 const ORG_NAME = "MarkIt Test College";
+const KIOSK_KEY = "dk_test_gate_2026"; // local test only
 
 async function main() {
   const passwordHash = await bcrypt.hash(PASSWORD, 10);
+  const org =
+    (await prisma.organization.findFirst({ where: { name: ORG_NAME } })) ??
+    (await prisma.organization.create({ data: { name: ORG_NAME, type: "COLLEGE", onboardedAt: new Date() } }));
+  await orgTiming(org.id);
 
-  // Organization, onboarded so no setup screen appears
-  let org = await prisma.organization.findFirst({ where: { name: ORG_NAME } });
-  if (!org) {
-    org = await prisma.organization.create({
-      data: { name: ORG_NAME, type: "COLLEGE", dayStart: "09:00", lateAfterMinutes: 15, workingDays: "MON,TUE,WED,THU,FRI", onboardedAt: new Date() },
-    });
+  await person(org.id, passwordHash, "ADMIN", "Test Admin", { email: "test.admin@markit.local" });
+  const teacher = await person(org.id, passwordHash, "MANAGER", "Test Teacher", { email: "test.teacher@markit.local" });
+  const students: Awaited<ReturnType<typeof person>>[] = [];
+  for (const [code, name] of [["TEST-001", "Test Student"], ["TEST-002", "Sara Ahmed"], ["TEST-003", "Bilal Khan"], ["TEST-004", "Hina Malik"], ["TEST-005", "Omar Farooq"]]) {
+    students.push(await person(org.id, passwordHash, "MEMBER", name, { code }));
   }
 
-  // Admin and teacher (by email), students (by ID code). Created only if missing.
-  const staff = async (name: string, email: string, role: "ADMIN" | "MANAGER") =>
-    (await prisma.user.findUnique({ where: { email } })) ??
-    (await prisma.user.create({ data: { orgId: org.id, name, email, passwordHash, role } }));
+  const cs = await department(org.id, "Computer Science");
+  const main = await classWith(org.id, "Test Class", cs.id, teacher.id, students.slice(0, 4).map((s) => s.id));
+  const other = await classWith(org.id, "Other Class", cs.id, teacher.id, [students[4].id]);
+  await allDays(org.id, main.id);
+  await allDays(org.id, other.id);
+  await weekly(org.id, other.id, [1, 2, 3, 4, 5], "08:00", "09:00", "Room 12");
 
-  await staff("Test Admin", "test.admin@markit.local", "ADMIN");
-  const teacher = await staff("Test Teacher", "test.teacher@markit.local", "MANAGER");
+  // Move the Test Class slot to the current hour (start of this hour, two hours long)
+  const hour = Math.min(Number(hhmmIn(new Date(), org.timezone).slice(0, 2)), 21);
+  const startTime = `${String(hour).padStart(2, "0")}:00`;
+  const endTime = `${String(hour + 2).padStart(2, "0")}:00`;
+  await prisma.session.deleteMany({ where: { groupId: main.id, date: dbDate(todayIn(org.timezone)), status: "SCHEDULED", attendances: { none: {} } } });
+  await prisma.scheduleSlot.deleteMany({ where: { groupId: main.id } });
+  await weekly(org.id, main.id, [1, 2, 3, 4, 5, 6, 7], startTime, endTime, "Room 1");
 
-  const students = []
-  for (const [code, name] of [["TEST-001", "Test Student"], ["TEST-002", "Sara Ahmed"], ["TEST-003", "Bilal Khan"]]) {
-    students.push(
-      (await prisma.user.findUnique({ where: { orgId_code: { orgId: org.id, code } } })) ??
-        (await prisma.user.create({ data: { orgId: org.id, name, code, passwordHash, role: "MEMBER" } })),
-    );
-  }
-
-  // One class with the teacher as manager and the 3 students
-  const group =
-    (await prisma.group.findFirst({ where: { orgId: org.id, name: "Test Class" } })) ??
-    (await prisma.group.create({ data: { orgId: org.id, name: "Test Class", department: "Computer Science" } }));
-  for (const p of [{ userId: teacher.id, isManager: true }, ...students.map((s) => ({ userId: s.id, isManager: false }))]) {
-    await prisma.membership.upsert({
-      where: { userId_groupId: { userId: p.userId, groupId: group.id } },
-      update: { isManager: p.isManager },
-      create: { userId: p.userId, groupId: group.id, isManager: p.isManager },
-    });
-  }
+  await demoKiosk(org.id, "Test kiosk", KIOSK_KEY);
 
   console.log(`Test accounts in "${ORG_NAME}" (password for all: ${PASSWORD}):`);
   console.log("  Admin:   test.admin@markit.local");
   console.log("  Teacher: test.teacher@markit.local");
-  console.log("  Student: TEST-001  (also TEST-002, TEST-003)");
+  console.log("  Student: TEST-001  (TEST-002 to TEST-004 are in Test Class, TEST-005 is in Other Class)");
+  console.log(`  Test Class meets every day ${startTime}–${endTime} (run again to move it to "now").`);
+  console.log(`  Kiosk key (dev only): ${KIOSK_KEY}`);
 }
 
 main()

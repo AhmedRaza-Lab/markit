@@ -111,34 +111,38 @@ Part of [[00 Design Spec]]. Screen numbers (S1–S21) come from [[01 Plan]]; com
 - **Phone first.** On desktop, the same cards sit in a 2-column grid inside the sidebar layout.
 - **Content:**
   - Greeting + avatar.
-  - **Today card** (brand gradient):
-    - Not checked in: "You're not checked in yet", the live class name and start time, and a white **Scan to check in** button.
-    - Checked in: "Present · 09:02 · BSCS 5th – A".
-    - No live class: "No class is live right now".
-  - **My attendance QR card**: the personal QR + ID chip, with "Show this at the kiosk scanner". The personal QR does not rotate (it is the ID card token), so the Figma line "Refreshes every 30 sec" is removed.
+  - **My QR button** (big, at the top, primary): opens S7. There is **no Scan button**: the member never scans (new flow, 2026-11-29).
+  - **Today card** (brand gradient), one per class today (a student can be in several):
+    - Not marked yet: "You're not checked in yet", the class name and start time. Text: "Show your QR to your teacher".
+    - Marked by a staff scan: "Present · 09:02 · BSCS 5th – A" (or orange "Late"). Refreshed live or on reload.
+    - No class today: "No class today".
+  - The small "My attendance QR" card is replaced by the My QR button and the My QR tab (S7). The personal QR does not rotate in V1 (static credential), so the Figma line "Refreshes every 30 sec" stays removed.
   - **This month**: 4 tiles: Present, Late, Absent, Rate (rate in red when below 75 %, with "Required: 75%").
   - **Leave** shortcut: "Apply for leave" and the pending count.
 - **States:** loading skeleton; error card with Try again. A first-day empty state says "No attendance yet this month".
-- **Bottom tab bar** (below 768 px, [[ADR-013 Member bottom tab bar]]): Home (QR) · Scan · History · Profile.
-- **A11y:** the QR has the alt text "Your personal QR code for ID BSCS-21-045".
+- **Bottom tab bar** (below 768 px, [[ADR-013 Member bottom tab bar]]): Home · **My QR** · History · Profile.
 
-## S6 Live session and roster — F12 + new Roster tab
-- **Who:** Admin (any class) and Manager (classes where `isManager`).
-- **Step 0, pick a class** (`/check-in` when nothing is live):
-  - A card list of "Classes I can start": name, member count, last session time, **Start**.
-  - Classes that are live show **Open** and a red LIVE chip.
-  - Empty: "You don't teach any class yet. Ask your admin to add you as a teacher."
+## S6 Today, Live session: Scanner + Roster — F12 (old QR panel) + new Scanner and Roster tabs
+- **Who:** Admin (any class) and Manager (classes where their enrollment role is `MANAGER`).
+- **Step 0, Today** (`/check-in` when nothing is open): the classes from the **schedule** for today.
+  - Each card: class name, time (start–end), room, enrolled count, **Start**. A live class shows **Open** and a red LIVE chip.
+  - **Start an extra session** for an unscheduled class (picks a class, uses the class timing).
+  - Empty: "No class today" (or "You don't teach any class yet. Ask your admin to add you as a teacher.").
 - **Header:**
-  - Title "Live session". Subtitle: class · started 09:00 by Prof. Imran Shah.
-  - Right: an orange timer chip "Live for 12:30" (Figma shows "Ends in"; there is no end time in V1, so it counts up).
-  - **Full screen** (QR only, for a projector).
-  - **End session** (red).
-- **Mode tabs: QR code | Roster.** The selected tab is remembered per teacher.
-- **QR tab** (left card, as in Figma):
-  - Red LIVE chip and "Students scan this code to mark attendance".
-  - QR at 320 px (fills the screen in full-screen mode).
-  - Refresh icon with "New code in 24s — screenshots won't work", plus a progress bar.
-  - A grey box: CLASS CODE `K7M 2QX` (32/700, monospace digits) and "Can't scan? MarkIt → Check-in → Enter code".
+  - Title "Live session". Subtitle: class · 09:00–10:00 · room.
+  - Right: an orange chip "Ends in 38:12" (the session now has an end time from the schedule or the timing policy). **End session** (red).
+- **Mode tabs: Scanner | Roster.** The selected tab is remembered per teacher. Scanner is the default on a laptop or tablet.
+- **Scanner tab** (replaces the QR tab; no class code, no rotating QR):
+  - **Input:** a camera viewfinder (front/back switch), **or** a USB/Bluetooth keyboard-wedge scanner that types the token and presses Enter. A small line says which input is active ("Camera on" / "USB scanner ready"). The text field that receives the scanner keeps focus.
+  - **Result card** (large, under the viewfinder, for every scan; sound or vibration, with a mute toggle):
+    - **Green:** "Ali Raza · Present · 09:02".
+    - **Orange:** "Ali Raza · Late · 09:12".
+    - **Blue:** "Already marked · 09:02".
+    - **Red:** "Not in this class" (with **Mark anyway**), "Not a MarkIt card", "Card replaced, see the office", "Too early", "Session closed", "Account inactive".
+  - **Counter:** "32 / 45 in".
+  - The camera pauses 1.5 s after a read so one card is not scanned twice; a repeat shows blue.
+  - **Camera blocked:** the card says "Camera is blocked" with steps, and points to the USB scanner or the Roster ([[ADR-008 HTTPS for phone camera]]).
+  - No fabricated data: the result card shows only what `POST /scans` returns.
 - **Roster tab** (new, the fast daily path; [[ADR-011 Roster mark all present]]):
   - Toolbar:
     - **Mark all present**: fills every *unmarked* member in the draft (scans, kiosk rows and approved leave are left alone).
@@ -164,56 +168,51 @@ Part of [[00 Design Spec]]. Screen numbers (S1–S21) come from [[01 Plan]]; com
 - **End session:** a modal. "End BSCS 5th – A? 13 students without a status will be marked Absent. Students with approved leave will be marked Leave." **Cancel** (default focus) and **End session** (red). Success: a toast and a summary page (Present / Late / Absent / Leave counts, **View register**, **Start another**).
 - **States:**
   - Starting: "Starting…". A 409 says "This class already has a live session" with **Open it**.
-  - QR load error: the QR box shows "Code not loading" + **Retry**, and the class code still works.
+  - Scan request fails (network): the result card is red "Couldn't reach MarkIt. Scan again." Nothing is saved on the device (offline is V2).
   - SSE disconnected: a small grey chip "Reconnecting…"; the list refetches when back.
   - Non-working day: an info banner.
-  - Empty list: "No one has checked in yet. Show the QR or use Roster."
+  - Empty list: "No one has checked in yet. Scan a card or use Roster."
 - **Responsive:**
-  - Below 1024 px: the right column moves under the QR.
-  - Phones: Roster is the default tab (a phone screen is too small to project a QR); the segmented control stays (44 px targets); bulk actions go in a bottom action bar.
-- **Data:** `POST /sessions`, `/qr`, `/live`, `/manual`, `/end` exist. **Bulk save** (`POST /sessions/:id/manual-bulk { changes: [{userId, status}] }`, one transaction) is *needs API change* (D1).
+  - Below 1024 px: the right column moves under the scanner.
+  - Phones: the teacher can use the phone camera in the Scanner tab (large result card at the top); Roster is one tap away; the segmented control stays (44 px targets); bulk actions go in a bottom action bar.
+- **Data:** `POST /sessions`, `/live`, `/manual`, `/end` exist; scanning uses `POST /scans` ([[API Endpoints]]). `/sessions/:id/qr` is not used. **Bulk save** (`POST /sessions/:id/manual-bulk { changes: [{userId, status}] }`, one transaction) is *needs API change* (D1).
 
-## S7 Member check-in — F08, F18, F19, F20
-- **Scan screen (F08):**
-  - Full dark navy; a round back button; "Scan class QR".
-  - A camera frame with white corners and a moving green line (static if reduced motion); "Point at the QR code shown by your teacher".
-  - A **bottom sheet**: "Can't scan? Enter class code" (6 characters; upper-case automatically; spaces ignored) + **Mark attendance**.
-- **Results** (bottom sheet over the dark camera, or full screen for success):
-  - **Success (F18):** mint screen with a big check, "You're marked Present!" (or "…Late" in orange), class, a detail card (Time, Teacher, Method), "This month: 17 of 18 classes", **Done** and **View my history**.
-  - **Expired (F19):** red icon, "This QR code has expired", "Ask your teacher to show the new code — it changes every 30 seconds", **Scan again**, **Enter class code instead**.
-  - **Already marked (F20):** blue check, "You're already marked", class, time and badge, **OK, got it**.
-  - **Wrong class (new, same sheet):** orange icon, "You're not in BSCS 5th – A", "If this is wrong, ask your teacher to mark you", **OK**.
-  - **Camera blocked (new):** "Camera is blocked", steps to allow it, and **Enter class code**.
-  - **No live session / code wrong (new):** "That code isn't live. Check the code on the board."
-- **Validation:** the class code must be exactly 6 characters from `A–Z` and `2–9` without `0 O 1 I L` ([[ADR-012 Class code and class label]]), else "Class codes have 6 letters and numbers".
-- **Loading:** "Checking…" on the button; the camera pauses after a read so it can't double-scan.
-- **Desktop:** the same flow in a centred 420 px card (laptop camera).
-- **A11y:**
-  - The camera view has a text alternative: the code field is always reachable.
-  - Results move focus to the sheet title.
-  - Haptic and sound are not used.
+## S7 My QR (Member) — new frame needed (replaces F08, F18, F19, F20)
+- **Purpose:** the member shows their own QR to a teacher, admin or kiosk. The member never scans anything. The old student scan pages (F08 scan, F18 success, F19 expired, F20 already marked) are removed from V1.
+- **Route:** `/my-qr`; the **My QR** tab on phones and the **My QR** button on Home (S5).
+- **Layout (phone, full screen):**
+  - Header: back, "My QR".
+  - A white card, the QR as large as the width allows (at least 280 px, scannable from 30 cm). No rotation in V1.
+  - Under it: name, ID (e.g. `BSCS-21-045`), the organization name, and the list of classes.
+  - A hint: "Turn up your screen brightness". The page asks to keep the screen awake while open.
+  - Buttons: **Print card** (opens the ID-card print view, same card as S12) and **Download PNG**.
+- **States:**
+  - Loading: QR skeleton. Error: "Couldn't load your QR" + **Try again** (`GET /me/qr`).
+  - Card replaced by the admin: the screen shows the new QR on the next load; the old printed card stops working ("Card replaced" on scan).
+  - Inactive account: "Your account is inactive. Ask your administrator."
+- **Desktop:** the same content in a centred 420 px card inside the sidebar layout.
+- **A11y:** the QR has the alt text "Your personal QR code for ID BSCS-21-045"; the buttons have visible focus.
+- **Data:** `GET /me/qr`. The result of a scan is read on Home (S5) from the member's own attendance.
 
-## S8 Kiosk — F05
-- **Setup:** the first open asks for the **Kiosk key** (password field, saved on this device). A wrong key shows "Key not accepted".
-- **Top bar:** logo, org name, "Kiosk" (Figma's "Main Gate" is a kiosk name we don't store, so it is not shown), a live clock + date, **Exit kiosk** (asks for the key again).
-- **Main** (one card; the camera half from Figma is not V1):
-  - Title "Enter your ID / roll number". A large input (56 px, 24 px text) with a blue border.
-  - **Numpad** 1–9, Clear, 0, ⌫, at 72 px keys, plus letter input from the keyboard (IDs contain letters).
-  - **Mark present** button.
-  - A USB scanner that types the ID and presses Enter works automatically. This covers the barcode of the ID, or the ID-card QR once D16 is done.
+## S8 Kiosk — scanner-first (F05 is the old design; new frames needed)
+- **Setup:** the first open asks for the **device key** (password field, saved on this device). The admin creates it in Settings → Devices (S23) and sees it once. A wrong or revoked key shows "Key not accepted".
+- **Top bar:** logo, org name, the **device name** (from Devices), a live clock + date, **Exit kiosk** (asks for the key again).
+- **Idle screen (scanner first):**
+  - Title "Show your QR to the scanner".
+  - A camera viewfinder (white corner brackets, scan line, "Camera active" chip), **or** a USB scanner that types the token and presses Enter (works with no driver; focus stays on a hidden input).
+  - Below: **Type your ID instead** opens the **numpad** fallback (1–9, Clear, 0, ⌫, 72 px keys, letters from the keyboard, **Mark present**).
 - **Result:**
   - A full-panel flash for 3 s, then idle.
-  - Green: avatar, "Ali Raza", "Present · 08:42" (or orange "Late"), class or "Gate". **Not you? Undo** stays for 10 s with a shrinking bar ([[ADR-014 Kiosk undo and audit log]], *needs API change* D3).
-    - Undo removes only this check-in, from this kiosk and session, and writes an audit-log row.
-    - After Undo: a grey panel "Check-in cancelled. Enter your ID again."
-    - After 10 s the button is gone; the text "Wrong person? Ask your teacher or the office" stays for the rest of the 3 s.
-  - Red: "ID not found" or "Account inactive — see the office".
+  - Green: avatar, "Ali Raza", "Present · 08:42" (or orange "Late"), class or "Gate". **Not you? Undo** stays for 10 s with a shrinking bar ([[ADR-014 Kiosk undo and audit log]]). Undo removes only this check-in, from this device and session, and writes an audit-log row. After Undo: a grey panel "Check-in cancelled. Scan again." After 10 s the button is gone.
   - Blue: "Already marked at 08:42".
+  - Red, with the reason from the server: "Not a MarkIt card", "Card replaced, see the office", "Account inactive, see the office", "Too early", "Session closed".
+- **Session choice:** the server picks the class from the person's enrollments and the time; the result shows which class. Overlap: nearest start. No class now: the daily gate session ([[ADR-009 Kiosk gate session]]).
 - **States:**
-  - Offline: a red top bar "Not connected — check-ins won't save"; the input is disabled.
-  - Loading: the button shows "Marking…".
-- **Responsive:** tablet landscape (1024+). In portrait, the numpad goes under the input. Text is readable from 2 m away (result name 40/700).
-- **A11y:** focus always returns to the input; results are announced in a live region.
+  - Offline: a red top bar "Not connected, check-ins won't save"; scanning is disabled (offline replay is V2).
+  - Loading: "Marking…".
+- **Responsive:** tablet landscape (1024+). In portrait, the numpad goes under the viewfinder. Result name 40/700, readable from 2 m.
+- **A11y:** focus always returns to the scan input; results are announced in a live region.
+- **Data:** `POST /scans` with `x-device-key`; `POST /checkins/kiosk/undo`.
 
 ## S9 Members — F13
 - **Header:** "Members"; subtitle "2,340 students · 86 teachers · 4 admins"; actions **Print QR cards** (selected, or all filtered), **Bulk upload**, **+ Add member** (primary).
@@ -224,7 +223,7 @@ Part of [[00 Design Spec]]. Screen numbers (S1–S21) come from [[01 Plan]]; com
   - **Clear filters** appears when any filter is set.
 - **Table:**
   - Checkbox · Member (avatar, name, email) · Roll / ID · Department · Class (or "4 classes") · Role badge · Attendance (bar + %, red below 75 %, "—" for none) · Status (Active / Inactive) · ⋯
-  - The ⋯ menu: Edit, Reset password, QR card, Custom timing, Deactivate / Activate.
+  - The ⋯ menu: Edit, Reset password, QR card, **Reissue QR card** (S24), Custom timing, Deactivate / Activate.
 - **Sort:** Name, Roll / ID, Attendance %. **Pagination:** 20 per page, "Showing 1–20 of 2,340", page numbers with an ellipsis, prev and next.
 - **Bulk actions** (a sticky bar appears when rows are selected; "12 selected"):
   - Print QR cards.
@@ -277,14 +276,14 @@ Part of [[00 Design Spec]]. Screen numbers (S1–S21) come from [[01 Plan]]; com
 - The member's own card opens from Profile and Home: view only, plus **Download**.
 - **States:** loading (QR skeleton); error "QR couldn't be made" + Retry.
 
-## S13 Classes and departments — Settings card (new; F16 style)
-- **Card "Classes"** in Settings, grouped by department (no-department classes go under "Other").
-- Each row: class name, member count, teacher names, **Rename**, **Delete**.
-- **Add class:** name (required, unique in the org) + department (pick an existing one or type a new one).
+## S13 Classes (page) — was a Settings card (moved 2026-11-29)
+- **Page "Classes"** (`/classes`, sidebar item for Admin). A department tree: departments as headings, classes under them (no-department classes under "Other"; sections nested under their parent class).
+- Each row: class name, enrolled count, teacher names, next slot, **Open** (S22), ⋯ (Rename, Archive).
+- **Add department** and **Add class** (name required and unique in the org; department picked from the table; optional parent class for a section).
 - **Validation:** duplicate name gives "There's already a class called BSCS 5th – A".
-- **Delete:** confirm "Delete BSCS 5th – B? 5 members stay in MarkIt but leave this class." Disabled when the class has sessions, with the tooltip "This class has attendance history, so it can't be deleted. Rename it instead."
+- **Archive** (replaces Delete): confirm "Archive BSCS 5th – B? History is kept; new sessions can't start." **Move students** (term change) is in S22 → Enrolled.
 - **States:** empty "No classes yet — add your first class"; loading; error.
-- **Data:** `Group` CRUD exists; teacher names and member counts in the list are *needs API change* (small).
+- **Data:** `GET/POST/PATCH /departments`, `GET/POST/PATCH /groups` ([[API Endpoints]]).
 
 ## S14 Past sessions and session detail — new (style of F04/F13)
 - **List** (`/attendance` for Admin and Manager):
@@ -369,15 +368,14 @@ Part of [[00 Design Spec]]. Screen numbers (S1–S21) come from [[01 Plan]]; com
 - **Permissions:** Member and Manager (for themselves). Admin does not apply ([[Roles & Permissions]]).
 
 ## S19 Settings — F16
-- **Tabs (V1):** Attendance rules · Custom timings · Classes · Roles. The General, Notifications, Holidays and Billing tabs are V2 and hidden.
-- **Attendance rules card:**
-  - Day starts at (time select, 30-minute steps).
-  - Mark late after (5–120 minutes).
-  - Working days (7 toggles).
-  - Not V1, so hidden: Mark absent after, Require check-out, Minimum hours, QR refresh, Teachers can mark manually (always on in V1).
+- **Tabs (V1):** **Timing** · Custom timings · **Devices** · Roles. Classes moved to its own page (S13). The General, Notifications, Holidays and Billing tabs are V2 and hidden.
+- **Timing card** (was Attendance rules): the **organization defaults** and the layers below it ([[Data Model]] → Timing layers).
+  - Fields: Day starts, Day ends, Scans open before (min), Grace (min, counts as Present), Late cutoff (min), After the cutoff a scan counts as (Late / Absent, default Late), Scans close after end (min), Working days (7 toggles).
+  - Each field shows the **effective value and where it comes from** ("15 min, from Department: Computer Science"). **Override for this department** and **Override for this class** (also in S22 → Timing) set a policy at that level; clearing a field means inherit. A session override is set when starting a session.
+  - Not V1, so hidden: Require check-out, Minimum hours, QR refresh.
 - **Custom timings card:** a list of people with their own timing (name, start, late after, days, **Edit**, **Clear**) + **Add custom timing** (search a person). Help text: "Use this for night shift or part-time people. Everyone else follows the rules above."
-- **Classes card:** S13.
-- **Roles card:** read-only text. Admin: "Full access". Teacher: "Start sessions, mark manually, see own classes, approve leave". Student: "Scan QR, see own history, apply for leave". Each shows its count. No Edit in V1.
+- **Devices tab:** S23.
+- **Roles card:** read-only text. Admin: "Full access". Teacher: "Start sessions, scan student QR codes, mark manually, see own classes, approve leave". Student: "Show My QR, see own history, apply for leave". Each shows its count. No Edit in V1.
 - **Save pattern:** the page header has **Discard** and **Save changes**. They are enabled only when something changed; leaving with unsaved changes asks first.
 - **Validation:** at least one working day; a valid time; minutes are whole numbers 0–120.
 - **States:** loading; error; success toast "Settings saved".
@@ -403,5 +401,35 @@ Part of [[00 Design Spec]]. Screen numbers (S1–S21) come from [[01 Plan]]; com
 | Session expired | Toast + redirect to `/login?next=…` |
 | Server down | Top banner "Can't reach MarkIt. Retrying…" + **Retry**; it clears by itself when the server is back |
 | Unexpected error | "Something went wrong" + **Reload** (error boundary) |
+
+## S22 Classes detail — Enrolled / Schedule / Timing (new, 2026-11-29)
+- **Header:** class name, department, section parent, teacher names, **Archive**.
+- **Tabs:**
+  - **Enrolled:** table of people (avatar, name, ID, role chip Student / Teacher, status). Add people (search or Excel import), remove, **Move students** to another class (bulk), change role. Counts in the tab label. API `PATCH /groups/:id/enrollments`.
+  - **Schedule:** weekly slots as a list grouped by weekday: day, start, end, room, valid from–to; **Add slot**, edit, delete. A teacher can read it. API `/groups/:id/schedule`.
+  - **Timing:** the class policy fields with the effective value and source for each ([[Data Model]]); clear a field to inherit. API `/timing-policies`.
+- **States:** empty Enrolled "No one is enrolled yet" + Add people; empty Schedule "No weekly slots. Teachers can still start extra sessions."; loading; error.
+- **Permissions:** Admin edits; Manager reads own classes.
+
+## S23 Devices — Settings tab (new)
+- **List:** name, kind (Kiosk / Fixed scanner / Staff phone), place or bound class, last seen ("2 min ago", red "offline" if long ago), status, ⋯ (Revoke).
+- **Add device** (dialog): name (required), kind, room or class (optional). On save the **key is shown once** with a Copy button and the warning "You can't see this key again." Then the dialog closes.
+- **Revoke:** confirm "Revoke Main gate? The kiosk stops working until you add a new device." The row stays, greyed, with "Revoked".
+- **States:** empty "No devices yet. The kiosk needs one."; loading; error.
+- **Data:** `GET/POST/DELETE /devices`.
+
+## S24 Reissue card — dialog from Members (new)
+- Opened from Members → row ⋯ → **Reissue QR card**.
+- Text: "Reissue the QR card for Ali Raza? The old card stops working at once. Scans with it show 'Card replaced'." **Cancel** (default focus) and **Reissue** (red).
+- Success: the new card opens in S12 with **Print**; toast "New card issued for Ali Raza". An audit row is written.
+- Error: red toast, nothing changes.
+- **Data:** `POST /members/:id/credential/reissue`.
+
+## S25 Audit log (new)
+- **Page** (`/audit-log`, Admin only). Header "Audit log", subtitle "Corrections, undo and card changes".
+- **Filters:** action (Manual change / Kiosk undo / Card reissue), person, date range.
+- **Table:** When · Who (person or device) · What (action) · About (member or session) · Before → After. Rows are read-only. 20 per page.
+- **States:** empty "Nothing to show yet."; loading; error.
+- **Data:** `GET /audit-log`.
 
 Related: [[01 Plan]], [[03 Components]], [[04 Data Model]], [[05 Checklist]]

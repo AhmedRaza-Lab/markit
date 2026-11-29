@@ -12,7 +12,7 @@ export type LeaveItem = {
   toDate: string
   reason: string | null
   status: AnyStatus
-  user: { id: number; name: string; code: string | null }
+  user: { id: number; name: string; code: string | null; role?: 'ADMIN' | 'MANAGER' | 'MEMBER' }
   reviewedBy: { name: string } | null
 }
 
@@ -24,9 +24,10 @@ export const LEAVE_TYPES: { value: LeaveType; short: string; label: string; chip
   { value: 'OTHER', short: 'Other', label: 'Other', chip: 'bg-surface-muted text-muted' },
 ]
 
+// The leave type is a category, not a status, so it stays neutral grey: colour is kept for Pending / Approved / Rejected.
 export function TypeChip({ type }: { type: LeaveType }) {
   const t = LEAVE_TYPES.find((x) => x.value === type) ?? LEAVE_TYPES[3]!
-  return <span className={`inline-flex shrink-0 items-center rounded-md px-2 py-0.5 text-xs font-semibold ${t.chip}`}>{t.label}</span>
+  return <span className="inline-flex h-6 shrink-0 items-center rounded-md bg-surface-muted px-2 text-xs font-medium text-muted">{t.label}</span>
 }
 
 // "2026-11-24" or an ISO string -> a local Date at midnight

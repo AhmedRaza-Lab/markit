@@ -7,13 +7,15 @@ import type { User } from '../../lib/api'
 export function RolesCard({ orgType }: { orgType: User['org']['type'] }) {
   const labels = roleLabels(orgType)
   const rows = [
-    { name: labels.ADMIN.one, text: 'Full access: members, classes, reports and settings.' },
-    { name: labels.MANAGER.one, text: 'Start sessions, mark manually, see own classes, approve leave.' },
-    { name: labels.MEMBER.one, text: 'Scan QR, see own history, apply for leave.' },
+    // Matches the scan flow (ADR-015): staff and kiosks scan; members only show their own QR.
+    { name: labels.ADMIN.one, text: 'Everything: people, classes, devices, reports, settings and the audit log.' },
+    { name: labels.MANAGER.one, text: 'Their own classes: start sessions, scan QR cards, fix the roster, see reports, approve leave.' },
+    { name: labels.MEMBER.one, text: 'Shows their QR to be marked, sees their own history, applies for leave.' },
   ]
 
   return (
-    <Card title="Roles" subtitle="What each role can see and do" icon="users">
+    <Card title="Roles" subtitle="What each role can see and do. Roles are fixed in this version.">
+
       <ul className="divide-y divide-line border-t border-line">
         {rows.map((r) => (
           <li key={r.name} className="py-4">

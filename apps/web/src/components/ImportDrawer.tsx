@@ -7,8 +7,7 @@ import { api, ApiError } from '../lib/api'
 import { Button } from './Button'
 import { Icon } from './Icon'
 import { Tabs } from './Tabs'
-import { Drawer } from './members/Drawer'
-import { Segmented } from './members/Fields'
+import { Drawer } from './Drawer'
 
 type RowResult = { row: number; name: string; ok: boolean; errors: string[] }
 type Preview = { results: RowResult[]; validCount: number; errorCount: number; created: number }
@@ -35,10 +34,9 @@ const MAX_ROWS = 500 // same limit as the server
 type Props = {
   onClose: () => void
   onDone: (created: number) => void // the list reloads after this
-  onSwitchToSingle?: () => void // the "Single member" segment
 }
 
-export function ImportDrawer({ onClose, onDone, onSwitchToSingle }: Props) {
+export function ImportDrawer({ onClose, onDone }: Props) {
   const [fileName, setFileName] = useState('')
   const [rows, setRows] = useState<Record<string, string>[] | null>(null)
   const [preview, setPreview] = useState<Preview | null>(null)
@@ -129,11 +127,6 @@ export function ImportDrawer({ onClose, onDone, onSwitchToSingle }: Props) {
 
   return (
     <Drawer title="Add members" subtitle="Import many people at once from an Excel file." onClose={onClose} footer={footer}>
-      {onSwitchToSingle && !done && (
-        <Segmented label="How to add" value="bulk" onChange={(v) => v === 'single' && onSwitchToSingle()}
-          options={[{ value: 'single', label: 'Single member' }, { value: 'bulk', label: 'Bulk upload (Excel)' }]} />
-      )}
-
       {/* Step 3: result */}
       {done && (
         <div role="status" className="flex flex-col items-start gap-2 rounded-xl border border-success/30 bg-success-subtle p-5">
@@ -182,7 +175,7 @@ export function ImportDrawer({ onClose, onDone, onSwitchToSingle }: Props) {
             <ul className="mt-3 list-disc space-y-1 pl-4 text-muted">
               <li>Each row needs a Roll/ID or an Email, so the person can log in.</li>
               <li>Role is Student, Teacher, Employee, Manager, Member or Admin. Empty means a member.</li>
-              <li>The class must already exist in Settings.</li>
+              <li>The class must already exist (see the Classes page).</li>
               <li>If Password is empty, the Roll/ID is the first password.</li>
             </ul>
           </div>

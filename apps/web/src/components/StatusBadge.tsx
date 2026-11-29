@@ -1,6 +1,6 @@
 // Status pill from the Figma kit: small box with a 1 px coloured border, pale fill, round icon and the word.
 // Colour is never the only signal: the word is always shown.
-export type AnyStatus = 'PRESENT' | 'LATE' | 'ABSENT' | 'LEAVE' | 'PENDING' | 'APPROVED' | 'REJECTED' | 'NOT_YET'
+export type AnyStatus = 'PRESENT' | 'LATE' | 'ABSENT' | 'LEAVE' | 'PENDING' | 'APPROVED' | 'REJECTED' | 'NOT_YET' | 'SCHEDULED' | 'LIVE' | 'ENDED' | 'CANCELLED' | 'ACTIVE' | 'INACTIVE'
 
 const STYLE: Record<AnyStatus, { box: string; dot: string; label: string }> = {
   PRESENT: { box: 'border-success/40 bg-success-subtle text-success', dot: 'bg-success', label: 'Present' },
@@ -11,29 +11,22 @@ const STYLE: Record<AnyStatus, { box: string; dot: string; label: string }> = {
   APPROVED: { box: 'border-success/40 bg-success-subtle text-success', dot: 'bg-success', label: 'Approved' },
   REJECTED: { box: 'border-danger/40 bg-danger-subtle text-danger', dot: 'bg-danger', label: 'Rejected' },
   NOT_YET: { box: 'border-line bg-surface-muted text-muted', dot: 'bg-faint', label: 'Not yet' },
+  SCHEDULED: { box: 'border-line bg-surface-muted text-muted', dot: 'bg-faint', label: 'Scheduled' },
+  // Live is blue, not red: red means Absent / Rejected in this app
+  LIVE: { box: 'border-primary/40 bg-primary-subtle text-primary', dot: 'bg-primary', label: 'Live' },
+  ENDED: { box: 'border-line bg-white text-muted', dot: 'bg-faint', label: 'Ended' },
+  CANCELLED: { box: 'border-line bg-surface-muted text-muted line-through', dot: 'bg-faint', label: 'Cancelled' },
+  // People: Active is quiet (it is the normal case); Inactive is grey
+  ACTIVE: { box: 'border-line bg-white text-ink', dot: 'bg-success', label: 'Active' },
+  INACTIVE: { box: 'border-line bg-surface-muted text-muted', dot: 'bg-faint', label: 'Inactive' },
 }
 
-// The little white mark inside the round icon (smile, clock, frown, leaf), like Figma.
-function Mark({ status }: { status: AnyStatus }) {
-  const d =
-    status === 'LATE' || status === 'PENDING' ? 'M6 3.5V6l1.5 1'
-      : status === 'ABSENT' || status === 'REJECTED' ? 'M4.3 8.2c.9-1 2.5-1 3.4 0M4.5 4.5h0M7.5 4.5h0'
-      : status === 'NOT_YET' ? 'M4 6h4'
-      : 'M4.3 7c.9 1 2.5 1 3.4 0M4.5 4.5h0M7.5 4.5h0'
-  return (
-    <svg viewBox="0 0 12 12" className="size-3" fill="none" stroke="white" strokeWidth="1.3" strokeLinecap="round" aria-hidden>
-      <path d={d} />
-    </svg>
-  )
-}
-
+// A plain text badge: small coloured dot + the word. No faces or pictograms (owner rule 2026-11-29).
 export function StatusBadge({ status }: { status: AnyStatus }) {
   const s = STYLE[status]
   return (
-    <span className={`inline-flex items-center gap-1.5 rounded-md border py-0.5 pr-2 pl-1 text-xs font-medium ${s.box}`}>
-      <span className={`grid size-3.5 place-items-center rounded-full ${s.dot}`}>
-        <Mark status={status} />
-      </span>
+    <span className={`inline-flex h-6 items-center gap-1.5 rounded-md border px-2 text-xs font-medium whitespace-nowrap ${s.box}`}>
+      <span className={`size-1.5 shrink-0 rounded-full ${s.dot}`} aria-hidden />
       {s.label}
     </span>
   )

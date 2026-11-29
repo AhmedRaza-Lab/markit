@@ -1,6 +1,6 @@
-// Leave requests: a member applies, an admin (or the teacher of that member's class) approves or rejects.
+// Leave requests: a student or teacher applies; an admin (or, for students, their teacher) approves or rejects.
 // Approving turns the person's ABSENT rows inside the leave dates into LEAVE.
-import type { LeaveStatus, Role } from "@prisma/client";
+import type { LeaveStatus, Prisma, Role } from "@prisma/client";
 import { prisma } from "../../lib/prisma.js";
 import { AppError } from "../../lib/errors.js";
 import type { z } from "zod";
@@ -15,7 +15,7 @@ const select = {
   toDate: true,
   reason: true,
   status: true,
-  user: { select: { id: true, name: true, code: true } },
+  user: { select: { id: true, name: true, code: true, role: true } },
   reviewedBy: { select: { name: true } },
 } as const;
 
@@ -33,48 +33,45 @@ export function listMine(caller: Caller) {
   return prisma.leaveRequest.findMany({ where: { userId: caller.id }, select, orderBy: { id: "desc" } });
 }
 
-// Which people's requests may this reviewer see? ADMIN: the whole organization.
-// MANAGER: only members of the classes they manage.
-function reviewableUsers(caller: Caller) {
+// Whose requests may this reviewer see? ADMIN: students and teachers of the organization (not their own).
+// MANAGER: only students of the classes they teach.
+function reviewable(caller: Caller): Prisma.LeaveRequestWhereInput {
+  if (caller.role === "ADMIN") return { userId: { not: caller.id }, user: { orgId: caller.orgId, role: { in: ["MEMBER", "MANAGER"] } } };
   return {
-    orgId: caller.orgId,
-    ...(caller.role === "ADMIN" ? {} : { memberships: { some: { group: { memberships: { some: { userId: caller.id, isManager: true } } } } } }),
+    user: {
+      orgId: caller.orgId,
+      role: "MEMBER",
+      enrollments: { some: { role: "MEMBER", active: true, group: { enrollments: { some: { userId: caller.id, role: "MANAGER", active: true } } } } },
+    },
   };
 }
 
 export function listForReview(caller: Caller, status?: LeaveStatus) {
-  return prisma.leaveRequest.findMany({
-    where: { user: { ...reviewableUsers(caller), role: "MEMBER" }, ...(status ? { status } : {}) },
-    select,
-    orderBy: { id: "desc" },
-    take: 200,
-  });
+  return prisma.leaveRequest.findMany({ where: { ...reviewable(caller), ...(status ? { status } : {}) }, select, orderBy: { id: "desc" }, take: 200 });
 }
 
 export function pendingCount(caller: Caller) {
-  return prisma.leaveRequest.count({ where: { status: "PENDING", user: { ...reviewableUsers(caller), role: "MEMBER" } } });
+  return prisma.leaveRequest.count({ where: { ...reviewable(caller), status: "PENDING" } });
 }
 
 export async function review(caller: Caller, id: number, decision: "APPROVED" | "REJECTED") {
-  const leave = await prisma.leaveRequest.findFirst({ where: { id, user: { ...reviewableUsers(caller), role: "MEMBER" } } });
+  const leave = await prisma.leaveRequest.findFirst({ where: { id, ...reviewable(caller) } });
   if (!leave) throw new AppError(404, "Leave request not found");
-  if (leave.status !== "PENDING") throw new AppError(409, "This request was already reviewed");
 
-  // Sessions whose (local) date lies inside the leave dates
-  const from = new Date(leave.fromDate.getUTCFullYear(), leave.fromDate.getUTCMonth(), leave.fromDate.getUTCDate());
-  const until = new Date(leave.toDate.getUTCFullYear(), leave.toDate.getUTCMonth(), leave.toDate.getUTCDate() + 1);
-
-  const [updated] = await prisma.$transaction([
-    prisma.leaveRequest.update({ where: { id }, data: { status: decision, reviewedById: caller.id }, select }),
-    ...(decision === "APPROVED"
-      ? [
-          prisma.attendance.updateMany({
-            where: { userId: leave.userId, status: "ABSENT", session: { startsAt: { gte: from, lt: until } } },
-            data: { status: "LEAVE" },
-          }),
-        ]
-      : []),
-  ]);
-  return updated;
+  return prisma.$transaction(async (tx) => {
+    // only one reviewer wins
+    const changed = await tx.leaveRequest.updateMany({
+      where: { id, status: "PENDING" },
+      data: { status: decision, reviewedById: caller.id, reviewedAt: new Date() },
+    });
+    if (changed.count === 0) throw new AppError(409, "This request was already reviewed");
+    // ABSENT results inside the leave dates become LEAVE
+    if (decision === "APPROVED") {
+      await tx.attendance.updateMany({
+        where: { userId: leave.userId, status: "ABSENT", session: { date: { gte: leave.fromDate, lte: leave.toDate } } },
+        data: { status: "LEAVE", source: "LEAVE", leaveId: leave.id, lateByMin: null, checkedInAt: null },
+      });
+    }
+    return tx.leaveRequest.findUniqueOrThrow({ where: { id }, select });
+  });
 }
-

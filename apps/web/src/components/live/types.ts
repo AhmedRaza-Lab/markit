@@ -1,4 +1,4 @@
-// Shapes shared by the live-session parts (they match GET /sessions/:id/live and /sessions/:id/qr).
+// Shapes shared by the live-session parts (the roster rows on the live session screen).
 export type Status = 'PRESENT' | 'LATE' | 'ABSENT' | 'LEAVE'
 
 export type Row = {
@@ -8,17 +8,8 @@ export type Row = {
   status: Status | null // null = not checked in yet
   method: string | null
   checkedInAt: string | null
+  lateByMin?: number | null
+  locked?: boolean // approved leave: the row cannot be changed here
 }
 
-export type Snapshot = {
-  session: { id: number; classCode: string; status: 'LIVE' | 'ENDED'; isGate: boolean; startsAt: string; endsAt: string | null }
-  rows: Row[]
-  counts: { total: number; present: number; late: number; absent: number; leave: number; notYet: number }
-}
-
-export type Qr = { svg: string; secondsLeft: number; classCode: string }
-
-export const METHOD: Record<string, string> = { QR: 'QR scan', CODE: 'Class code', KIOSK: 'Kiosk', MANUAL: 'Manual' }
-
-// "K7M2QX" → "K7M 2QX" (easier to read from the back of a room, ADR-012)
-export const splitCode = (code: string) => `${code.slice(0, 3)} ${code.slice(3)}`
+export const METHOD: Record<string, string> = { QR_SCAN: 'QR scan', KIOSK: 'Kiosk', MANUAL: 'Manual', AUTO_ABSENT: 'Auto-absent', LEAVE: 'Leave' }

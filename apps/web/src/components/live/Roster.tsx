@@ -63,7 +63,7 @@ export function Roster({ rows, draft, onChange, readOnly, memberLabel }: Props) 
   }
 
   function markAllPresent() {
-    const empty = rows.filter((r) => r.status === null && !draft[r.userId]).map((r) => r.userId)
+    const empty = rows.filter((r) => r.status === null && !r.locked && !draft[r.userId]).map((r) => r.userId)
     if (empty.length) set(empty, 'PRESENT')
   }
 
@@ -183,6 +183,7 @@ export function Roster({ rows, draft, onChange, readOnly, memberLabel }: Props) 
                   <>
                     <time dateTime={r.checkedInAt} className="text-ink">{timeOf(r.checkedInAt)}</time>
                     {r.method && ` · ${METHOD[r.method] ?? r.method}`}
+                    {r.lateByMin ? <span className="block font-medium text-warning">{r.lateByMin} min late</span> : null}
                     {scanned && <span className="block text-warning">scanned, your change kept</span>}
                   </>
                 ) : '—'}
@@ -193,7 +194,7 @@ export function Roster({ rows, draft, onChange, readOnly, memberLabel }: Props) 
                   const on = s === o.value
                   return (
                     <button key={o.value} type="button" role="radio" aria-checked={on} aria-label={o.label} title={o.label}
-                      disabled={readOnly} tabIndex={-1} onClick={() => set([r.userId], o.value)}
+                      disabled={readOnly || r.locked} tabIndex={-1} onClick={() => set([r.userId], o.value)}
                       className={`h-9 w-11 rounded-md border text-xs font-bold disabled:cursor-default max-md:h-11 ${on ? o.on : 'border-line text-muted hover:border-line-strong hover:text-ink'}`}>
                       {o.short}
                     </button>

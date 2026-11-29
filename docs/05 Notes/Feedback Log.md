@@ -63,3 +63,14 @@ Related: [[Roadmap]], [[Design Audit]]
   - Scale: "physical scanners … thousands of classes … scalable schema for organizations, campuses, departments, groups/classes, students, teachers, sessions, schedules, scanner devices, attendance events, and audit logs."
   - Also asked for: work done so far, the status of Figma / docs / frontend / backend / database, blockers, next steps with dependencies, V1 vs V2, and a final checklist.
   - Done: branch `plan/scan-flow-rework` (not committed). Plan written: [[Revised Flow Plan]]; decision recorded as [[ADR-015 Staff scan student QR]] (proposed). No code changed.
+- **"Accept proposals"** (2026-11-29) → All B1–B8 proposals in [[Revised Flow Plan]] accepted. Polish work committed on `design/ui-polish` (`8b0b6ca`), ADR-015 accepted, `main` untouched.
+
+## 2026-11-29 (frontend cleanup)
+- **"Take the MarkIt frontend cleanup to the next level. Review every page one by one. Do not only polish colors. Fix the structure, layout, components, spacing, hierarchy, and usability of each page."** (word for word, start of the `/impeccable` request) plus a 10-point checklist (page purpose in 5 seconds; layout; components; usefulness, "If it has no real use case, remove it"; "remove emoji badges completely"; tables; forms; responsive; states; one design system), the page order (Dashboard, Classes, Students, Teachers, QR Check-in, Attendance Records, Leave, Reports, Settings, Student Dashboard, Student QR, Student History) and a report after each page.
+  - Done on branch `1.optimize-the-frontend-with-impeccable`, not committed. Details: `Dev Log/2026-11-29.md` → "Page-by-page UI cleanup".
+  - The smile / frown icons inside status badges counted as emoji badges and were removed.
+  - "Teachers" has no page in the app; flagged for the owner instead of building one.
+- **"no write full backend plan.md file write everything that needs to be done and then give me a prompt to tell the next agent to perform that task. i mean the frontend anything that needs to be done has to be done all the things cover on this every major detailes i wanna finish this today"** (word for word) → Wrote [[Backend Plan]] (`docs/03 Plan/Backend Plan.md`): schema v2 with data migration, server libraries, every route the web calls (51), the scan algorithm, the remaining frontend work (Teachers page, mocks off, legacy removal, small gaps), seeds, order of work, definition of done, and the prompt for the next agent at the bottom. No code changed.
+
+## 2026-11-29 (commit and Figma list)
+- **"commit this and tell the figma screen which screen is necessary to add"** → Commit the scan-flow backend work on `backend/scan-flow`, and list the Figma screens still to be drawn (from [[Figma Gap List]]). Nothing drawn in Figma.

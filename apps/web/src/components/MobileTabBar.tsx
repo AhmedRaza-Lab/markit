@@ -1,4 +1,4 @@
-// Bottom tab bar for members on phones (Figma "Mobile Tab Bar", ADR-013): Home (QR), Scan, History, Profile.
+// Bottom tab bar for members on phones (Figma "Mobile Tab Bar", ADR-013): Home, My QR, History, Profile.
 // Only shown below 768 px; on bigger screens members keep the sidebar.
 import { NavLink } from 'react-router-dom'
 import { Icon } from './Icon'
@@ -9,7 +9,7 @@ import calendarIcon from '../assets/icons/calendar.svg'
 
 const TABS = [
   { to: '/', label: 'Home', icon: <SvgIcon src={homeIcon} className="size-6" /> },
-  { to: '/check-in', label: 'Scan', icon: <SvgIcon src={qrIcon} className="size-6" /> },
+  { to: '/my-qr', label: 'My QR', icon: <SvgIcon src={qrIcon} className="size-6" /> },
   { to: '/attendance', label: 'History', icon: <SvgIcon src={calendarIcon} className="size-6" /> },
   { to: '/profile', label: 'Profile', icon: <Icon name="user" className="size-6" /> },
 ]

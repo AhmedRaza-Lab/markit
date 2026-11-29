@@ -1,5 +1,7 @@
 # 6. Data model for the design
 
+> **Update 2026-11-29:** the target schema is now **[[Revised Flow Plan]] §6** (written up in [[Data Model]]). The list below is from the older plan. **D3, D8, D16, D17 and D18 are covered by the new plan:** D3 (kiosk undo) → `POST /checkins/kiosk/undo`; D8 (`GET /me/qr`) → My QR; D16 (kiosk accepts the personal QR) → `POST /scans`; D17 (`GET /members/qr?ids=`) → credentials API; D18 (AuditLog) → the `AuditLog` table. D19 (remove `L` from class codes) is **no longer needed**: the class code is removed. Tables like Group, Membership and `User.qrToken` are replaced as described there.
+
 Part of [[00 Design Spec]]. The source of truth for the current model is [[Data Model]] and `apps/api/prisma/schema.prisma`. This page only says **what each screen reads**, and **what is missing** for the V1 design. Nothing here has been built. Every row marked *needs API change* becomes its own small Roadmap step when the owner says go.
 
 ## Current tables (already built)

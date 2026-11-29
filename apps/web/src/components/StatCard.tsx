@@ -1,14 +1,16 @@
-// Number card from the Figma kit: tinted icon square + label, big number, and a coloured note line.
-// `lead` = the one highlighted card (brand gradient), used for the attendance rate.
-import { Icon, type IconName } from './Icon'
+// Summary numbers. <StatGroup> is one bordered panel; each <StatCard> inside it is a cell split by hairlines.
+// Cells wrap on small screens and the lines follow (each cell draws its own left and top line; the panel clips the outer ones).
+// `tone` adds a small status dot before the label (green Present, orange Late, ...). Icons and gradients were removed: the number is the point.
+import type { ReactNode } from 'react'
 
-type Tone = 'primary' | 'success' | 'warning' | 'danger' | 'leave'
-const TONE: Record<Tone, string> = {
-  primary: 'bg-primary-subtle text-primary',
-  success: 'bg-success-subtle text-success',
-  warning: 'bg-warning-subtle text-warning',
-  danger: 'bg-danger-subtle text-danger',
-  leave: 'bg-leave-subtle text-leave',
+type Tone = 'primary' | 'success' | 'warning' | 'danger' | 'leave' | 'neutral'
+const DOT: Record<Tone, string> = {
+  primary: 'bg-primary',
+  success: 'bg-success',
+  warning: 'bg-warning',
+  danger: 'bg-danger',
+  leave: 'bg-leave',
+  neutral: 'bg-faint',
 }
 const NOTE: Record<'good' | 'bad' | 'muted', string> = { good: 'text-success', bad: 'text-danger', muted: 'text-muted' }
 
@@ -17,30 +19,27 @@ type Props = {
   value: string | number
   hint?: string // note line under the number
   hintTone?: 'good' | 'bad' | 'muted'
-  icon?: IconName
-  tone?: Tone
-  lead?: boolean
+  tone?: Tone // omit for no dot
+  lead?: boolean // the main number of the group: a little larger
+  icon?: string // kept so old call sites compile; not drawn
 }
 
-export function StatCard({ label, value, hint, hintTone = 'muted', icon, tone = 'primary', lead }: Props) {
-  if (lead)
-    return (
-      <div className="bg-brand-gradient flex flex-col gap-3 rounded-2xl p-6 text-white">
-        <div className="flex items-center gap-2.5">
-          {icon && <span className="grid size-8 place-items-center rounded-lg bg-white/15"><Icon name={icon} className="size-4" /></span>}
-          <span className="text-[13px] font-medium text-white/80">{label}</span>
-        </div>
-        <span className="text-[32px] leading-tight font-bold tabular-nums">{value}</span>
-        {hint && <span className="text-xs text-white/80">{hint}</span>}
-      </div>
-    )
+export function StatGroup({ children, label }: { children: ReactNode; label?: string }) {
   return (
-    <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-6 max-md:p-4">
-      <div className="flex items-center gap-2.5">
-        {icon && <span className={`grid size-8 place-items-center rounded-lg ${TONE[tone]}`}><Icon name={icon} className="size-4" /></span>}
-        <span className="text-[13px] font-medium text-muted">{label}</span>
-      </div>
-      <span className="text-[32px] leading-tight font-bold tabular-nums">{value}</span>
+    <section aria-label={label} className="flex flex-wrap overflow-hidden rounded-2xl border border-line bg-white">
+      {children}
+    </section>
+  )
+}
+
+export function StatCard({ label, value, hint, hintTone = 'muted', tone, lead }: Props) {
+  return (
+    <div className={`flex min-w-36 flex-1 basis-36 flex-col gap-1 px-5 py-4 shadow-[-1px_0_0_var(--color-line),0_-1px_0_var(--color-line)] ${lead ? 'basis-48' : ''}`}>
+      <span className="flex items-center gap-2 text-[13px] font-medium text-muted">
+        {tone && <span className={`size-2 shrink-0 rounded-full ${DOT[tone]}`} aria-hidden />}
+        {label}
+      </span>
+      <span className={`leading-tight font-bold tracking-[-0.02em] tabular-nums ${lead ? 'text-[32px]' : 'text-[26px]'}`}>{value}</span>
       {hint && <span className={`text-xs font-medium ${NOTE[hintTone]}`}>{hint}</span>}
     </div>
   )

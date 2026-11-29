@@ -6,7 +6,8 @@ type Props = { title: string; subtitle?: ReactNode[]; actions?: ReactNode }
 
 export function PageHeader({ title, subtitle = [], actions }: Props) {
   return (
-    <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
+    // mb-6 for pages without a gap column; inside a `gap-5` page column the gap already spaces it, so only 4 px are added.
+    <header className="mb-6 flex flex-wrap items-start justify-between gap-4 in-[.gap-5]:mb-1">
       <div className="min-w-0">
         <h1 className="text-[28px] leading-tight font-bold tracking-[-0.02em] max-md:text-2xl">{title}</h1>
         {subtitle.map((line, i) => (

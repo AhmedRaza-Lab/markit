@@ -13,7 +13,7 @@ Part of [[00 Design Spec]]. Audited 2026-11-28 against [[02 Screens]], [[Roles &
 | S4 Dashboard | ✅ ×2 | ✅ | ✅ per block | — | — | ✅ tabs, sort, page | — | ✅ admin / teacher | ✅ | ✅ |
 | S5 Member home | ✅ | ✅ | ✅ | — | — | — | — | ✅ | ✅ F07 | ✅ |
 | S6 Live + roster | ✅ | ✅ | ✅ (409, QR, SSE) | ✅ summary | — | ✅ | ✅ Mark all, selected | ✅ | ✅ | ✅ |
-| S7 Scan + results | — | ✅ | ✅ 5 kinds | ✅ F18 | ✅ code | — | — | ✅ | ✅ | ✅ |
+| S7 My QR (was Scan + results; old flow, see [[Revised Flow Plan]]) | — | ✅ | ✅ 5 kinds | ✅ F18 | ✅ code | — | — | ✅ | ✅ | ✅ |
 | S8 Kiosk | — | ✅ | ✅ 4 kinds | ✅ | ✅ key | — | — | ✅ key | ✅ tablet | ✅ |
 | S9 Members | ✅ ×2 | ✅ | ✅ | ✅ | — | ✅ all 4 | ✅ | ✅ | ✅ cards | ✅ |
 | S10 Member drawer | — | ✅ | ✅ 409 | ✅ | ✅ | — | — | ✅ (self) | ✅ full screen | ✅ |
@@ -34,7 +34,7 @@ Part of [[00 Design Spec]]. Audited 2026-11-28 against [[02 Screens]], [[Roles &
 |---|---|---|---|---|
 | Dashboard | org-wide | own classes | own (Home) | — |
 | Live session / roster | any class | own classes | — | — |
-| Check-in (scan / code) | — | — | ✅ | — |
+| ~~Check-in (member scan / code)~~: removed. Staff scan the member QR (POST /scans); member shows My QR | — | — | — | — |
 | Kiosk | opens it | — | marked through it | ✅ with key |
 | Members, bulk, QR | ✅ | — | own QR only | — |
 | Classes, Settings | ✅ | — | — | — |
@@ -90,3 +90,7 @@ Part of [[00 Design Spec]]. Audited 2026-11-28 against [[02 Screens]], [[Roles &
 ## E. Owner decisions (2026-11-28)
 - Q1–Q4 are all decided: [[ADR-011 Roster mark all present]], [[ADR-012 Class code and class label]], [[ADR-013 Member bottom tab bar]], [[ADR-014 Kiosk undo and audit log]]. The spec has been updated to match (roster draft + save bar + confirmation + unsaved warning; code alphabet; tab bar labels; kiosk undo rules and AuditLog D18).
 - After approval: add the ➕ components to the Figma kit, then redraw the screens. Building in code goes **one screen per branch**, after the owner says go (Feedback Log rule: notice and document first).
+
+
+## Update 2026-11-29: scan flow rework
+S5, S6, S7, S8, S13, S19 and S22–S25 follow the new flow (see [[02 Screens]]). Frontend built to mock contracts: see [[Frontend Rework Status]]. The Figma frames for the new screens are listed in [[Figma Gap List]] → "Frames to draw from code".

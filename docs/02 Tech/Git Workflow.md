@@ -17,16 +17,19 @@ How MarkIt uses git. Set up 2026-11-28. Local only: **no remote** (no GitHub yet
 | `backend/` | API / database work | `backend/v1-api-gaps` |
 | `fix/` | a bug fix | `fix/class-code-letter-l` |
 
-## Branches now (2026-11-28)
+## Branches now (updated 2026-11-29)
 | Branch | From | Holds | Committed? |
 |---|---|---|---|
 | `main` | — | first commit `6e50b5a` "Initial commit: MarkIt V1 (Weeks 1-4 built)" | yes |
 | `design/v1-spec` | `main` | (created for the design spec; the spec work moved on to `design/ui-polish`) | no new commits |
-| `design/ui-polish` | `design/v1-spec` | design spec (`docs/06 Design/`), ADR-011–014, polish steps P1–P12 in `apps/web` | **no, uncommitted** (owner's rule) |
+| `design/ui-polish` | `design/v1-spec` | design spec, ADR-011–014, polish P1–P12, student rebuild, test accounts | **yes**: `8b0b6ca` (2026-11-29, owner OK via "Accept proposals") |
+| `plan/scan-flow-rework` | `design/ui-polish` (`8b0b6ca`) | [[Revised Flow Plan]], ADR-015, related doc edits | no, uncommitted |
 
 Note: uncommitted changes are not "on" a branch in git; they live in the working folder. Switching branches carries them along. So **don't switch branches** until `design/ui-polish` is committed.
 
 ## Next branches (planned)
+- `backend/scan-flow`: schema migrations + `POST /scans` + credentials / devices / schedules / timing ([[Revised Flow Plan]] §10 steps 5–8).
+- `feature/scan-flow-web`: My QR, teacher Scanner, kiosk scanner, Classes / Devices screens (steps 9–12).
 - `backend/v1-api-gaps`: the API items D1–D19 from [[04 Data Model]] (bulk roster save, kiosk undo + AuditLog, remove `L` from class codes, dashboard week/by-class, member %, …).
 
 ## Everyday commands (PowerShell)
