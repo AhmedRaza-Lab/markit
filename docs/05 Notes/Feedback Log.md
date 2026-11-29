@@ -74,3 +74,6 @@ Related: [[Roadmap]], [[Design Audit]]
 
 ## 2026-11-29 (commit and Figma list)
 - **"commit this and tell the figma screen which screen is necessary to add"** → Commit the scan-flow backend work on `backend/scan-flow`, and list the Figma screens still to be drawn (from [[Figma Gap List]]). Nothing drawn in Figma.
+- **"is this a finish product"** (2026-11-29) → Answered: V1 is feature-complete locally, not ready for real users.
+- **"save this responce to the section handoff file"** (2026-11-29) → Saved in [[Session Handoff]] → "Is it a finished product?".
+- **"commit this"** (2026-11-29) → Commit the handoff and feedback notes.
