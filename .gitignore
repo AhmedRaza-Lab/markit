@@ -1,1 +1,5 @@
 node_modules
+
+# Local tool folders (not part of the project)
+.claude/
+.impeccable/

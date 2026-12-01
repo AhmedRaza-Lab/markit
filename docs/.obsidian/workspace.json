@@ -39,14 +39,10 @@
             "id": "1043caa9f2974498",
             "type": "leaf",
             "state": {
-              "type": "markdown",
-              "state": {
-                "file": "file:C:/Users/Ahmed/.claude/skills/hallmark/SKILL.md",
-                "mode": "source",
-                "source": false
-              },
-              "icon": "lucide-file",
-              "title": "SKILL"
+              "type": "graph",
+              "state": {},
+              "icon": "lucide-git-fork",
+              "title": "Graph view"
             }
           }
         ],
@@ -216,6 +212,7 @@
   },
   "active": "1043caa9f2974498",
   "lastOpenFiles": [
+    "file:C:/Users/Ahmed/.claude/skills/hallmark/SKILL.md",
     "03 Plan/sedr7ySGm",
     "03 Plan/seduHFVUs",
     "03 Plan/sedB45Hp1",
@@ -226,7 +223,6 @@
     "03 Plan/sed29OJA4",
     "03 Plan/sedEDMmT9",
     "03 Plan/Session Handoff.md.tmp.10260.d1c03472b8c3",
-    "03 Plan/Design Audit.md.tmp.10260.820d51c79dc5",
     "03 Plan/Design Audit.md",
     "03 Plan/Session Handoff.md",
     "00 Home.md"
