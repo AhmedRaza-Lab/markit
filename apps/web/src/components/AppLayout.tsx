@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { ErrorBoundary } from './ErrorBoundary'
+import { DsIcon } from './ds/icons'
 import { Icon } from './Icon'
 import { MobileTabBar } from './MobileTabBar'
 import { Sidebar } from './Sidebar'
@@ -40,16 +41,18 @@ export default function AppLayout() {
       >
         <Sidebar onNavigate={() => setOpen(false)} />
       </div>
-      {open && <div className="fixed inset-0 z-30 bg-brand-950/40 md:hidden" onClick={() => setOpen(false)} />}
+      {open && <div className="fixed inset-0 z-30 bg-ink/40 md:hidden" onClick={() => setOpen(false)} />}
 
       <div className="min-w-0 flex-1">
         {!member && (
-          <header className="flex items-center gap-3 border-b border-line bg-white px-4 py-3 md:hidden">
+          // Phone top bar in the sidebar's colours (v2); the menu button opens the sidebar as a drawer
+          <header className="bg-nav-gradient sticky top-0 z-20 flex items-center gap-3 px-4 py-3 text-white md:hidden">
             <button onClick={() => setOpen(true)} aria-label="Open menu"
-              className="grid size-10 cursor-pointer place-items-center rounded-lg text-ink hover:bg-canvas">
+              className="grid size-10 cursor-pointer place-items-center rounded-[10px] hover:bg-white/12">
               <Icon name="menu" />
             </button>
-            <span className="font-bold tracking-[-0.02em]">MarkIt</span>
+            <span className="grid size-8 place-items-center rounded-lg bg-white text-primary"><DsIcon name="check" stroke={3} className="size-[18px]" /></span>
+            <span className="text-lg font-extrabold tracking-[-0.02em]">MarkIt</span>
           </header>
         )}
         {/* Members on phones: extra bottom space so the tab bar never covers the page */}

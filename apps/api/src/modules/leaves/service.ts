@@ -75,3 +75,31 @@ export async function review(caller: Caller, id: number, decision: "APPROVED" | 
     return tx.leaveRequest.findUniqueOrThrow({ where: { id }, select });
   });
 }
+
+// Undo a decision (dashboard "Undo"): only the person who decided, only within 10 minutes.
+// The request goes back to PENDING; if it was approved, the rows it turned into LEAVE become ABSENT again.
+export const UNDO_MINUTES = 10;
+export async function undoReview(caller: Caller, id: number) {
+  const leave = await prisma.leaveRequest.findFirst({ where: { id, ...reviewable(caller) } });
+  if (!leave) throw new AppError(404, "Leave request not found");
+  if (leave.status === "PENDING") throw new AppError(409, "This request has no decision to undo");
+  if (leave.reviewedById !== caller.id) throw new AppError(403, "Only the person who decided can undo it");
+  if (!leave.reviewedAt || Date.now() - leave.reviewedAt.getTime() > UNDO_MINUTES * 60000) {
+    throw new AppError(409, `Undo is only possible within ${UNDO_MINUTES} minutes`);
+  }
+
+  return prisma.$transaction(async (tx) => {
+    const changed = await tx.leaveRequest.updateMany({
+      where: { id, status: leave.status, reviewedById: caller.id },
+      data: { status: "PENDING", reviewedById: null, reviewedAt: null },
+    });
+    if (changed.count === 0) throw new AppError(409, "This request changed in the meantime");
+    if (leave.status === "APPROVED") {
+      await tx.attendance.updateMany({
+        where: { leaveId: leave.id, status: "LEAVE", source: "LEAVE" },
+        data: { status: "ABSENT", source: "AUTO_ABSENT", leaveId: null },
+      });
+    }
+    return tx.leaveRequest.findUniqueOrThrow({ where: { id }, select });
+  });
+}

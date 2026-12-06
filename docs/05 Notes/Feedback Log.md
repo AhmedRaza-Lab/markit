@@ -77,3 +77,8 @@ Related: [[Roadmap]], [[Design Audit]]
 - **"is this a finish product"** (2026-11-29) → Answered: V1 is feature-complete locally, not ready for real users.
 - **"save this responce to the section handoff file"** (2026-11-29) → Saved in [[Session Handoff]] → "Is it a finished product?".
 - **"commit this"** (2026-11-29) → Commit the handoff and feedback notes.
+
+## 2026-12-06
+- **"This design (home page, dashboard, nav) is the design system for our whole product. Replace our current home page, dashboard, and nav with it."** (word for word) plus a 3-phase brief: analyse and write a design system document; build tokens, components, the dashboard and nav as an exact copy, on real data with the full backend; test on desktop and mobile; report and stop.
+  - The export had one screen (admin Dashboard + sidebar) and **no docs folder**; "home page" was read as the `/` route (the dashboard for staff).
+  - Done on branch `design/dashboard-redesign`, not committed. Details: `Dev Log/2026-12-06.md`, [[Dashboard Redesign Report]].

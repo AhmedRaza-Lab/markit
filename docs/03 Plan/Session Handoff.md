@@ -2,7 +2,11 @@
 
 Read this first when starting a new chat. Updated 2026-11-29. Overwrite it each session.
 
-## Status
+## Latest (2026-12-06): Design System v2
+- Branch `design/dashboard-redesign`, **not committed**. Dashboard, sidebar and shared components rebuilt from the owner's new design; backend: roster, `/dashboard/trend`, `/leaves/:id/undo`.
+- Read [[Dashboard Redesign Report]] first; spec in [[06 Design System v2]]. Waiting for the owner's decision on next steps.
+
+## Status (2026-11-29)
 - **V1 works end to end on the real backend** ([[Backend Plan]] steps 1–14 done). Branch `backend/scan-flow`, **not committed** (it also carries the earlier frontend rework and polish).
 - Checks pass: `npx tsc --noEmit` (api), `npx tsc -b` (web), `npx tsx src/lib/timing.test.ts`, `npx tsx scripts/scan-check.ts`.
 

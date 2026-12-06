@@ -1,4 +1,4 @@
-// Button from the Figma kit. `variant` picks the colour, `loading` shows a spinner and disables it.
+// Button (Design System v2). `variant` picks the colour, `size` the height (md 40 px, lg 44 px), `loading` shows a spinner.
 // It is full width by default (forms); pass `block={false}` for buttons in a row (page headers, dialogs).
 import type { ButtonHTMLAttributes, Ref } from 'react'
 
@@ -8,22 +8,29 @@ type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
   ref?: Ref<HTMLButtonElement> // React 19: a ref is a normal prop (the Modal focuses Cancel with it)
   loading?: boolean
   variant?: Variant
+  size?: 'md' | 'lg'
   block?: boolean
 }
 
-const VARIANT: Record<Variant, string> = {
+// Shared with links that look like buttons (see `buttonClass`)
+export const VARIANT: Record<Variant, string> = {
   primary: 'bg-primary text-white hover:bg-primary-dark',
-  secondary: 'border border-line bg-white text-ink hover:bg-surface-muted',
-  ghost: 'text-primary hover:bg-primary-subtle',
+  // "outline" in the design: white, light blue border, blue text
+  secondary: 'border border-outline bg-white text-primary-dark hover:bg-primary-subtle',
+  ghost: 'text-primary-dark hover:bg-primary-subtle',
   danger: 'bg-danger text-white hover:bg-red-800',
   success: 'bg-success text-white hover:bg-green-800',
 }
+const SIZE = { md: 'h-10 rounded-[10px] px-4', lg: 'h-11 rounded-xl px-5' }
 
-export function Button({ loading, variant = 'primary', block = true, children, disabled, className = '', ...rest }: Props) {
+export const buttonClass = (variant: Variant = 'primary', size: 'md' | 'lg' = 'md') =>
+  `inline-flex items-center justify-center gap-2 text-sm font-semibold whitespace-nowrap transition-colors ${SIZE[size]} ${VARIANT[variant]}`
+
+export function Button({ loading, variant = 'primary', size = 'md', block = true, children, disabled, className = '', ...rest }: Props) {
   return (
     <button
       disabled={disabled || loading}
-      className={`${block ? 'flex w-full' : 'inline-flex'} h-10 items-center justify-center gap-2 rounded-[10px] px-4 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:opacity-50 max-md:h-11 ${VARIANT[variant]} ${className}`}
+      className={`${buttonClass(variant, size)} ${block ? 'w-full' : ''} cursor-pointer disabled:cursor-not-allowed disabled:opacity-50 max-md:h-11 ${className}`}
       {...rest}
     >
       {loading && (

@@ -172,6 +172,7 @@ export type ReportType = keyof ReportMap
 
 export type DashboardV2 = {
   summary: { present: number; late: number; absent: number; leave: number; notYet: number; expected: number; rate: number | null }
+  roster: RosterLine[] // today, one line per (started session, person); late first (max 500)
   activeSessions: Session[]
   attention: { kind: 'NOT_STARTED' | 'LOW_RATE' | 'LEFT_OPEN'; text: string; classId: number; sessionId?: number }[]
   lateToday: { student: PersonRef; className: string; checkInAt: string; lateByMin: number }[]
@@ -184,3 +185,8 @@ export type DashboardV2 = {
 export type ClassInput = { name: string; code?: string; departmentId?: number; room?: string; parentId?: number | null; teacherIds: number[] }
 export type CorrectInput = { status: Status; time?: string; reason: string }
 export type StartSessionInput = { groupId: number; scheduleSlotId?: number; override?: TimingFields }
+
+// Dashboard v2: one person in today's roster, and the daily rate for the trend chart
+export type RosterStatus = 'PRESENT' | 'LATE' | 'ABSENT' | 'LEAVE' | 'NOT_YET'
+export type RosterLine = { key: string; student: PersonRef; className: string; sessionId: number; status: RosterStatus; checkInAt?: string; lateByMin?: number }
+export type DashboardTrend = { today: string; target: number; average: number | null; points: { date: string; rate: number | null }[] }

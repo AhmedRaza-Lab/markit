@@ -1,5 +1,5 @@
 // Reports (v2 types), the dashboard, devices and the audit log.
-import type { AuditEntry, DashboardV2, Device, Page, ReportFilters, ReportMap, ReportType } from '../contracts'
+import type { AuditEntry, DashboardTrend, DashboardV2, Device, Page, ReportFilters, ReportMap, ReportType } from '../contracts'
 import { get, post, qs } from '../client'
 
 export type ReportQuery = Partial<ReportFilters> & { search?: string }
@@ -13,3 +13,4 @@ export const revokeDevice = (id: number) => post<Device>(`/devices/${id}/revoke`
 
 export type AuditQuery = { from?: string; to?: string; actor?: string; action?: string; page?: number; pageSize?: number }
 export const auditLog = (q: AuditQuery) => get<Page<AuditEntry>>(`/audit-log${qs(q)}`)
+export const dashboardTrend = (days: 7 | 30) => get<DashboardTrend>(`/dashboard/trend?days=${days}`)

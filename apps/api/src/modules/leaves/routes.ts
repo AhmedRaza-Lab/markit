@@ -38,3 +38,8 @@ leavesRouter.post("/:id/approve", requireRole("ADMIN", "MANAGER"), async (req, r
 leavesRouter.post("/:id/reject", requireRole("ADMIN", "MANAGER"), async (req, res) => {
   res.json({ leave: await service.review(req.user!, idParam(req.params.id), "REJECTED") });
 });
+
+// Undo my approve / reject from the last 10 minutes (back to PENDING)
+leavesRouter.post("/:id/undo", requireRole("ADMIN", "MANAGER"), async (req, res) => {
+  res.json({ leave: await service.undoReview(req.user!, idParam(req.params.id)) });
+});

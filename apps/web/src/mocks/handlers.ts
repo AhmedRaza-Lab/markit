@@ -516,6 +516,7 @@ add('GET', '/dashboard/v2', (): DashboardV2 => {
   const sorted = ss.sort((a, b) => a.startsAt.localeCompare(b.startsAt))
   return {
     summary: { present: n('PRESENT'), late: n('LATE'), absent: n('ABSENT'), leave: n('LEAVE'), notYet: Math.max(0, expected - recs.filter((r) => r.status).length), expected, rate: rateOf(recs) },
+    roster: [], // mocks are off (real API); the v2 roster only comes from /dashboard/v2
     activeSessions: sorted.filter((s) => s.status === 'LIVE').map(sessionView), attention, lateToday: late, absentToday: absent,
     devices: { online: dv.filter((d) => d.online).length, offline: dv.filter((d) => !d.online).length, total: dv.length }, timeline: sorted.map(sessionView),
   }

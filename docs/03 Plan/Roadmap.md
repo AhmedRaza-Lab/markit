@@ -121,3 +121,12 @@ Plan and checks: [[Backend Plan]]. Decisions: [[ADR-017 Schema v2]], [[ADR-018 C
 
 ## ✅ Done
 (move items here)
+
+## Design System v2 (dashboard redesign), branch `design/dashboard-redesign` (2026-12-06)
+Spec: [[06 Design System v2]]. Report: [[Dashboard Redesign Report]]. Decision: [[ADR-019 Design System v2]]. Not committed.
+- [x] D1 Design system document from the exported design
+- [x] D2 Tokens and shared components (Card, Button, StatusBadge, Avatar, PageHeader restyled; new `components/ds/`)
+- [x] D3 Sidebar nav, phone top bar and staff dashboard rebuilt on real data
+- [x] D4 Backend: today's roster, `GET /dashboard/trend`, `POST /leaves/:id/undo`
+- [ ] D5 Apply v2 to the remaining pages (plan in the report)
+- [ ] Owner review, then the owner commits

@@ -3,32 +3,99 @@
 @import '@fontsource-variable/inter';
 
 /* @theme turns these into Tailwind classes: bg-primary, text-ink, border-line, ... */
+/* Design System v2 (docs/06 Design/06 Design System v2.md): exact values from the dashboard redesign. */
 @theme {
   --font-sans: 'Inter Variable', system-ui, sans-serif;
-  --color-primary: #2563eb;
-  --color-primary-dark: #1d4ed8;
-  --color-primary-light: #dbeafe;
-  --color-ink: #0b1530; /* main text */
-  --color-muted: #5a6785; /* secondary text */
-  --color-faint: #8a94ad; /* placeholders */
-  --color-line: #e3e8f2; /* borders */
-  --color-canvas: #f6f8fc; /* page background */
-  --color-danger: #b91c1c;
 
-  /* Added 2026-11-28 from the Figma variables (docs/06 Design/03 Components.md) */
-  --color-primary-subtle: #eff6ff; /* selected rows, active nav */
+  /* Brand blues */
+  --color-primary: #2563eb;
+  --color-primary-dark: #1d4ed8; /* hover, links */
+  --color-primary-deep: #1743b8; /* text on soft blue */
+  --color-primary-light: #dbe7ff; /* avatars, chip hover */
+  --color-primary-subtle: #eff5ff; /* selected card, ghost hover */
+  --color-outline: #bfd3fa; /* outline button border */
+  --color-chip-line: #cfdcf7; /* chip border */
+  --color-bar: #9dbbfa; /* chart bars */
+  --color-focus: #93b4fb; /* focus ring, chart target line */
+  --color-on-dark: #dce8ff; /* small text on the nav gradient */
+  --color-on-hero: #e4edff; /* small text on the hero gradient */
+
+  /* Neutrals */
+  --color-ink: #0b1b3f; /* main text */
+  --color-muted: #4b5b7c; /* secondary text */
+  --color-faint: #8a94ad; /* placeholders (v1, not in the redesign) */
+  --color-line: #dce6fa; /* borders */
+  --color-line-strong: #c9d2e3; /* input borders (v1) */
+  --color-canvas: #eef3ff; /* page background */
+  --color-surface-soft: #f5f8ff; /* inner panels, row hover */
+  --color-surface-muted: #eef2f9; /* table head, numpad keys (v1) */
+  --color-info-soft: #e3edff; /* undo bar */
   --color-brand-800: #1e3a8a;
-  --color-brand-950: #0b1b4d; /* deep navy: scan screen, gradient end */
-  --color-surface-muted: #eef2f9; /* chips, table head, numpad keys */
-  --color-line-strong: #c9d2e3; /* input borders */
-  --color-success: #15803d; /* Present */
-  --color-success-subtle: #e8f7ee;
+  --color-brand-950: #0b1b4d; /* deep navy: scan screen */
+
+  /* Attendance status: main / soft fill / ink (text on the soft fill) */
+  --color-present: #2563eb;
+  --color-present-subtle: #dbe7ff;
+  --color-present-ink: #1743b8;
   --color-warning: #b45309; /* Late */
-  --color-warning-subtle: #fef3e2;
-  --color-danger-subtle: #fdecec; /* Absent, errors */
-  --color-leave: #0e7c7b; /* Leave (teal, never primary blue) */
-  --color-leave-subtle: #e6f4f3;
+  --color-warning-subtle: #fef0d4;
+  --color-warning-ink: #8a3f06;
+  --color-danger: #b91c1c; /* Absent, errors */
+  --color-danger-subtle: #fde4e4;
+  --color-danger-ink: #971616;
+  --color-leave: #0e7490; /* On leave */
+  --color-leave-subtle: #d8f3f9;
+  --color-leave-ink: #0b5c73;
+  --color-notyet: #475569; /* Not yet */
+  --color-notyet-subtle: #e6eaf1;
+  --color-notyet-ink: #334155;
+  --color-success: #15803d; /* non-attendance success only: toasts, Approved */
+  --color-success-subtle: #e8f7ee;
+
+  /* Shadows */
+  --shadow-card: 0 1px 2px rgb(15 42 107 / 0.04);
+  --shadow-lift: 0 8px 20px rgb(37 99 235 / 0.14); /* KPI hover */
+  --shadow-cta: 0 4px 12px rgb(37 99 235 / 0.3); /* page header button */
+  --shadow-hero: 0 12px 28px rgb(37 99 235 / 0.25);
   --shadow-overlay: 0 8px 24px rgb(11 21 48 / 0.12); /* drawers, modals, toasts only */
+}
+
+/* v2 gradients: the sidebar and the dashboard hero */
+.bg-nav-gradient {
+  background: linear-gradient(180deg, #0b2a7a 0%, #1743b8 100%);
+}
+.bg-hero-gradient {
+  background: linear-gradient(120deg, #1d4ed8 0%, #2563eb 55%, #3b82f6 100%);
+}
+
+/* v2 focus ring for buttons and links. In the base layer, so a component's own focus classes still win. */
+@layer base {
+  button:focus-visible,
+  a:focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 2px;
+  }
+}
+
+/* v2 motion: KPI cards lift on hover, chart bars grow. Off for people who prefer less motion. */
+.lift {
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.lift:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-lift);
+}
+.grow-bar {
+  transition: height 0.35s ease, background-color 0.15s;
+}
+@media (prefers-reduced-motion: reduce) {
+  .lift,
+  .grow-bar {
+    transition: none;
+  }
+  .lift:hover {
+    transform: none;
+  }
 }
 
 /* The one brand gradient: login panel, member Today card, dashboard rate card */
