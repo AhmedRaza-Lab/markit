@@ -93,8 +93,8 @@ export default function SessionLive() {
   const unmarked = rows.filter((r) => r.status === null).length
 
   return (
-    <div className="flex flex-col gap-5">
-      <div><Link to="/today" className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary"><Icon name="chevronLeft" className="size-4" /> Today</Link></div>
+    <div className="flex flex-col gap-6">
+      <div><Link to="/today" className="inline-flex items-center gap-1 text-sm font-semibold text-primary-dark hover:underline"><Icon name="chevronLeft" className="size-4" /> Today</Link></div>
       {/* The timing rule sits in the subtitle (it decides Present / Late); the full "where it comes from" is on the class Timing tab */}
       <PageHeader title={s.groupName}
         subtitle={[`${timeOf(s.startsAt)}–${timeOf(s.endsAt)}${s.room ? ` · ${s.room}` : ''} · grace ${s.timing.graceMin.value} min · late until ${s.timing.lateCutoffMin.value} min`]}
@@ -102,16 +102,16 @@ export default function SessionLive() {
 
       <StatGroup label="Progress">
         <StatCard lead label="Checked in" value={`${inCount} / ${s.counts.expected}`} hint={`${s.counts.expected ? Math.round((inCount / s.counts.expected) * 100) : 0}% of the class`} />
-        <StatCard tone="success" label="Present" value={s.counts.present} />
+        <StatCard tone="present" label="Present" value={s.counts.present} />
         <StatCard tone="warning" label="Late" value={s.counts.late} />
         <StatCard tone="danger" label="Absent" value={s.counts.absent} />
-        <StatCard tone="leave" label="Leave" value={s.counts.leave} />
+        <StatCard tone="leave" label="On leave" value={s.counts.leave} />
         <StatCard tone="neutral" label="Not yet" value={s.counts.notYet} />
       </StatGroup>
 
       {/* Live but past "closes after end": scans are refused, so say so before the teacher tries */}
       {live && Date.now() > new Date(s.endsAt).getTime() + s.timing.closesAfterEndMin.value * 60000 && (
-        <div role="status" className="flex flex-wrap items-center gap-3 rounded-2xl border border-warning/30 bg-warning-subtle/60 px-5 py-3 text-sm">
+        <div role="status" className="flex flex-wrap items-center gap-3 rounded-2xl border border-warning/30 bg-warning-subtle px-5 py-3 text-sm text-warning-ink">
           <Icon name="alert" className="size-4 shrink-0 text-warning" />
           <span className="flex-1">Scanning closed at {timeOf(new Date(new Date(s.endsAt).getTime() + s.timing.closesAfterEndMin.value * 60000).toISOString())}. You can still fix the roster, then end the session to mark the rest Absent.</span>
           <Button variant="secondary" block={false} onClick={() => setEndOpen(true)}>End session</Button>
@@ -129,7 +129,7 @@ export default function SessionLive() {
       </div>
 
       {dirtyCount > 0 && (
-        <div role="region" aria-label="Unsaved changes" className="sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-white px-5 py-3 shadow-[var(--shadow-overlay)] max-md:fixed max-md:inset-x-3 max-md:bottom-3">
+        <div role="region" aria-label="Unsaved changes" className="sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-white shadow-card px-5 py-3 shadow-[var(--shadow-overlay)] max-md:fixed max-md:inset-x-3 max-md:bottom-3">
           <p className="text-sm tabular-nums"><span className="font-semibold">{dirtyCount} unsaved {dirtyCount === 1 ? 'change' : 'changes'}</span> · Present {counts.PRESENT} · Late {counts.LATE} · Absent {counts.ABSENT} · Leave {counts.LEAVE}</p>
           <div className="ml-auto flex gap-2"><Button variant="secondary" block={false} onClick={() => setDraft({})}>Discard</Button><Button block={false} onClick={() => setSaveOpen(true)}>Save attendance</Button></div>
         </div>

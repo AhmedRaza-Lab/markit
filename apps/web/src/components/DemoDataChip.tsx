@@ -11,7 +11,7 @@ export function DemoDataChip() {
   return (
     <>
       <button type="button" onClick={() => setOpen(true)} title="This screen shows sample data kept in your browser"
-        className="inline-flex items-center rounded-md border border-line bg-surface-muted px-2 py-0.5 text-xs font-medium text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-primary">Demo data</button>
+        className="inline-flex items-center rounded-md border border-line bg-surface-muted px-2 py-0.5 text-xs font-medium text-muted hover:text-ink focus-visible:outline-3 focus-visible:outline-focus">Demo data</button>
       <Modal open={open} title="This is demo data" confirmLabel="Reset demo data" danger onConfirm={() => { resetDb(); location.reload() }} onClose={() => setOpen(false)}>
         Classes, students, scans, reports and the audit log on the new screens come from sample data stored in this browser, not from the server.
         Leave requests and sign-in are real. Resetting rebuilds today’s sample day and forgets the changes you made here.

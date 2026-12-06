@@ -21,10 +21,10 @@ export type Register = {
 
 // Letter + tint per status (colour-blind safe: the letter is always there)
 export const CELL: Record<RegisterStatus, { letter: string; label: string; cls: string }> = {
-  PRESENT: { letter: 'P', label: 'Present', cls: 'bg-success-subtle text-success' },
-  ABSENT: { letter: 'A', label: 'Absent', cls: 'bg-danger-subtle text-danger' },
-  LATE: { letter: 'L', label: 'Late', cls: 'bg-warning-subtle text-warning' },
-  LEAVE: { letter: 'Lv', label: 'Leave', cls: 'bg-leave-subtle text-leave' },
+  PRESENT: { letter: 'P', label: 'Present', cls: 'bg-present-subtle text-present-ink' },
+  ABSENT: { letter: 'A', label: 'Absent', cls: 'bg-danger-subtle text-danger-ink' },
+  LATE: { letter: 'L', label: 'Late', cls: 'bg-warning-subtle text-warning-ink' },
+  LEAVE: { letter: 'Lv', label: 'On leave', cls: 'bg-leave-subtle text-leave-ink' },
 }
 
 // "2026-11" -> "November 2026"

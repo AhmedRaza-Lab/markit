@@ -166,3 +166,44 @@ Reports, Leave (send), Settings (sliders), Sign out and the logo check are copie
 - **Target:** 75% (same as the mock and the v1 dashboard).
 - **Kept from v1, not in the mock:** the "Needs attention" list (only shown when something needs action) and the
   teacher "My day" timeline (in place of the admin-only Scanners card).
+
+## 12. Applied to every page (2026-12-06, second pass)
+These rules were added while moving the remaining pages to v2. All follow the values above; new choices are marked **(assumption)**.
+
+### Token changes
+| Token | Was (v1) | Now | Why |
+|---|---|---|---|
+| `line-strong` (input borders) | `#C9D2E3` | `#CFDCF7` | Same as the chip border **(assumption: the design has no inputs)** |
+| `surface-muted` (quiet fills, hover on white) | `#EEF2F9` | `#EEF3FF` | v2 canvas blue, so grey fills turn into the design's blue tints |
+| Skeleton shimmer | grey | `#E3EDFF` → `#F5F8FF` | v2 blues |
+| Focus ring (all components) | 2 px `primary` | 3 px `#93B4FB`, offset 2 | Same ring as the design everywhere |
+| Dialog / drawer backdrop | `brand-950 / 40%` | `ink / 40%` | v2 ink |
+
+### Components changed or added
+| Component | v2 look | States |
+|---|---|---|
+| **StatGroup / StatCard** (changed) | Wrapping row of separate KPI cards (r16, border, card shadow, 10 px dot, 36/800 number). `lead` = small blue hero card (gradient, white text) | Not clickable; the dashboard's `KpiCard` is the clickable version |
+| **Tabs `pill`** (changed) | Same as `Chip`: 36 h pill, `#CFDCF7` border, selected solid blue | Count bubble `#DBE7FF` / white 20% when selected |
+| **Tabs `underline`** (changed) | Selected text `#1D4ED8`, 3 px blue underline | — |
+| **DateRangePicker presets** (changed) | Same as `Segmented`: `#EEF3FF` track, selected solid blue | — |
+| **DataTable** (changed) | Head `#F5F8FF`, row hover `#F5F8FF`, selected `#EFF5FF` | Loading skeleton rows; empty slot |
+| **Pagination, RowMenu, Drawer close** (changed) | Hover `#EFF5FF` | Disabled 40% |
+| **Modal / Drawer** (changed) | Title 20/700 | — |
+| **Toast** (changed) | r12; action "Undo" 700, underlined, `#1D4ED8` | success keeps green (not attendance) |
+| **RateBadge** (new, `ds/RateBadge.tsx`) | % as a pill: ≥ 75 Present colours, < 75 Absent colours, none → Not-yet colours "—" | — |
+| **RateCard** (member, changed) | Blue hero (r20, gradient, 64/800 number, white bar with 75% tick); "Short" pill `#FCA5A5` / `#971616` | Empty "—" |
+| **RegisterStrip / register grid** (changed) | Status cells in v2 soft fills + ink text, r8 | Days with no result: Not-yet colours |
+| **Scan result card** (changed) | Present blue, Late amber, **Already marked slate** (was blue; blue now means Present), Not marked red | aria-live |
+| **Kiosk result panel** (changed) | Present `#2563EB`, Already marked `#475569` | — |
+| **Live roster status buttons** (changed) | Unselected: white, `#CFDCF7` border, `#1743B8` text; selected: solid status colour | Disabled when read-only |
+| **Leave type picker** (changed) | Chips; selected solid blue | Focus ring |
+| **Leave request card** (changed) | 2 px border; selected = `#2563EB` border + `#EFF5FF` fill (like a pressed KPI) | — |
+| **Class / role tags** (changed) | Pill r12, `#DBE7FF` / `#1743B8` | — |
+| **MobileTabBar** (changed) | v2 icons; active = blue text + 3 px top bar | — |
+| **Logo** (login, onboarding, kiosk) | Same as the sidebar: 36 px white/blue tile, check stroke 3, 22/800 word | — |
+| **Login side panel** (changed) | Nav gradient, 44/800 headline, `#DCE8FF` small text | Hidden below 1024 px |
+
+### Kept on purpose
+- **Green** stays for non-attendance success only: toasts, "Approved", the Excel import "done" panel, the Annual leave chip (ADR-019).
+- **Printed ID card** stays solid `#2563EB` (gradients print unevenly).
+- **Reports overview** keeps ranked lists instead of bars (earlier decision: bars from 0 made 92% and 96% look the same); the numbers now use `RateBadge`.

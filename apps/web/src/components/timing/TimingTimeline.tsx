@@ -11,11 +11,11 @@ export function TimingTimeline({ start, end, opens, grace, cutoff, closes, after
   const total = Math.max(1, t5 - t0)
   const w = (a: number, b: number) => `${(Math.max(0, b - a) / total) * 100}%`
   const parts = [
-    { label: 'Opens', from: t0, to: t1, cls: 'bg-surface-muted text-muted' },
-    { label: 'Present', from: t1, to: t2, cls: 'bg-success-subtle text-success' },
+    { label: 'Opens', from: t0, to: t1, cls: 'bg-notyet-subtle text-notyet-ink' },
+    { label: 'Present', from: t1, to: t2, cls: 'bg-present-subtle text-present-ink' },
     { label: 'Late', from: t2, to: t3, cls: 'bg-warning-subtle text-warning' },
     { label: after === 'ABSENT' ? 'Absent' : 'Late', from: t3, to: t4, cls: after === 'ABSENT' ? 'bg-danger-subtle text-danger' : 'bg-warning-subtle text-warning' },
-    { label: 'Closes', from: t4, to: t5, cls: 'bg-surface-muted text-muted' },
+    { label: 'Closes', from: t4, to: t5, cls: 'bg-notyet-subtle text-notyet-ink' },
   ].filter((p) => p.to > p.from)
   const w2 = (a: number, b: number) => ((Math.max(0, b - a) / total) * 100)
   // The bar shows proportions; the legend under it always has the exact times (narrow parts cannot hold text).
@@ -26,7 +26,7 @@ export function TimingTimeline({ start, end, opens, grace, cutoff, closes, after
       </div>
       <dl className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted tabular-nums">
         <div className="flex gap-1.5"><dt>Scans open</dt><dd className="font-medium text-ink">{hm(t0)}</dd></div>
-        <div className="flex gap-1.5"><dt className="text-success">Present until</dt><dd className="font-medium text-ink">{hm(t2)}</dd></div>
+        <div className="flex gap-1.5"><dt className="text-present-ink">Present until</dt><dd className="font-medium text-ink">{hm(t2)}</dd></div>
         <div className="flex gap-1.5"><dt className="text-warning">{after === "ABSENT" ? "Late until" : "Late"}</dt><dd className="font-medium text-ink">{hm(t3)}{after === "ABSENT" ? "" : ", then still late"}</dd></div>
         <div className="flex gap-1.5"><dt>Ends</dt><dd className="font-medium text-ink">{hm(t4)}</dd></div>
         <div className="flex gap-1.5"><dt>Scans close</dt><dd className="font-medium text-ink">{hm(t5)}</dd></div>

@@ -1,6 +1,7 @@
 // First-login setup for a new admin (spec S2 + S3, Figma 01 and 10). Two steps, then the dashboard.
 // Step 1: pick the use case (radio cards). Step 2: organization name, classes and timing rules,
 // with a "Your setup" card that shows the labels the chosen type gives.
+import { DsIcon } from '../components/ds/icons'
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
@@ -47,19 +48,19 @@ function TopBar({ step }: { step: 1 | 2 }) {
   return (
     <header className="flex items-center justify-between gap-4">
       <div className="flex items-center gap-2.5">
-        <span className="grid size-8 place-items-center rounded-lg bg-primary text-white">
-          <Icon name="check" className="size-5" />
+        <span className="grid size-9 place-items-center rounded-[10px] bg-primary text-white">
+          <DsIcon name="check" stroke={3} />
         </span>
-        <span className="text-xl font-bold tracking-[-0.02em]">MarkIt</span>
+        <span className="text-[22px] font-extrabold tracking-[-0.02em]">MarkIt</span>
       </div>
       <ol className="flex items-center gap-3 text-[13px]" aria-label="Setup steps">
         <li className="flex items-center gap-2 font-semibold" aria-current={step === 1 ? 'step' : undefined}>
-          <span className={`grid size-6 place-items-center rounded-full text-xs text-white ${step === 1 ? 'bg-primary' : 'bg-success'}`}>
+          <span className={`grid size-6 place-items-center rounded-full text-xs text-white ${step === 1 ? 'bg-primary' : 'bg-primary-deep'}`}>
             {step === 1 ? '1' : <Icon name="check" className="size-3.5" />}
           </span>
           Use case
         </li>
-        <li aria-hidden className={`h-px w-10 ${step === 2 ? 'bg-success' : 'bg-line-strong'}`} />
+        <li aria-hidden className={`h-px w-10 ${step === 2 ? 'bg-primary' : 'bg-line-strong'}`} />
         <li className={`flex items-center gap-2 ${step === 2 ? 'font-semibold' : 'text-muted'}`} aria-current={step === 2 ? 'step' : undefined}>
           <span className={`grid size-6 place-items-center rounded-full text-xs ${step === 2 ? 'bg-primary text-white' : 'border border-line-strong'}`}>2</span>
           Organization
@@ -166,7 +167,7 @@ export default function Onboarding() {
       {step === 1 ? (
         <section className="flex flex-1 flex-col items-center gap-8">
           <div className="text-center">
-            <h1 className="text-4xl font-bold tracking-[-0.02em] max-md:text-[28px]">Where will you use MarkIt?</h1>
+            <h1 className="text-4xl font-extrabold tracking-[-0.02em] max-md:text-[28px]">Where will you use MarkIt?</h1>
             <p className="mt-2 text-muted">Pick your organization type. It sets the right roles and labels.</p>
           </div>
           <div role="radiogroup" aria-label="Organization type" className="grid w-full grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
@@ -185,7 +186,7 @@ export default function Onboarding() {
                   tabIndex={on || (!type && i === 0) ? 0 : -1}
                   onClick={() => setType(t.value)}
                   onKeyDown={(e) => onCardKey(e, i)}
-                  className={`relative flex cursor-pointer flex-col gap-3 rounded-2xl border p-6 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+                  className={`relative flex cursor-pointer flex-col gap-3 rounded-2xl border p-6 text-left transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus ${
                     on ? 'border-primary bg-primary-subtle shadow-[inset_0_0_0_1px_var(--color-primary)]' : 'border-line bg-white hover:border-line-strong'
                   }`}
                 >
@@ -245,12 +246,12 @@ export default function Onboarding() {
                   {classes.length > 0 && (
                     <ul className="flex flex-wrap gap-2">
                       {classes.map((c) => (
-                        <li key={c} className="flex items-center gap-1 rounded-full bg-primary-subtle py-1 pr-1 pl-3 text-[13px] font-medium text-primary">
+                        <li key={c} className="flex items-center gap-1 rounded-full bg-primary-subtle py-1 pr-1 pl-3 text-[13px] font-medium text-primary-dark">
                           {c}
                           <button
                             type="button"
                             aria-label={`Remove ${c}`}
-                            className="grid size-6 cursor-pointer place-items-center rounded-full hover:bg-primary-light focus-visible:outline-2 focus-visible:outline-primary"
+                            className="grid size-6 cursor-pointer place-items-center rounded-full hover:bg-primary-light focus-visible:outline-3 focus-visible:outline-focus"
                             onClick={() => setClasses(classes.filter((x) => x !== c))}
                           >
                             <Icon name="x" className="size-3.5" />

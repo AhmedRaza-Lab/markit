@@ -56,7 +56,7 @@ export function TimingEditor({ scope, title, own, inherited, keys = ALL, readOnl
 
   return (
     <div className="flex flex-col gap-5">
-      {title && <h3 className="text-base font-semibold">{title}</h3>}
+      {title && <h3 className="text-lg font-bold">{title}</h3>}
       {preview && <TimingTimeline {...preview} />}
       <div className="grid gap-x-6 gap-y-5 md:grid-cols-2">
         {keys.map((k) => {
@@ -83,7 +83,7 @@ export function TimingEditor({ scope, title, own, inherited, keys = ALL, readOnl
                     ? <span className="text-muted">Set here. Inherited value: {fmt(src.value)} from {src.sourceName}</span>
                     : <span className="flex items-center gap-1.5 text-muted">From <SourceChip source={src.source} name={src.sourceName} /></span>)}
                   <button type="button" aria-pressed={overridden} onClick={() => toggle(k, !overridden)}
-                    className="rounded-md px-2 py-1 font-semibold text-primary hover:bg-primary-subtle focus-visible:outline-2 focus-visible:outline-primary">
+                    className="rounded-lg px-2 py-1 font-semibold text-primary-dark hover:bg-primary-subtle focus-visible:outline-3 focus-visible:outline-focus">
                     {overridden ? 'Use inherited' : 'Change here'}
                   </button>
                 </div>

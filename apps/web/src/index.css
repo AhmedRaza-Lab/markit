@@ -25,10 +25,10 @@
   --color-muted: #4b5b7c; /* secondary text */
   --color-faint: #8a94ad; /* placeholders (v1, not in the redesign) */
   --color-line: #dce6fa; /* borders */
-  --color-line-strong: #c9d2e3; /* input borders (v1) */
+  --color-line-strong: #cfdcf7; /* input borders (v2 chip border; assumption, the design has no inputs) */
   --color-canvas: #eef3ff; /* page background */
   --color-surface-soft: #f5f8ff; /* inner panels, row hover */
-  --color-surface-muted: #eef2f9; /* table head, numpad keys (v1) */
+  --color-surface-muted: #eef3ff; /* quiet fills, hover on white (v2 canvas blue) */
   --color-info-soft: #e3edff; /* undo bar */
   --color-brand-800: #1e3a8a;
   --color-brand-950: #0b1b4d; /* deep navy: scan screen */
@@ -110,7 +110,7 @@
   to { background-position: -200% 0; }
 }
 .skeleton {
-  background: linear-gradient(90deg, #eef2f9 25%, #f6f8fc 50%, #eef2f9 75%);
+  background: linear-gradient(90deg, #e3edff 25%, #f5f8ff 50%, #e3edff 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
 }

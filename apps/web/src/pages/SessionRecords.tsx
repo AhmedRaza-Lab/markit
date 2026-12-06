@@ -8,6 +8,7 @@ import { bulkCorrect, correctRecord, getSession, sessionRecords } from '../api/e
 import { dateLong, METHOD_TEXT, timeOf } from '../lib/format'
 import { useApi } from '../lib/useApi'
 import { Avatar } from '../components/Avatar'
+import { Chip } from '../components/ds/Controls'
 import { CorrectionModal } from '../components/attendance/CorrectionModal'
 import { RecordDrawer } from '../components/attendance/RecordDrawer'
 import { BulkBar, BulkButton } from '../components/BulkBar'
@@ -58,7 +59,7 @@ export default function SessionRecords() {
   const chosen = all.filter((r) => selected.has(r.student.id))
   return (
     <div className="flex flex-col gap-5">
-      <Link to="/attendance" className="inline-flex w-fit items-center gap-1 text-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary"><Icon name="chevronLeft" className="size-4" /> Attendance</Link>
+      <Link to="/attendance" className="inline-flex w-fit items-center gap-1 text-sm font-semibold text-primary-dark hover:underline focus-visible:outline-3 focus-visible:outline-focus"><Icon name="chevronLeft" className="size-4" /> Attendance</Link>
       {/* Date, time and the rule that decided Late in one line; the source of each rule lives on the class Timing tab */}
       <PageHeader title={s.groupName}
         subtitle={[`${dateLong(s.date)} · ${timeOf(s.startsAt)}–${timeOf(s.endsAt)}${s.room ? ` · ${s.room}` : ''} · grace ${s.timing.graceMin.value} min · late until ${s.timing.lateCutoffMin.value} min`, s.startedBy ? `Started by ${s.startedBy.name}` : '']}
@@ -67,14 +68,14 @@ export default function SessionRecords() {
       <div className="flex flex-wrap items-center gap-3">
         <SearchBox value={search} onChange={setSearch} placeholder="Search name or ID" label="Search students" />
         <div className="flex flex-wrap gap-2" role="group" aria-label="Filter by status">
-          {([['ALL', 'All'], ['NOT_YET', 'Not marked'], ['PRESENT', 'Present'], ['LATE', 'Late'], ['ABSENT', 'Absent'], ['LEAVE', 'Leave']] as [Filter, string][]).map(([f, label]) => (
-            <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)} className={`rounded-full px-3 py-1.5 text-[13px] font-semibold tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${filter === f ? 'bg-ink text-white' : 'border border-line bg-white text-muted hover:text-ink'}`}>{label} {n(f)}</button>
+          {([['ALL', 'All'], ['NOT_YET', 'Not marked'], ['PRESENT', 'Present'], ['LATE', 'Late'], ['ABSENT', 'Absent'], ['LEAVE', 'On leave']] as [Filter, string][]).map(([f, label]) => (
+            <Chip key={f} pressed={filter === f} onClick={() => setFilter(f)}>{label} {n(f)}</Chip>
           ))}
         </div>
       </div>
 
       {recs.error ? <ErrorCard title="Couldn't load the records" reason={recs.error.message} onRetry={recs.reload} /> : (
-        <section className="overflow-hidden rounded-2xl border border-line bg-white">
+        <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
           <DataTable<AttendanceRecord> label="Attendance records" rows={rows} loading={recs.loading && !recs.data} rowKey={(r) => r.student.id} sort={sort} onSort={setSort}
             selected={s.status === 'CANCELLED' ? undefined : selected} onSelect={setSelected} onRowClick={setOpen}
             columns={[
@@ -86,7 +87,7 @@ export default function SessionRecords() {
               // "Hours" was removed: worked hours need check-out, which is V2, so the column only ever showed "—".
               { key: 'by', header: 'Marked by', hideBelow: 'lg', render: (r) => <span className="text-[13px]">{r.markedBy?.name ?? '—'}</span> },
               { key: 'method', header: 'Method', hideBelow: 'md', render: (r) => <span className="text-[13px] text-muted">{r.method ? METHOD_TEXT[r.method] : '—'}</span> },
-              { key: 'corr', header: 'Corrected', hideBelow: 'xl', align: 'right', render: (r) => (r.corrections.length ? <span className="text-[13px] font-medium text-primary">{r.corrections.length}×</span> : <span className="text-faint">—</span>) },
+              { key: 'corr', header: 'Corrected', hideBelow: 'xl', align: 'right', render: (r) => (r.corrections.length ? <span className="text-[13px] font-medium text-primary-dark">{r.corrections.length}×</span> : <span className="text-faint">—</span>) },
             ]}
             card={(r) => <div className="flex items-start justify-between gap-2"><div className="min-w-0"><p className="truncate font-medium">{r.student.name}</p><p className="text-xs text-muted tabular-nums">{r.student.code} · {timeOf(r.checkInAt)}{r.lateByMin ? ` · ${r.lateByMin} min late` : ''}</p></div><StatusBadge status={r.status ?? 'NOT_YET'} /></div>}
             empty={<EmptyState icon="users" title="No students match" help={search || filter !== 'ALL' ? 'Try another search or filter.' : 'No one is enrolled in this class.'} />} />

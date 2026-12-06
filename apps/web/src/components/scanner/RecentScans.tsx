@@ -5,7 +5,7 @@ import { timeOf } from '../../lib/format'
 import { toneOf, type Tone } from './scanFeedback'
 
 export type Recent = { at: string; r: ScanResponse }
-const DOT: Record<Tone, string> = { good: 'bg-success', late: 'bg-warning', info: 'bg-primary', bad: 'bg-danger' }
+const DOT: Record<Tone, string> = { good: 'bg-present', late: 'bg-warning', info: 'bg-notyet', bad: 'bg-danger' }
 const WORD: Record<Tone, string> = { good: 'Present', late: 'Late', info: 'Already marked', bad: 'Not marked' }
 
 export function useRecentScans(sessionId: number) {
@@ -17,7 +17,7 @@ export function useRecentScans(sessionId: number) {
 
 export function RecentScans({ items }: { items: Recent[] }) {
   return (
-    <section aria-label="Recent scans" className="rounded-2xl border border-line bg-white">
+    <section aria-label="Recent scans" className="rounded-2xl border border-line bg-white shadow-card">
       <h3 className="border-b border-line px-4 py-3 text-sm font-semibold">Recent scans</h3>
       {items.length === 0 ? <p className="px-4 py-6 text-sm text-muted">Scans will appear here.</p> : (
         <ul className="max-h-72 divide-y divide-line overflow-auto">

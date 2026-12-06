@@ -28,7 +28,7 @@ export function WorkingDays({ value, onChange, error, label = 'Working days', hi
               aria-pressed={on}
               aria-label={d.full}
               onClick={() => toggle(d.value)}
-              className={`h-9 w-14 cursor-pointer rounded-lg border text-[13px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary max-md:h-11 ${
+              className={`h-9 w-14 cursor-pointer rounded-lg border text-[13px] font-semibold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus max-md:h-11 ${
                 on ? 'border-primary bg-primary text-white' : 'border-line-strong bg-white text-muted hover:text-ink'
               }`}
             >

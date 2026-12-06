@@ -65,7 +65,7 @@ export function RowMenu({ label, items }: { label: string; items: MenuItem[] }) 
         aria-haspopup="menu"
         aria-expanded={!!pos}
         onClick={() => (pos ? setPos(null) : open())}
-        className="grid size-9 place-items-center rounded-lg text-muted hover:bg-surface-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary max-md:size-11"
+        className="grid size-9 place-items-center rounded-lg text-muted hover:bg-surface-muted hover:text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus max-md:size-11"
       >
         <Icon name="more" />
       </button>
@@ -87,7 +87,7 @@ export function RowMenu({ label, items }: { label: string; items: MenuItem[] }) 
                 closeAndFocus() // focus goes back to the button first, so a drawer can return focus there
                 item.onSelect()
               }}
-              className={`h-10 px-3 text-left text-sm font-medium outline-none hover:bg-surface-muted focus-visible:bg-surface-muted ${item.danger ? 'text-danger' : 'text-ink'}`}
+              className={`h-10 px-3 text-left text-sm font-medium outline-none hover:bg-surface-soft focus-visible:bg-surface-soft ${item.danger ? 'text-danger' : 'text-ink'}`}
             >
               {item.label}
             </button>

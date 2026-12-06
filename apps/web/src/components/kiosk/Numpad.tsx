@@ -4,20 +4,20 @@
 type Props = { onDigit: (digit: string) => void; onClear: () => void; onBackspace: () => void; disabled?: boolean }
 
 const keyClass =
-  'h-[72px] cursor-pointer rounded-xl border text-[26px] font-medium tabular-nums transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary active:bg-primary-subtle disabled:cursor-not-allowed disabled:opacity-50'
+  'h-[72px] cursor-pointer rounded-xl border text-[26px] font-medium tabular-nums transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus active:bg-primary-subtle disabled:cursor-not-allowed disabled:opacity-50'
 
 export function Numpad({ onDigit, onClear, onBackspace, disabled }: Props) {
   return (
     <div className="grid grid-cols-3 gap-3">
       {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
-        <button key={d} type="button" disabled={disabled} onClick={() => onDigit(d)} className={`${keyClass} border-line bg-white text-ink hover:bg-canvas`}>
+        <button key={d} type="button" disabled={disabled} onClick={() => onDigit(d)} className={`${keyClass} border-line bg-white text-ink hover:bg-primary-subtle`}>
           {d}
         </button>
       ))}
       <button type="button" disabled={disabled} onClick={onClear} className={`${keyClass} border-line bg-surface-muted text-base font-semibold text-muted hover:text-ink`}>
         Clear
       </button>
-      <button type="button" disabled={disabled} onClick={() => onDigit('0')} className={`${keyClass} border-line bg-white text-ink hover:bg-canvas`}>
+      <button type="button" disabled={disabled} onClick={() => onDigit('0')} className={`${keyClass} border-line bg-white text-ink hover:bg-primary-subtle`}>
         0
       </button>
       <button

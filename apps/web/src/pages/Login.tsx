@@ -86,7 +86,7 @@ export default function Login() {
               onClick={() => setShowPassword(!showPassword)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
               aria-pressed={showPassword}
-              className="grid size-9 cursor-pointer place-items-center rounded-md text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-primary"
+              className="grid size-9 cursor-pointer place-items-center rounded-md text-muted hover:text-ink focus-visible:outline-3 focus-visible:outline-focus"
             >
               <EyeIcon crossed={showPassword} />
             </button>

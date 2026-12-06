@@ -37,29 +37,29 @@ export default function Today() {
   }
 
   return (
-    <div className="flex flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <PageHeader title="Today" subtitle={[date]} actions={<><DemoDataChip /><Button variant="secondary" block={false} onClick={() => setExtra(true)}>Start an extra session</Button></>} />
       {error ? <ErrorCard title="Couldn't load today's sessions" reason={error.message} onRetry={reload} /> : !data ? (
         <div className="flex flex-col gap-3">{[0, 1, 2].map((i) => <Skeleton key={i} className="h-28 rounded-2xl" />)}</div>
       ) : data.length === 0 ? (
-        <section className="rounded-2xl border border-line bg-white"><EmptyState icon="calendar" title="No class today" help="Classes appear here from their weekly schedule. For a class that is not scheduled, start an extra session." action={<Button block={false} onClick={() => setExtra(true)}>Start an extra session</Button>} /></section>
+        <section className="rounded-2xl border border-line bg-white shadow-card"><EmptyState icon="calendar" title="No class today" help="Classes appear here from their weekly schedule. For a class that is not scheduled, start an extra session." action={<Button block={false} onClick={() => setExtra(true)}>Start an extra session</Button>} /></section>
       ) : (
         <ol className="flex flex-col gap-3" aria-label="Today's sessions">
           {data.map((s) => {
             const done = s.counts.present + s.counts.late
             return (
-              <li key={s.id} className={`flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl border bg-white p-5 max-md:p-4 ${s.status === 'LIVE' ? 'border-primary/40 ring-1 ring-primary/15' : 'border-line'} ${s.status === 'CANCELLED' ? 'opacity-70' : ''}`}>
-                <div className="w-24 shrink-0"><p className="text-xl font-bold tabular-nums">{timeOf(s.startsAt)}</p><p className="text-xs text-muted tabular-nums">to {timeOf(s.endsAt)}</p></div>
+              <li key={s.id} className={`flex flex-wrap items-center gap-x-6 gap-y-3 rounded-2xl border-2 p-5 shadow-card max-md:p-4 ${s.status === 'LIVE' ? 'border-primary bg-primary-subtle' : 'border-line bg-white'} ${s.status === 'CANCELLED' ? 'opacity-70' : ''}`}>
+                <div className="w-24 shrink-0"><p className="text-2xl font-extrabold tracking-[-0.02em] tabular-nums">{timeOf(s.startsAt)}</p><p className="text-xs text-muted tabular-nums">to {timeOf(s.endsAt)}</p></div>
                 <div className="min-w-0 flex-1 basis-56">
-                  <div className="flex flex-wrap items-center gap-2"><h2 className="truncate text-base font-semibold">{s.groupName}</h2><StatusBadge status={s.status} /></div>
+                  <div className="flex flex-wrap items-center gap-2"><h2 className="truncate text-lg font-bold">{s.groupName}</h2><StatusBadge status={s.status} /></div>
                   <p className="mt-0.5 text-[13px] text-muted">{[s.room, s.teachers.map((t) => t.name).join(', '), `${s.counts.expected} enrolled`].filter(Boolean).join(' · ')}</p>
                   {/* Only what decides Present / Late; where each rule comes from is on the class Timing tab */}
                   <p className="mt-1 text-[13px] tabular-nums text-muted">Grace {s.timing.graceMin.value} min · late until {s.timing.lateCutoffMin.value} min</p>
                   {s.status === 'CANCELLED' && s.cancelReason && <p className="mt-1 text-[13px] text-muted">Cancelled: {s.cancelReason}</p>}
                 </div>
                 {(s.status === 'LIVE' || s.status === 'ENDED') && (
-                  <div className="w-28 text-sm tabular-nums"><span className="text-xl font-bold">{done}</span><span className="text-muted"> / {s.counts.expected}</span>
-                    <div className="mt-1 h-1.5 rounded-full bg-surface-muted"><div className="h-full rounded-full bg-success" style={{ width: `${s.counts.expected ? (done / s.counts.expected) * 100 : 0}%` }} /></div></div>
+                  <div className="w-28 text-sm tabular-nums"><span className="text-2xl font-extrabold">{done}</span><span className="text-muted"> / {s.counts.expected}</span>
+                    <div className="mt-1 h-1.5 rounded-full bg-primary-light"><div className="h-full rounded-full bg-primary" style={{ width: `${s.counts.expected ? (done / s.counts.expected) * 100 : 0}%` }} /></div></div>
                 )}
                 <div className="flex gap-2">
                   {s.status === 'SCHEDULED' && <Button block={false} onClick={() => setStarting({ groupId: s.groupId, groupName: s.groupName, session: s })}>Start</Button>}
@@ -76,7 +76,7 @@ export default function Today() {
       {extra && <ExtraDialog onClose={() => setExtra(false)} onPick={(c) => { setExtra(false); setStarting(c) }} />}
       <Modal open={!!cancel} danger title={`Cancel ${cancel?.groupName}?`} confirmLabel="Cancel session" onConfirm={doCancel} onClose={() => { setCancel(null); setReason('') }}>
         Nobody is marked Absent and the session is left out of the attendance %.
-        <label className="mt-3 block text-[13px] font-medium text-ink">Reason<input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Teacher on leave" className="mt-1.5 h-11 w-full rounded-[10px] border border-line-strong px-3 text-sm font-normal outline-none focus:border-primary" /></label>
+        <label className="mt-3 block text-[13px] font-medium text-ink">Reason<input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Teacher on leave" className="mt-1.5 h-11 w-full rounded-[10px] border border-line-strong px-3 text-sm font-normal outline-none focus:border-primary focus:ring-2 focus:ring-focus/50" /></label>
       </Modal>
     </div>
   )

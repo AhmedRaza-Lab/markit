@@ -49,7 +49,7 @@ export function DataTable<T>({ rows, columns, rowKey, loading, sort, onSort, sel
       <div className={`overflow-x-auto ${card ? 'max-md:hidden' : ''}`}>
         <table aria-label={label} className="w-full text-left text-sm">
           <thead className="sticky top-0 z-10">
-            <tr className="border-y border-line bg-surface-muted text-xs font-semibold tracking-wide text-muted uppercase">
+            <tr className="border-y border-line bg-surface-soft text-xs font-semibold tracking-wide text-muted uppercase">
               {selected && <th scope="col" className="w-10 px-3"><input type="checkbox" aria-label="Select all on this page" checked={allOn} onChange={toggleAll} className="size-4 accent-primary" /></th>}
               {columns.map((c) => {
                 const active = !!c.sort && sort?.key === c.sort
@@ -57,7 +57,7 @@ export function DataTable<T>({ rows, columns, rowKey, loading, sort, onSort, sel
                   <th key={c.key} scope="col" aria-sort={active ? (sort!.dir === 'asc' ? 'ascending' : 'descending') : c.sort ? 'none' : undefined}
                     className={`px-3 py-2.5 whitespace-nowrap ${c.align === 'right' ? 'text-right' : ''} ${c.hideBelow ? HIDE[c.hideBelow] : ''} ${c.className ?? ''}`}>
                     {c.sort ? (
-                      <button type="button" onClick={() => clickSort(c)} className="inline-flex items-center gap-1 font-semibold uppercase hover:text-ink focus-visible:outline-2 focus-visible:outline-primary">
+                      <button type="button" onClick={() => clickSort(c)} className="inline-flex items-center gap-1 font-semibold uppercase hover:text-ink focus-visible:outline-3 focus-visible:outline-focus">
                         {c.header}
                         <Icon name="chevronRight" className={`size-3 transition-transform ${active ? (sort!.dir === 'asc' ? '-rotate-90 text-primary' : 'rotate-90 text-primary') : 'rotate-90 opacity-30'}`} />
                       </button>
@@ -73,7 +73,7 @@ export function DataTable<T>({ rows, columns, rowKey, loading, sort, onSort, sel
               const on = selected?.has(k)
               return (
                 <tr key={k} onClick={onRowClick ? () => onRowClick(r) : undefined}
-                  className={`h-14 border-b border-line last:border-0 ${on ? 'bg-primary-subtle' : onRowClick ? 'cursor-pointer hover:bg-canvas' : ''} ${rowClass?.(r) ?? ''}`}>
+                  className={`h-14 border-b border-line last:border-0 ${on ? 'bg-primary-subtle' : onRowClick ? 'cursor-pointer transition-colors hover:bg-surface-soft' : ''} ${rowClass?.(r) ?? ''}`}>
                   {selected && <td className="px-3" onClick={(e) => e.stopPropagation()}><input type="checkbox" aria-label="Select row" checked={!!on} onChange={() => toggle(k)} className="size-4 accent-primary" /></td>}
                   {columns.map((c) => <td key={c.key} className={`px-3 ${c.align === 'right' ? 'text-right tabular-nums' : ''} ${c.hideBelow ? HIDE[c.hideBelow] : ''} ${c.className ?? ''}`}>{c.render(r)}</td>)}
                 </tr>

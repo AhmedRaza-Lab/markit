@@ -1,4 +1,4 @@
-// The big card that answers every scan: green Present, orange Late by N min, blue Already marked, red a reason.
+// The big card that answers every scan (v2 colours): blue Present, amber Late by N min, slate Already marked, red a reason.
 // It is an aria-live "assertive" region, so a screen reader announces the result without moving focus.
 import type { ReactNode } from 'react'
 import type { ScanResponse } from '../../api/contracts'
@@ -8,10 +8,10 @@ import { timeOf } from '../../lib/format'
 import { toneOf, type Tone } from './scanFeedback'
 
 const LOOK: Record<Tone, { panel: string; icon: IconName; word: string }> = {
-  good: { panel: 'border-success/40 bg-success-subtle text-success', icon: 'check', word: 'Present' },
-  late: { panel: 'border-warning/40 bg-warning-subtle text-warning', icon: 'clock', word: 'Late' },
-  info: { panel: 'border-primary/30 bg-primary-subtle text-primary', icon: 'info', word: 'Already marked' },
-  bad: { panel: 'border-danger/40 bg-danger-subtle text-danger', icon: 'alert', word: 'Not marked' },
+  good: { panel: 'border-present/40 bg-present-subtle text-present-ink', icon: 'check', word: 'Present' },
+  late: { panel: 'border-warning/40 bg-warning-subtle text-warning-ink', icon: 'clock', word: 'Late' },
+  info: { panel: 'border-notyet/30 bg-notyet-subtle text-notyet-ink', icon: 'info', word: 'Already marked' },
+  bad: { panel: 'border-danger/40 bg-danger-subtle text-danger-ink', icon: 'alert', word: 'Not marked' },
 }
 const BAD_TITLE: Record<string, string> = {
   WRONG_CLASS: 'Not in this class', UNKNOWN: 'Unknown card', REVOKED: 'Card replaced', TOO_EARLY: 'Too early', CLOSED: 'Session closed', INACTIVE: 'Account inactive', NO_SESSION: 'No class right now',

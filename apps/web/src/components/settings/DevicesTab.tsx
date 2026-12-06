@@ -39,10 +39,10 @@ export function DevicesTab() {
         <Button block={false} onClick={() => setAdding(true)}><Icon name="plus" className="size-4" /> Register device</Button>
       </div>
       {!data ? <Skeleton className="h-40 rounded-2xl" /> : data.length === 0 ? <EmptyState title="No devices yet" help="The kiosk needs one. Register it, then paste its key on the kiosk screen." action={<Button block={false} onClick={() => setAdding(true)}>Register device</Button>} /> : (
-        <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
+        <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white shadow-card">
           {data.map((d) => (
             <li key={d.id} className={`flex flex-wrap items-center gap-3 px-4 py-3.5 ${d.revoked ? 'bg-surface-muted/60' : ''}`}>
-              <span className={`size-2.5 shrink-0 rounded-full ${d.revoked ? 'bg-faint' : d.online ? 'bg-success' : 'bg-warning'}`} aria-hidden />
+              <span className={`size-2.5 shrink-0 rounded-full ${d.revoked ? 'bg-faint' : d.online ? 'bg-primary' : 'bg-warning'}`} aria-hidden />
               <div className="min-w-0 flex-1"><p className={`truncate text-sm font-semibold ${d.revoked ? 'text-muted line-through' : ''}`}>{d.name}</p>
                 <p className="text-xs text-muted">{KIND[d.kind]}{d.place ? ` · ${d.place}` : ''}</p></div>
               <p className="text-[13px] tabular-nums text-muted">{d.revoked ? 'Revoked' : d.online ? 'Online' : 'Offline'} · seen {ago(d.lastSeenAt)}</p>
@@ -61,9 +61,9 @@ export function DevicesTab() {
 function Shell({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   const { ref, onKeyDown } = useFocusTrap<HTMLDivElement>(onClose)
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-950/40 p-4" onClick={onClose}>
-      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} onKeyDown={onKeyDown} onClick={(e) => e.stopPropagation()} className="flex w-full max-w-[440px] flex-col gap-4 rounded-2xl border border-line bg-white p-6 shadow-[var(--shadow-overlay)] max-md:p-4">
-        <h2 className="text-xl font-semibold">{title}</h2>{children}
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4" onClick={onClose}>
+      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} onKeyDown={onKeyDown} onClick={(e) => e.stopPropagation()} className="flex w-full max-w-[440px] flex-col gap-4 rounded-2xl border border-line bg-white shadow-card p-6 shadow-[var(--shadow-overlay)] max-md:p-4">
+        <h2 className="text-xl font-bold tracking-[-0.01em]">{title}</h2>{children}
       </div>
     </div>
   )

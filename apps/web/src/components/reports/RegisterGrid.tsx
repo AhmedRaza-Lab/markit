@@ -37,7 +37,7 @@ export function RegisterGrid({ data, members, dayIndexes, memberLabel }: Props) 
     const active = sort.key === k
     return (
       <button type="button" onClick={() => setSort({ key: k, asc: active ? !sort.asc : k !== 'PERCENT' })}
-        className="inline-flex items-center gap-1 uppercase hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+        className="inline-flex items-center gap-1 uppercase hover:text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">
         {children}
         <span aria-hidden className={active ? 'text-ink' : 'invisible'}>
           <svg viewBox="0 0 10 10" className={`size-2.5 ${active && !sort.asc ? 'rotate-180' : ''}`} fill="none" stroke="currentColor" strokeWidth="1.5">
@@ -85,7 +85,7 @@ export function RegisterGrid({ data, members, dayIndexes, memberLabel }: Props) 
         <tbody>
           {rows.map((m) => (
             <tr key={m.userId} className="group">
-              <th scope="row" className="sticky left-0 z-[5] border-b border-line bg-white px-4 py-2.5 text-left font-normal group-hover:bg-canvas">
+              <th scope="row" className="sticky left-0 z-[5] border-b border-line bg-white px-4 py-2.5 text-left font-normal group-hover:bg-surface-soft">
                 <div className="flex items-center gap-3">
                   <Avatar name={m.name} />
                   <div className="min-w-0">
@@ -98,10 +98,10 @@ export function RegisterGrid({ data, members, dayIndexes, memberLabel }: Props) 
                 const c = m.cells[i]!
                 const s = c.status ? CELL[c.status] : null
                 return (
-                  <td key={i} className={`border-b border-line px-0.5 py-2.5 text-center ${c.off ? 'bg-canvas' : 'group-hover:bg-canvas'}`}>
+                  <td key={i} className={`border-b border-line px-0.5 py-2.5 text-center ${c.off ? 'bg-canvas' : 'group-hover:bg-surface-soft'}`}>
                     {s ? (
                       <span role="img" aria-label={`${data.days[i]!.day}: ${s.label}`} title={s.label}
-                        className={`mx-auto grid size-6 place-items-center rounded-md text-[11px] font-semibold ${s.cls}`}>
+                        className={`mx-auto grid size-6 place-items-center rounded-lg text-[11px] font-semibold ${s.cls}`}>
                         {s.letter}
                       </span>
                     ) : (
@@ -110,10 +110,10 @@ export function RegisterGrid({ data, members, dayIndexes, memberLabel }: Props) 
                   </td>
                 )
               })}
-              <td className={`border-b border-line px-4 py-2.5 text-right font-semibold group-hover:bg-canvas ${m.short ? 'text-danger' : ''}`}>
+              <td className={`border-b border-line px-4 py-2.5 text-right font-semibold group-hover:bg-surface-soft ${m.short ? 'text-danger' : ''}`}>
                 {m.summary.percent === null ? '—' : `${m.summary.percent}%`}
               </td>
-              <td className="border-b border-line px-4 py-2.5 group-hover:bg-canvas">
+              <td className="border-b border-line px-4 py-2.5 group-hover:bg-surface-soft">
                 <StandingTag member={m} />
               </td>
             </tr>
@@ -128,7 +128,7 @@ export function RegisterGrid({ data, members, dayIndexes, memberLabel }: Props) 
 export function StandingTag({ member }: { member: RegisterMember }) {
   if (member.summary.percent === null) return <span className="text-xs text-faint">—</span>
   return member.short ? (
-    <span className="inline-flex h-6 items-center rounded-md border border-danger/40 bg-danger-subtle px-2 text-xs font-medium text-danger">Short</span>
+    <span className="inline-flex items-center rounded-xl bg-danger-subtle px-2.5 py-1 text-xs font-semibold text-danger-ink">Short</span>
   ) : (
     <span className="text-[13px] text-muted">Regular</span>
   )

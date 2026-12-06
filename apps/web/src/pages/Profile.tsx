@@ -12,9 +12,8 @@ import { Button } from '../components/Button'
 import { Icon } from '../components/Icon'
 import { PageHeader } from '../components/PageHeader'
 import { ErrorCard, Skeleton } from '../components/States'
-import { SvgIcon } from '../components/SvgIcon'
+import { DsIcon } from '../components/ds/icons'
 import { REQUIRED_PERCENT } from '../components/member/RateCard'
-import planeIcon from '../assets/icons/plane.svg'
 
 type Summary = { present: number; late: number; absent: number; leave: number; percent: number | null }
 
@@ -38,7 +37,7 @@ export default function Profile() {
 function IdentityCard({ user, children }: { user: User; children?: ReactNode }) {
   const role = roleLabels(user.org.type)[user.role].one
   return (
-    <section className="flex flex-col items-center gap-1 rounded-2xl border border-line bg-white p-6 text-center max-md:p-5">
+    <section className="flex flex-col items-center gap-1 rounded-2xl border border-line bg-white shadow-card p-6 text-center max-md:p-5">
       <Avatar name={user.name} size="xl" />
       <h2 className="mt-3 text-xl font-bold tracking-[-0.01em]">{user.name}</h2>
       <p className="text-sm text-muted tabular-nums">{[user.code, role].filter(Boolean).join(' · ')}</p>
@@ -70,7 +69,7 @@ function MonthTiles() {
 
   const short = summary?.percent != null && summary.percent < REQUIRED_PERCENT
   const tiles = summary && [
-    { label: 'Attendance', value: summary.percent === null ? '—' : `${summary.percent}%`, color: summary.percent === null ? '' : short ? 'text-danger' : 'text-success' },
+    { label: 'Attendance', value: summary.percent === null ? '—' : `${summary.percent}%`, color: summary.percent === null ? '' : short ? 'text-danger' : 'text-primary-dark' },
     { label: 'Present days', value: summary.present + summary.late, color: '' },
     { label: 'Leave days', value: summary.leave, color: 'text-leave' },
   ]
@@ -105,14 +104,14 @@ function AttendanceLinks() {
     <section>
       <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">Attendance</h2>
       <Link to="/my-qr"
-        className="mb-2 flex min-h-14 items-center gap-3 rounded-2xl border border-line bg-white px-4 hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-        <span className="grid size-9 place-items-center rounded-lg bg-primary-subtle text-primary"><Icon name="user" className="size-[18px]" /></span>
+        className="mb-2 flex min-h-14 items-center gap-3 rounded-2xl border border-line bg-white shadow-card px-4 transition-colors hover:bg-surface-soft focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">
+        <span className="grid size-10 place-items-center rounded-xl bg-primary-light text-primary-dark"><Icon name="user" className="size-[18px]" /></span>
         <span className="flex-1 text-sm font-medium">My QR</span>
         <Icon name="chevronRight" className="size-4 text-faint" />
       </Link>
       <Link to="/leave"
-        className="flex min-h-14 items-center gap-3 rounded-2xl border border-line bg-white px-4 hover:bg-canvas focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-        <span className="grid size-9 place-items-center rounded-lg bg-primary-subtle text-primary"><SvgIcon src={planeIcon} className="size-[18px]" /></span>
+        className="flex min-h-14 items-center gap-3 rounded-2xl border border-line bg-white shadow-card px-4 transition-colors hover:bg-surface-soft focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">
+        <span className="grid size-10 place-items-center rounded-xl bg-primary-light text-primary-dark"><DsIcon name="leave" className="size-[18px]" /></span>
         <span className="flex-1 text-sm font-medium">My leave requests</span>
         {pending !== null && pending > 0 && <span className="text-[13px] text-muted tabular-nums">{pending} pending</span>}
         <Icon name="chevronRight" className="size-4 text-faint" />
@@ -134,7 +133,7 @@ function PersonalInfo({ user }: { user: User }) {
   return (
     <section>
       <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">Personal info</h2>
-      <div className="rounded-2xl border border-line bg-white px-4">
+      <div className="rounded-2xl border border-line bg-white shadow-card px-4">
         <dl className="divide-y divide-line">
           {rows.map((r) => (
             <div key={r.label} className="flex justify-between gap-4 py-3 text-sm">

@@ -13,7 +13,7 @@ export function FilterBar({ children, onClear, active }: { children: ReactNode; 
         className={`[[role=search]~&]:col-start-2 [[role=search]~&]:row-start-1 h-11 rounded-[10px] border bg-white px-3 text-sm font-semibold md:hidden ${active ? 'border-primary text-primary' : 'border-line-strong text-ink'}`}>
         {open ? 'Hide filters' : active ? 'Filters on' : 'Filters'}
       </button>
-      {active && onClear && <button type="button" onClick={onClear} className="h-10 px-2 text-left text-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary max-md:col-span-2">Clear filters</button>}
+      {active && onClear && <button type="button" onClick={onClear} className="h-10 px-2 text-left text-sm font-semibold text-primary-dark hover:underline focus-visible:outline-3 focus-visible:outline-focus max-md:col-span-2">Clear filters</button>}
     </div>
   )
 }
@@ -21,7 +21,7 @@ export function FilterBar({ children, onClear, active }: { children: ReactNode; 
 // An on/off filter ("Needs attention") drawn like the other 40 px controls, so the row stays aligned.
 export function FilterToggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className={`flex h-10 cursor-pointer items-center gap-2 rounded-[10px] border bg-white px-3 text-sm whitespace-nowrap focus-within:ring-2 focus-within:ring-primary/20 ${checked ? 'border-primary text-primary' : 'border-line-strong text-ink'}`}>
+    <label className={`flex h-10 cursor-pointer items-center gap-2 rounded-[10px] border bg-white px-3 text-sm whitespace-nowrap focus-within:ring-2 focus-within:ring-focus/50 ${checked ? 'border-primary text-primary' : 'border-line-strong text-ink'}`}>
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="size-4 accent-primary" />
       {label}
     </label>
@@ -42,7 +42,7 @@ export function SearchBox({ value, onChange, placeholder, label = 'Search' }: { 
       <Icon name="search" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-faint" />
       <label htmlFor="filter-search" className="sr-only">{label}</label>
       <input id="filter-search" value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder}
-        className="h-10 w-72 rounded-[10px] border border-line-strong bg-white pr-3 pl-9 text-sm outline-none placeholder:text-faint focus:border-primary focus:ring-2 focus:ring-primary/20 max-md:w-full" />
+        className="h-10 w-72 rounded-[10px] border border-line-strong bg-white pr-3 pl-9 text-sm outline-none placeholder:text-faint focus:border-primary focus:ring-2 focus:ring-focus/50 max-md:w-full" />
     </div>
   )
 }
@@ -54,7 +54,7 @@ export function FilterSelect({ label, value, onChange, options, any = 'All' }: {
     <label className="flex min-w-0 flex-col">
       <span className="sr-only">{label}</span>
       <select value={value} onChange={(e) => onChange(e.target.value)} title={label}
-        className={`h-10 min-w-36 rounded-[10px] border bg-white px-3 text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 max-md:w-full max-md:min-w-0 ${value ? 'border-primary' : 'border-line-strong'}`}>
+        className={`h-10 min-w-36 rounded-[10px] border bg-white px-3 text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-focus/50 max-md:w-full max-md:min-w-0 ${value ? 'border-primary' : 'border-line-strong'}`}>
         <option value="">{any}</option>
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
@@ -81,14 +81,14 @@ export function presetOf(r: Range): Preset {
 export function DateRangePicker({ value, onChange }: { value: Range; onChange: (r: Range) => void }) {
   const cur = presetOf(value)
   const presets: { id: Exclude<Preset, 'custom'>; label: string }[] = [{ id: 'today', label: 'Today' }, { id: 'week', label: 'This week' }, { id: 'month', label: 'This month' }, { id: 'last-month', label: 'Last month' }]
-  const date = 'h-10 rounded-[10px] border border-line-strong bg-white px-2 text-sm tabular-nums outline-none focus:border-primary focus:ring-2 focus:ring-primary/20'
+  const date = 'h-10 rounded-[10px] border border-line-strong bg-white px-2 text-sm tabular-nums outline-none focus:border-primary focus:ring-2 focus:ring-focus/50'
   return (
     <div role="group" aria-label="Date range" className="max-md:col-span-2">
       <div className="flex flex-wrap items-center gap-2">
-        <div role="group" aria-label="Quick ranges" className="flex overflow-hidden rounded-[10px] border border-line-strong bg-white">
+        <div role="group" aria-label="Quick ranges" className="inline-flex gap-1 rounded-xl bg-canvas p-1 max-md:flex-wrap">
           {presets.map((p) => (
             <button key={p.id} type="button" aria-pressed={cur === p.id} onClick={() => onChange(presetRange(p.id))}
-              className={`h-10 px-3 text-[13px] font-semibold focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary ${cur === p.id ? 'bg-ink text-white' : 'text-muted hover:bg-surface-muted'}`}>{p.label}</button>
+              className={`h-8 cursor-pointer rounded-lg px-3 text-[13px] font-semibold transition-colors ${cur === p.id ? 'bg-primary text-white' : 'text-primary-deep hover:bg-primary-light'}`}>{p.label}</button>
           ))}
         </div>
         <input type="date" aria-label="From date" value={value.from} max={value.to} onChange={(e) => e.target.value && onChange({ ...value, from: e.target.value })} className={date} />

@@ -1,10 +1,11 @@
 # Session Handoff (temp)
 
-Read this first when starting a new chat. Updated 2026-11-29. Overwrite it each session.
+Read this first when starting a new chat. Updated 2026-12-06. Overwrite it each session.
 
 ## Latest (2026-12-06): Design System v2
-- Branch `design/dashboard-redesign`, **not committed**. Dashboard, sidebar and shared components rebuilt from the owner's new design; backend: roster, `/dashboard/trend`, `/leaves/:id/undo`.
-- Read [[Dashboard Redesign Report]] first; spec in [[06 Design System v2]]. Waiting for the owner's decision on next steps.
+- Branch `design/dashboard-redesign`. Dashboard, sidebar and shared components rebuilt from the owner's new design; backend: roster, `/dashboard/trend`, `/leaves/:id/undo`.
+- Read [[Dashboard Redesign Report]] and [[All Pages Redesign Report]] first; spec in [[06 Design System v2]].
+- First pass committed (`5f7115e`); the all-pages pass is **not committed**. Waiting for the owner to review.
 
 ## Status (2026-11-29)
 - **V1 works end to end on the real backend** ([[Backend Plan]] steps 1–14 done). Branch `backend/scan-flow`, **not committed** (it also carries the earlier frontend rework and polish).

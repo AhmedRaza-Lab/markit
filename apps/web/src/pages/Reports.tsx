@@ -1,6 +1,7 @@
 // Reports (plan D10). One filter bar (date range, department, class, student, status) shared by 7 report types.
 // The filters stay in the URL so a report can be shared and reloaded. Every report can be exported as CSV and printed (A4 landscape).
 // Types: Overview, By class, By student, Register (one class and month), Late, Absent, Leave.
+import { RateBadge } from '../components/ds/RateBadge'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import type { AbsentRow, ByClassRow, ByStudentRow, LateRow, LeaveRow, ReportType } from '../api/contracts'
@@ -76,7 +77,7 @@ export default function Reports() {
       <Tabs label="Report type" value={tab} onChange={(t) => navigate({ pathname: `/reports/${t}`, search: location.search })} items={TABS} />
       <FilterBar active={active} onClear={reset}>
         {tab === 'register'
-          ? <label className="flex flex-col"><span className="sr-only">Month</span><input type="month" value={v.month} max={DEFAULTS.month} onChange={(e) => e.target.value && set({ month: e.target.value })} className="h-10 rounded-[10px] border border-line-strong bg-white px-3 text-sm tabular-nums outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" /></label>
+          ? <label className="flex flex-col"><span className="sr-only">Month</span><input type="month" value={v.month} max={DEFAULTS.month} onChange={(e) => e.target.value && set({ month: e.target.value })} className="h-10 rounded-[10px] border border-line-strong bg-white px-3 text-sm tabular-nums outline-none focus:border-primary focus:ring-2 focus:ring-focus/50" /></label>
           : <DateRangePicker value={{ from: v.from, to: v.to }} onChange={(r) => set({ from: r.from, to: r.to })} />}
         <FilterSelect label="Department" value={v.departmentId} onChange={(x) => set({ departmentId: x })} any="All departments" options={(depts.data ?? []).map((d) => ({ value: String(d.id), label: d.name }))} />
         <FilterSelect label="Class" value={v.classId} onChange={(x) => set({ classId: x })} any={tab === 'register' ? 'Pick a class' : 'All classes'} options={(classes.data?.items ?? []).filter((c) => !v.departmentId || String(c.departmentId) === v.departmentId).map((c) => ({ value: String(c.id), label: c.name }))} />
@@ -109,7 +110,7 @@ function ReportBody({ tab, q, onExport, onOpenStudent, onOpenClass }: { tab: Rep
 
   if (error) return <ErrorCard title="Couldn't load this report" reason={error.message} onRetry={reload} />
   if (loading && !data) return <div className="flex flex-col gap-4"><div className="grid grid-cols-5 gap-4 max-lg:grid-cols-2">{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-28 rounded-2xl" />)}</div><Skeleton className="h-64 rounded-2xl" /></div>
-  const nothing = <section className="rounded-2xl border border-line bg-white"><EmptyState icon="chart" title="Nothing to report for these filters" help="Try a wider date range or fewer filters." /></section>
+  const nothing = <section className="rounded-2xl border border-line bg-white shadow-card"><EmptyState icon="chart" title="Nothing to report for these filters" help="Try a wider date range or fewer filters." /></section>
 
   if (tab === 'overview' && data && 'cards' in data) {
     const c = data.cards
@@ -126,11 +127,11 @@ function ReportBody({ tab, q, onExport, onOpenStudent, onOpenClass }: { tab: Rep
         {c.sessions === 0 ? nothing : (
           <div className="grid items-start gap-5 lg:grid-cols-2">
             <Card title="Classes, lowest rate first">
-              <ul className="-my-2 divide-y divide-line">{[...data.byClass].sort((a, b) => (a.rate ?? 101) - (b.rate ?? 101)).map((b) => (
+              <ul className="-mx-2.5 -my-1 flex flex-col gap-0.5">{[...data.byClass].sort((a, b) => (a.rate ?? 101) - (b.rate ?? 101)).map((b) => (
                 <li key={b.classId}>
-                  <button type="button" onClick={() => onOpenClass(b.classId)} className="flex w-full items-center justify-between gap-3 py-2.5 text-left text-sm hover:text-primary focus-visible:outline-2 focus-visible:outline-primary">
+                  <button type="button" onClick={() => onOpenClass(b.classId)} className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-2.5 py-2.5 text-left text-sm transition-colors hover:bg-surface-soft">
                     <span className="truncate">{b.name}</span>
-                    <span className={`font-semibold tabular-nums ${b.rate !== null && b.rate < 75 ? 'text-danger' : ''}`}>{pct(b.rate)}</span>
+                    <RateBadge rate={b.rate} />
                   </button>
                 </li>))}</ul>
             </Card>
@@ -139,11 +140,11 @@ function ReportBody({ tab, q, onExport, onOpenStudent, onOpenClass }: { tab: Rep
                 const prev = i > 0 ? data.byWeek[i - 1]!.rate : null
                 const diff = w.rate !== null && prev !== null ? w.rate - prev : null
                 return (
-                  <li key={w.label} className="flex items-center justify-between gap-3 py-2.5 text-sm">
+                  <li key={w.label} className="flex items-center justify-between gap-3 px-0.5 py-2.5 text-sm">
                     <span>{w.label}</span>
                     <span className="flex items-baseline gap-3 tabular-nums">
-                      {diff !== null && diff !== 0 && <span className={`text-xs ${diff < 0 ? 'text-danger' : 'text-success'}`}>{diff > 0 ? '+' : '−'}{Math.abs(diff)} pts</span>}
-                      <span className={`font-semibold ${w.rate !== null && w.rate < 75 ? 'text-danger' : ''}`}>{pct(w.rate)}</span>
+                      {diff !== null && diff !== 0 && <span className={`text-xs ${diff < 0 ? 'text-danger' : 'text-primary-dark'}`}>{diff > 0 ? '+' : '−'}{Math.abs(diff)} pts</span>}
+                      <RateBadge rate={w.rate} />
                     </span>
                   </li>
                 )
@@ -155,24 +156,24 @@ function ReportBody({ tab, q, onExport, onOpenStudent, onOpenClass }: { tab: Rep
     )
   }
   if (!Array.isArray(data)) return nothing
-  const wrap = (child: React.ReactNode) => <section className="overflow-hidden rounded-2xl border border-line bg-white">{child}</section>
+  const wrap = (child: React.ReactNode) => <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">{child}</section>
   if (tab === 'by-class') return wrap(<DataTable<ByClassRow> label="By class" rows={data as ByClassRow[]} rowKey={(r) => r.classId} onRowClick={(r) => onOpenClass(r.classId)} empty={nothing}
     columns={[{ key: 'n', header: 'Class', render: (r) => <div><p className="font-medium">{r.name}</p><p className="text-xs text-muted">{r.department}</p></div> }, { key: 's', header: 'Sessions', align: 'right', render: (r) => r.sessions },
-      { key: 'r', header: 'Rate', align: 'right', render: (r) => <span className={r.rate !== null && r.rate < 75 ? 'font-semibold text-danger' : ''}>{pct(r.rate)}</span> }, { key: 'l', header: 'Late', align: 'right', render: (r) => r.late }, { key: 'a', header: 'Absent', align: 'right', render: (r) => r.absent }, { key: 'b', header: 'Below 75%', align: 'right', hideBelow: 'md', render: (r) => r.below75 }]}
+      { key: 'r', header: 'Rate', align: 'right', render: (r) => <RateBadge rate={r.rate} /> }, { key: 'l', header: 'Late', align: 'right', render: (r) => r.late }, { key: 'a', header: 'Absent', align: 'right', render: (r) => r.absent }, { key: 'b', header: 'Below 75%', align: 'right', hideBelow: 'md', render: (r) => r.below75 }]}
     card={(r) => <div className="flex justify-between gap-2"><div><p className="font-medium">{r.name}</p><p className="text-xs text-muted">{r.sessions} sessions · {r.late} late · {r.absent} absent</p></div><span className="text-sm font-semibold tabular-nums">{pct(r.rate)}</span></div>} />)
   if (tab === 'by-student') return wrap(<DataTable<ByStudentRow> label="By student" rows={data as ByStudentRow[]} rowKey={(r) => r.studentId} onRowClick={(r) => onOpenStudent({ id: r.studentId, name: r.name, code: r.code })} empty={nothing}
     columns={[{ key: 'n', header: 'Student', render: (r) => <div className="flex items-center gap-3"><Avatar name={r.name} /><div><p className="font-medium">{r.name}</p><p className="text-xs text-muted tabular-nums">{r.code}</p></div></div> },
       { key: 'p', header: 'Present', align: 'right', hideBelow: 'md', render: (r) => r.present }, { key: 'l', header: 'Late', align: 'right', render: (r) => r.late }, { key: 'a', header: 'Absent', align: 'right', render: (r) => r.absent }, { key: 'lv', header: 'Leave', align: 'right', hideBelow: 'lg', render: (r) => r.leave },
-      { key: 'r', header: 'Rate', align: 'right', render: (r) => <span className={r.rate !== null && r.rate < 75 ? 'font-semibold text-danger' : ''}>{pct(r.rate)}</span> }, { key: 'm', header: 'Avg late', align: 'right', hideBelow: 'lg', render: (r) => (r.avgLateMin ? `${r.avgLateMin} min` : '—') },
+      { key: 'r', header: 'Rate', align: 'right', render: (r) => <RateBadge rate={r.rate} /> }, { key: 'm', header: 'Avg late', align: 'right', hideBelow: 'lg', render: (r) => (r.avgLateMin ? `${r.avgLateMin} min` : '—') },
       // Only "Short" is worth a badge; "Regular" on every other row was noise
-      { key: 'st', header: 'Standing', render: (r) => (r.rate !== null && r.rate < 75 ? <span className="inline-flex h-6 items-center rounded-md border border-danger/40 bg-danger-subtle px-2 text-xs font-medium text-danger">Short</span> : <span className="text-[13px] text-muted">Regular</span>) }]}
+      { key: 'st', header: 'Standing', render: (r) => (r.rate !== null && r.rate < 75 ? <span className="inline-flex items-center rounded-xl bg-danger-subtle px-2.5 py-1 text-xs font-semibold text-danger-ink">Short</span> : <span className="text-[13px] text-muted">Regular</span>) }]}
     card={(r) => <div className="flex justify-between gap-2"><div><p className="font-medium">{r.name}</p><p className="text-xs text-muted tabular-nums">{r.code} · {r.late} late · {r.absent} absent</p></div><span className="text-sm font-semibold tabular-nums">{pct(r.rate)}</span></div>} />)
   if (tab === 'late') return wrap(<DataTable<LateRow> label="Late arrivals" rows={data as LateRow[]} rowKey={(r) => r.recordId} empty={nothing}
     columns={[{ key: 'n', header: 'Student', render: (r) => <div><p className="font-medium">{r.student.name}</p><p className="text-xs text-muted tabular-nums">{r.student.code}</p></div> }, { key: 'c', header: 'Class', hideBelow: 'md', render: (r) => r.className }, { key: 'd', header: 'Date', render: (r) => dateShort(r.date) }, { key: 'ci', header: 'Check-in', render: (r) => <span className="tabular-nums">{timeOf(r.checkInAt)}</span> }, { key: 'lb', header: 'Late by', align: 'right', render: (r) => <span className="font-semibold text-warning">{r.lateByMin} min</span> }]}
     card={(r) => <div className="flex justify-between gap-2"><div><p className="font-medium">{r.student.name}</p><p className="text-xs text-muted">{r.className} · {dateShort(r.date)} · {timeOf(r.checkInAt)}</p></div><span className="text-sm font-semibold text-warning">{r.lateByMin} min</span></div>} />)
   if (tab === 'absent') return wrap(<DataTable<AbsentRow> label="Absences" rows={data as AbsentRow[]} rowKey={(r) => r.student.id} onRowClick={(r) => onOpenStudent({ id: r.student.id, name: r.student.name, code: r.student.code })} empty={nothing}
     columns={[{ key: 'n', header: 'Student', render: (r) => <div><p className="font-medium">{r.student.name}</p><p className="text-xs text-muted tabular-nums">{r.student.code}</p></div> }, { key: 'c', header: 'Class', hideBelow: 'md', render: (r) => r.className }, { key: 'a', header: 'Absences', align: 'right', render: (r) => r.dates.length },
-      { key: 'k', header: 'In a row', align: 'right', render: (r) => (r.consecutive >= 3 ? <span className="rounded-md border border-danger/40 bg-danger-subtle px-1.5 py-0.5 text-xs font-semibold text-danger" title="Three or more in a row">{r.consecutive} in a row</span> : r.consecutive) }]}
+      { key: 'k', header: 'In a row', align: 'right', render: (r) => (r.consecutive >= 3 ? <span className="rounded-xl bg-danger-subtle px-2.5 py-1 text-xs font-semibold text-danger-ink" title="Three or more in a row">{r.consecutive} in a row</span> : r.consecutive) }]}
     card={(r) => <div className="flex justify-between gap-2"><div><p className="font-medium">{r.student.name}</p><p className="text-xs text-muted">{r.className} · {r.dates.length} absences</p></div>{r.consecutive >= 3 && <span className="text-xs font-semibold text-danger">{r.consecutive} in a row</span>}</div>} />)
   return wrap(<DataTable<LeaveRow> label="Leave" rows={data as LeaveRow[]} rowKey={(r) => `${r.student.id}${r.from}`} empty={nothing}
     columns={[{ key: 'n', header: 'Student', render: (r) => <div><p className="font-medium">{r.student.name}</p><p className="text-xs text-muted">{r.student.code}</p></div> }, { key: 't', header: 'Type', render: (r) => r.type }, { key: 'd', header: 'Dates', render: (r) => rangeText(r.from, r.to) }, { key: 's', header: 'Status', render: (r) => <StatusBadge status={r.status} /> }]}
@@ -188,7 +189,7 @@ function RegisterTab({ classId, month, grid, onGrid, onExport, memberLabel }: { 
   const members = useMemo(() => (data?.members ?? []).filter((m) => (!shortOnly || m.short) && (!search || (m.name + (m.code ?? '')).toLowerCase().includes(search.toLowerCase()))), [data, search, shortOnly])
   useEffect(() => { onExport(data ? { head: ['Student', 'ID', ...days.map((i) => String(data.days[i]!.day)), 'Present', 'Late', 'Absent', 'Leave', 'Rate %'], rows: data.members.map((m) => [m.name, m.code ?? '', ...days.map((i) => m.cells[i]?.status?.[0] ?? ''), m.summary.present, m.summary.late, m.summary.absent, m.summary.leave, m.summary.percent ?? '']) } : null) }, [data, days]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!classId) return <section className="rounded-2xl border border-line bg-white"><EmptyState icon="chart" title="Pick a class to see its register" help="Choose one in the Class filter above." /></section>
+  if (!classId) return <section className="rounded-2xl border border-line bg-white shadow-card"><EmptyState icon="chart" title="Pick a class to see its register" help="Choose one in the Class filter above." /></section>
   if (error) return <ErrorCard title="Couldn't load the register" reason={error.message} onRetry={reload} />
   if (loading || !data) return <Skeleton className="h-96 rounded-2xl" />
   const st = registerStats(data)
@@ -198,13 +199,13 @@ function RegisterTab({ classId, month, grid, onGrid, onExport, memberLabel }: { 
         <StatCard lead label="Average attendance" value={st.average === null ? '—' : `${Math.round(st.average)}%`} hint={`Below ${data.shortBelow}% is Short`} />
         <StatCard label="Class days" value={st.sessionDays} />
         <StatCard tone="danger" label={`Below ${data.shortBelow}%`} value={st.short} />
-        <StatCard tone="success" label="Perfect attendance" value={st.perfect} />
+        <StatCard tone="present" label="Perfect attendance" value={st.perfect} />
       </StatGroup>
-      <section className="overflow-hidden rounded-2xl border border-line bg-white">
+      <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
         <div className="flex flex-wrap items-center gap-3 border-b border-line p-4"><h2 className="mr-auto text-base font-semibold">{monthLabel(data.month)} · {data.group.name}</h2>
           <SearchBox value={search} onChange={setSearch} placeholder="Search name or ID" label="Search the register" />
           <FilterToggle label="Short only" checked={shortOnly} onChange={setShortOnly} />
-          <div role="group" aria-label="View" className="flex overflow-hidden rounded-[10px] border border-line-strong md:hidden">{[['Summary', false], ['Grid', true]].map(([l, g]) => <button key={String(l)} type="button" aria-pressed={grid === g} onClick={() => onGrid(g as boolean)} className={`h-9 px-3 text-[13px] font-semibold ${grid === g ? 'bg-ink text-white' : 'text-muted'}`}>{l as string}</button>)}</div></div>
+          <div role="group" aria-label="View" className="inline-flex gap-1 rounded-xl bg-canvas p-1 md:hidden">{[['Summary', false], ['Grid', true]].map(([l, g]) => <button key={String(l)} type="button" aria-pressed={grid === g} onClick={() => onGrid(g as boolean)} className={`h-8 rounded-lg px-3 text-[13px] font-semibold ${grid === g ? 'bg-primary text-white' : 'text-primary-deep'}`}>{l as string}</button>)}</div></div>
         {days.length === 0 ? <EmptyState icon="calendar" title={`No sessions in ${monthLabel(data.month)} for this class`} /> : (
           <><div className={grid ? '' : 'max-md:hidden'}><RegisterGrid data={data} members={members} dayIndexes={days} memberLabel={memberLabel} /></div>{!grid && <div className="md:hidden"><RegisterSummary members={members} /></div>}</>
         )}

@@ -148,13 +148,13 @@ export function ImportDrawer({ onClose, onDone }: Props) {
             onDragLeave={() => setDragging(false)}
             onDrop={onDrop}
             disabled={loading}
-            className={`flex flex-col items-start gap-2 rounded-xl border border-dashed p-6 text-left transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+            className={`flex flex-col items-start gap-2 rounded-xl border border-dashed p-6 text-left transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus ${
               dragging ? 'border-primary bg-primary-subtle' : 'border-line-strong hover:border-primary'
             }`}
           >
-            <span className="grid size-10 place-items-center rounded-full bg-primary-subtle text-primary"><Icon name="inbox" /></span>
+            <span className="grid size-10 place-items-center rounded-full bg-primary-light text-primary-dark"><Icon name="inbox" /></span>
             <span className="text-sm font-semibold">
-              {loading ? `Checking ${fileName}…` : <>Drop an .xlsx file here or <span className="text-primary underline">Choose file</span></>}
+              {loading ? `Checking ${fileName}…` : <>Drop an .xlsx file here or <span className="text-primary-dark underline">Choose file</span></>}
             </span>
             <span className="text-xs text-muted">One sheet, at most {MAX_ROWS} rows.</span>
           </button>
@@ -204,7 +204,7 @@ export function ImportDrawer({ onClose, onDone }: Props) {
             <div className="overflow-hidden rounded-xl border border-line">
               <table className="w-full text-left text-sm">
                 <thead>
-                  <tr className="border-b border-line bg-canvas text-xs font-semibold tracking-wide text-muted uppercase">
+                  <tr className="border-b border-line bg-surface-soft text-xs font-semibold tracking-wide text-muted uppercase">
                     <th scope="col" className="w-16 px-3 py-2.5">Row</th>
                     <th scope="col" className="px-3 py-2.5">Name</th>
                     {tab === 'problems' && <th scope="col" className="px-3 py-2.5">Problem</th>}

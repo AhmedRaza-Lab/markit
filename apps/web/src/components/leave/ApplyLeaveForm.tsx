@@ -54,8 +54,8 @@ export function ApplyLeaveForm({ onSent, onCancel }: { onSent: () => void; onCan
   }
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-5 rounded-2xl border border-line bg-white p-6 max-md:p-4">
-      <h2 className="text-base font-semibold">New leave request</h2>
+    <form onSubmit={submit} noValidate className="flex flex-col gap-5 rounded-2xl border border-line bg-white shadow-card p-6 max-md:p-4">
+      <h2 className="text-lg font-bold">New leave request</h2>
 
       {/* Segmented control: real radio buttons, so arrow keys work */}
       <fieldset>
@@ -65,9 +65,9 @@ export function ApplyLeaveForm({ onSent, onCancel }: { onSent: () => void; onCan
             <label key={t.value} className="relative">
               <input type="radio" name="leave-type" value={t.value} checked={type === t.value}
                 onChange={() => setType(t.value)} className="peer sr-only" />
-              <span className="flex h-10 cursor-pointer items-center justify-center rounded-[10px] border border-line-strong text-sm font-semibold text-muted
-                peer-checked:border-primary peer-checked:bg-primary-subtle peer-checked:text-primary
-                peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary max-md:h-11">
+              <span className="flex h-10 cursor-pointer items-center justify-center rounded-[18px] border border-chip-line bg-white text-sm font-semibold text-primary-deep transition-colors hover:bg-primary-light
+                peer-checked:border-primary peer-checked:bg-primary peer-checked:text-white
+                peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus max-md:h-11">
                 {t.short}
               </span>
             </label>
@@ -93,7 +93,7 @@ export function ApplyLeaveForm({ onSent, onCancel }: { onSent: () => void; onCan
         <textarea id="leave-reason" rows={3} value={reason} maxLength={MAX_REASON} aria-describedby="leave-reason-count"
           onChange={(e) => setReason(e.target.value)} placeholder={teacher ? 'Why do you need leave?' : 'Tell your teacher why you need leave'}
           aria-invalid={!!errors.reason}
-          className={`w-full resize-y rounded-lg border bg-white px-3 py-2.5 text-sm outline-none placeholder:text-faint focus:border-primary focus:ring-2 focus:ring-primary/20 ${errors.reason ? 'border-danger' : 'border-line'}`} />
+          className={`w-full resize-y rounded-lg border bg-white px-3 py-2.5 text-sm outline-none placeholder:text-faint focus:border-primary focus:ring-2 focus:ring-focus/50 ${errors.reason ? 'border-danger' : 'border-line'}`} />
         <div className="flex justify-between gap-3 text-xs">
           <span className="text-danger">{errors.reason}</span>
           <span id="leave-reason-count" className="text-muted tabular-nums">{reason.length} / {MAX_REASON}</span>

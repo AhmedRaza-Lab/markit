@@ -37,7 +37,7 @@ export function DepartmentsTab() {
       {!data ? <Skeleton className="h-40 rounded-2xl" /> : data.length === 0 ? <EmptyState title="No departments yet" help="Classes belong to a department. Add your first one above." /> : (
         <ul className="flex flex-col gap-3">
           {data.map((d) => (
-            <li key={d.id} className="overflow-hidden rounded-2xl border border-line bg-white">
+            <li key={d.id} className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
               <div className="flex flex-wrap items-center gap-3 px-4 py-3.5">
                 {renaming?.id === d.id ? (
                   <><input aria-label="Department name" autoFocus value={renaming.name} onChange={(e) => setRenaming({ id: d.id, name: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && rename()} className="h-10 flex-1 rounded-[10px] border border-line-strong px-3 text-sm outline-none focus:border-primary" />
@@ -50,7 +50,7 @@ export function DepartmentsTab() {
                     <Button variant="ghost" block={false} className="text-muted! hover:text-ink!" onClick={() => updateDepartment(d.id, { archived: !d.archived }).then(reload)}>{d.archived ? 'Restore' : 'Archive'}</Button></>
                 )}
               </div>
-              {open === d.id && <div className="border-t border-line bg-canvas/50 p-5"><TimingPanel scope="DEPARTMENT" scopeId={d.id} title={`Timing for ${d.name}`} /></div>}
+              {open === d.id && <div className="border-t border-line bg-surface-soft p-5"><TimingPanel scope="DEPARTMENT" scopeId={d.id} title={`Timing for ${d.name}`} /></div>}
             </li>
           ))}
         </ul>

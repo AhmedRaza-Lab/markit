@@ -29,7 +29,7 @@ export default function MyQr() {
     <div className="mx-auto flex max-w-[460px] flex-col gap-5">
       <PageHeader title="My QR" subtitle={['Show this to your teacher or at the kiosk.']} />
       {error ? <ErrorCard title="Couldn't load your QR" reason={error.message} onRetry={reload} /> : (
-        <section className="flex flex-col items-center gap-5 rounded-2xl border border-line bg-white p-6 max-md:p-5">
+        <section className="flex flex-col items-center gap-5 rounded-2xl border border-line bg-white shadow-card p-6 max-md:p-5">
           {data ? <QrDisplay svg={data.svg} size={320} label={`Your QR code for ID ${data.code}`} /> : <Skeleton className="size-72 rounded-xl" />}
           {data && (
             <div className="w-full text-center">

@@ -2,7 +2,7 @@
 export default function Placeholder({ title }: { title: string }) {
   return (
     <div>
-      <h1 className="text-[28px] font-bold">{title}</h1>
+      <h1 className="text-[32px] font-extrabold tracking-[-0.02em]">{title}</h1>
       <p className="mt-2 text-sm text-muted">Coming soon.</p>
     </div>
   )

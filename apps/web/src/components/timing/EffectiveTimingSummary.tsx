@@ -7,13 +7,13 @@ const SOURCE_LABEL: Record<Source, string> = {
   PERSON: 'Your custom timing', SESSION: 'Today only', SCHEDULE: 'Schedule', GROUP: 'Class', DEPARTMENT: 'Department', CAMPUS: 'Campus', ORG: 'Organization',
 }
 const SOURCE_TONE: Record<Source, string> = {
-  PERSON: 'border-warning/40 bg-warning-subtle text-warning', SESSION: 'border-primary/30 bg-primary-subtle text-primary',
+  PERSON: 'border-warning/40 bg-warning-subtle text-warning-ink', SESSION: 'border-primary/30 bg-primary-light text-primary-deep',
   SCHEDULE: 'border-line bg-surface-muted text-muted', GROUP: 'border-line bg-surface-muted text-muted', DEPARTMENT: 'border-line bg-surface-muted text-muted',
   CAMPUS: 'border-line bg-surface-muted text-muted', ORG: 'border-line bg-surface-muted text-muted',
 }
 
 export function SourceChip({ source, name }: { source: Source; name?: string }) {
-  return <span title={name} className={`inline-flex items-center rounded-md border px-1.5 py-0.5 text-[11px] font-medium ${SOURCE_TONE[source]}`}>{name && source !== 'ORG' && source !== 'PERSON' && source !== 'SESSION' ? name : SOURCE_LABEL[source]}</span>
+  return <span title={name} className={`inline-flex items-center rounded-xl border px-2 py-0.5 text-[11px] font-semibold ${SOURCE_TONE[source]}`}>{name && source !== 'ORG' && source !== 'PERSON' && source !== 'SESSION' ? name : SOURCE_LABEL[source]}</span>
 }
 
 export const timingLine = (t: EffectiveTiming) =>
@@ -33,7 +33,7 @@ export function EffectiveTimingSummary({ timing, compact }: { timing: EffectiveT
       <div className="flex flex-wrap gap-1.5">{[...seen.values()].map((s) => <SourceChip key={s.source + s.name} {...s} />)}</div>
       {!compact && (
         <details className="mt-1 text-xs text-muted">
-          <summary className="w-fit cursor-pointer font-semibold text-primary focus-visible:outline-2 focus-visible:outline-primary">How is this decided?</summary>
+          <summary className="w-fit cursor-pointer font-semibold text-primary-dark focus-visible:outline-3 focus-visible:outline-focus">How is this decided?</summary>
           <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
             {rows.map(([label, f]) => (
               <div key={label} className="contents">

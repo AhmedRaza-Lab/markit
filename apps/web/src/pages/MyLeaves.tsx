@@ -44,12 +44,12 @@ export default function MyLeaves() {
       )}
 
       {failed && <ErrorCard title="Couldn't load your requests" reason={failed} onRetry={load} />}
-      {!failed && !leaves && <section className="rounded-2xl border border-line bg-white"><TableSkeleton rows={3} /></section>}
+      {!failed && !leaves && <section className="rounded-2xl border border-line bg-white shadow-card"><TableSkeleton rows={3} /></section>}
 
       {leaves && leaves.length > 0 && (
-        <section aria-labelledby="my-requests" className="rounded-2xl border border-line bg-white">
+        <section aria-labelledby="my-requests" className="rounded-2xl border border-line bg-white shadow-card">
           <div className="border-b border-line px-5 py-4">
-            <h2 id="my-requests" className="text-base font-semibold">My requests</h2>
+            <h2 id="my-requests" className="text-lg font-bold">My requests</h2>
             {/* Three counts in one hairline row */}
             <dl className="mt-3 grid grid-cols-3 divide-x divide-line">
               {[
@@ -69,7 +69,7 @@ export default function MyLeaves() {
       )}
 
       {leaves?.length === 0 && !formOpen && (
-        <section className="rounded-2xl border border-line bg-white px-4">
+        <section className="rounded-2xl border border-line bg-white shadow-card px-4">
           <EmptyState icon="calendar" title="You haven't asked for leave yet" help="Requests you send appear here with their status." />
         </section>
       )}

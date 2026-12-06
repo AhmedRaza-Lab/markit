@@ -25,9 +25,9 @@ export function CorrectionModal({ title, initial, withTime, onClose, onSubmit }:
     catch (e) { if (e instanceof ApiError) setErr({ reason: e.fields.reason ?? e.message }); else throw e } finally { setBusy(false) }
   }
   return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-brand-950/40 p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/40 p-4" onClick={onClose}>
       <div ref={ref} role="dialog" aria-modal="true" aria-labelledby="corr-title" onKeyDown={onKeyDown} onClick={(e) => e.stopPropagation()}
-        className="flex w-full max-w-[460px] flex-col gap-4 rounded-2xl border border-line bg-white p-6 shadow-[var(--shadow-overlay)] max-md:p-4">
+        className="flex w-full max-w-[460px] flex-col gap-4 rounded-2xl border border-line bg-white shadow-card p-6 shadow-[var(--shadow-overlay)] max-md:p-4">
         <h2 id="corr-title" className="text-xl font-semibold">{title}</h2>
         <Segmented<Status> label="New status" showLabel value={status} onChange={setStatus} options={[{ value: 'PRESENT', label: 'Present' }, { value: 'LATE', label: 'Late' }, { value: 'ABSENT', label: 'Absent' }, { value: 'LEAVE', label: 'Leave' }]} />
         {needsTime && <TimeField label="Check-in time (optional)" value={time} onChange={setTime} hint="Leave empty to keep the existing time, or use now." />}

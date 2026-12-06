@@ -9,7 +9,7 @@ import type { MemberToday } from '../../api/contracts'
 import { api } from '../../lib/api'
 import { addDays, isoDay, timeOf } from '../../lib/format'
 import { useApi } from '../../lib/useApi'
-import { Button } from '../Button'
+import { Button, buttonClass } from '../Button'
 import { Icon } from '../Icon'
 import { ErrorCard, Skeleton } from '../States'
 import { StatusBadge, type AnyStatus } from '../StatusBadge'
@@ -19,7 +19,7 @@ import { dayCount, daysText, rangeText, type LeaveItem } from '../leave/leaveSha
 import { RateCard } from './RateCard'
 import { RegisterStrip, type StripDay } from './RegisterStrip'
 
-const focusRing = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary'
+const focusRing = 'focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus'
 const RECENT = 12
 // "09:00" + 10 min -> "09:10"
 const addMin = (hhmm: string, min: number) => { const [h, m] = hhmm.split(':').map(Number); const t = h! * 60 + m! + min; return `${String(Math.floor(t / 60) % 24).padStart(2, '0')}:${String(t % 60).padStart(2, '0')}` }
@@ -48,11 +48,11 @@ function MyQrCard() {
   const { data, error, reload } = useApi(myQr, [])
   if (error) return <ErrorCard title="Couldn't load your QR" reason={error.message} onRetry={reload} />
   return (
-    <section aria-labelledby="qr-title" className="rounded-2xl border border-line bg-white p-6 max-md:p-5">
+    <section aria-labelledby="qr-title" className="rounded-2xl border border-line bg-white shadow-card p-6 max-md:p-5">
       <div className="flex items-start gap-5 max-sm:flex-col">
         {data ? <QrDisplay svg={data.svg} size={160} label={`Your QR code for ID ${data.code}`} /> : <Skeleton className="size-40 rounded-xl" />}
         <div className="min-w-0 flex-1">
-          <h2 id="qr-title" className="text-base font-semibold">My QR</h2>
+          <h2 id="qr-title" className="text-lg font-bold">My QR</h2>
           <p className="mt-1 text-sm text-muted">Show this to your teacher or at the kiosk to be marked.</p>
           {data && (
             <p className="mt-2 text-[13px] text-muted tabular-nums">
@@ -61,7 +61,7 @@ function MyQrCard() {
             </p>
           )}
           <div className="mt-4 flex flex-wrap gap-2">
-            <Link to="/my-qr" className={`inline-flex h-10 items-center gap-2 rounded-[10px] bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-dark ${focusRing}`}>Show full screen</Link>
+            <Link to="/my-qr" className={buttonClass('primary')}>Show full screen</Link>
             <Button variant="secondary" block={false} disabled={!data}
               onClick={() => data && printCards([{ name: data.name, code: data.code, orgName: data.orgName, classes: data.classes.slice(0, 2).join(', '), svg: data.svg }])}>
               Print card
@@ -77,8 +77,8 @@ function MyQrCard() {
 // The date is already in the page header, so the card only says "Today".
 function TodayCard({ data }: { data: MemberToday | null }) {
   return (
-    <section aria-labelledby="today-title" className="rounded-2xl border border-line bg-white p-6 max-md:p-5">
-      <h2 id="today-title" className="text-base font-semibold">Today</h2>
+    <section aria-labelledby="today-title" className="rounded-2xl border border-line bg-white shadow-card p-6 max-md:p-5">
+      <h2 id="today-title" className="text-lg font-bold">Today</h2>
       {!data ? <Skeleton className="mt-4 h-24" /> : data.classes.length === 0 ? (
         <p className="mt-2 text-sm text-muted">No class today.</p>
       ) : (
@@ -126,14 +126,14 @@ function RecentClasses({ month }: { month?: MemberToday['month'] }) {
 
   // Numbers stay ink (a red "0 absent" looked like a problem); a small dot carries the status colour.
   const counts = [
-    { label: 'Present', value: month?.present, dot: 'bg-success' }, { label: 'Late', value: month?.late, dot: 'bg-warning' },
-    { label: 'Absent', value: month?.absent, dot: 'bg-danger' }, { label: 'Leave', value: month?.leave, dot: 'bg-leave' },
+    { label: 'Present', value: month?.present, dot: 'bg-present' }, { label: 'Late', value: month?.late, dot: 'bg-warning' },
+    { label: 'Absent', value: month?.absent, dot: 'bg-danger' }, { label: 'On leave', value: month?.leave, dot: 'bg-leave' },
   ]
   return (
-    <section aria-labelledby="recent-title" className="rounded-2xl border border-line bg-white p-6 max-md:p-5">
+    <section aria-labelledby="recent-title" className="rounded-2xl border border-line bg-white shadow-card p-6 max-md:p-5">
       <div className="flex items-baseline justify-between">
-        <h2 id="recent-title" className="text-base font-semibold">Recent classes</h2>
-        <Link to="/attendance" className={`text-sm font-semibold text-primary hover:underline ${focusRing}`}>See all</Link>
+        <h2 id="recent-title" className="text-lg font-bold">Recent classes</h2>
+        <Link to="/attendance" className={`text-sm font-semibold text-primary-dark hover:underline ${focusRing}`}>See all</Link>
       </div>
       <div className="mt-4 min-h-9">
         {days === null ? <Skeleton className="h-9" /> : days.length === 0 ? <p className="text-sm text-muted">No classes recorded yet.</p> : <RegisterStrip days={days} />}
@@ -141,8 +141,8 @@ function RecentClasses({ month }: { month?: MemberToday['month'] }) {
       <dl className="mt-5 grid grid-cols-4 divide-x divide-line border-t border-line pt-4">
         {counts.map((c) => (
           <div key={c.label} className="px-3 first:pl-0">
-            <dt className="flex items-center gap-1.5 text-xs text-muted"><span aria-hidden className={`size-1.5 rounded-full ${c.dot}`} />{c.label}</dt>
-            <dd className="text-xl font-bold tabular-nums">{c.value ?? '—'}</dd>
+            <dt className="flex items-center gap-1.5 text-xs text-muted"><span aria-hidden className={`size-2.5 rounded-full ${c.dot}`} />{c.label}</dt>
+            <dd className="text-2xl font-extrabold tracking-[-0.02em] tabular-nums">{c.value ?? '—'}</dd>
           </div>
         ))}
       </dl>
@@ -154,8 +154,8 @@ function RecentClasses({ month }: { month?: MemberToday['month'] }) {
 function LeaveRow() {
   const { data } = useApi(() => api<{ leaves: LeaveItem[] }>('/leaves?mine=1').then((r) => r.leaves[0] ?? null), [])
   return (
-    <Link to="/leave" className={`flex min-h-16 items-center gap-3 rounded-2xl border border-line bg-white px-5 py-4 hover:bg-canvas ${focusRing}`}>
-      <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-primary-subtle text-primary"><Icon name="calendar" className="size-[18px]" /></span>
+    <Link to="/leave" className={`flex min-h-16 items-center gap-3 rounded-2xl border border-line bg-white shadow-card px-5 py-4 transition-colors hover:bg-surface-soft ${focusRing}`}>
+      <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-light text-primary-dark"><Icon name="calendar" className="size-[18px]" /></span>
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold">Leave</span>
         <span className="block truncate text-[13px] text-muted tabular-nums">

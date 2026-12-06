@@ -34,9 +34,9 @@ export function StartSessionDialog({ groupId, groupName, session, onClose, onSta
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-brand-950/40 p-4" onClick={onClose}>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4" onClick={onClose}>
       <div ref={ref} role="dialog" aria-modal="true" aria-labelledby="start-title" onKeyDown={onKeyDown} onClick={(e) => e.stopPropagation()}
-        className="flex max-h-full w-full max-w-[480px] flex-col gap-4 overflow-auto rounded-2xl border border-line bg-white p-6 shadow-[var(--shadow-overlay)] max-md:p-4">
+        className="flex max-h-full w-full max-w-[480px] flex-col gap-4 overflow-auto rounded-2xl border border-line bg-white shadow-card p-6 shadow-[var(--shadow-overlay)] max-md:p-4">
         <div>
           <h2 id="start-title" className="text-xl font-semibold">Start {groupName}</h2>
           <p className="mt-0.5 text-sm text-muted">Scans from the class timing below. You can change it for today only.</p>

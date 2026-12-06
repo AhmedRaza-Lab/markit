@@ -65,7 +65,7 @@ export function OverviewTab({ cls }: { cls: ClassGroup }) {
             </div>
           )}
         </Card>
-        <Card title="Next slots" action={<Link to={`/classes/${cls.id}/schedule`} className="text-sm font-semibold text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary">Edit schedule</Link>}>
+        <Card title="Next slots" action={<Link to={`/classes/${cls.id}/schedule`} className="text-sm font-semibold text-primary-dark hover:underline focus-visible:outline-3 focus-visible:outline-focus">Edit schedule</Link>}>
           {!schedule.data ? <Skeleton className="h-24" /> : schedule.data.length === 0 ? <p className="text-sm text-muted">No weekly slots yet.</p> : (
             <ul className="-my-2 divide-y divide-line">
               {[...schedule.data].sort((a, b) => ((a.weekday - new Date().getDay() + 7) % 7) - ((b.weekday - new Date().getDay() + 7) % 7) || a.startTime.localeCompare(b.startTime)).slice(0, 5).map((s) => (
@@ -104,12 +104,12 @@ export function CustomTimingsTab({ cls, readOnly }: { cls: ClassGroup; readOnly:
         </div>
       )}
       {!list.data ? <Skeleton className="h-32 rounded-2xl" /> : list.data.length === 0 ? <EmptyState icon="clock" title="No custom timings" help="Everyone follows the class timing." /> : (
-        <ul className="divide-y divide-line rounded-2xl border border-line bg-white">
+        <ul className="divide-y divide-line rounded-2xl border border-line bg-white shadow-card">
           {list.data.map((c) => (
             <li key={c.student.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <Avatar name={c.student.name} /><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{c.student.name}</p>
                 <p className="text-xs text-muted tabular-nums">{[c.fields.startTime && `starts ${c.fields.startTime}`, c.fields.graceMin !== undefined && `grace ${c.fields.graceMin} min`, c.fields.lateCutoffMin !== undefined && `late ${c.fields.lateCutoffMin} min`, c.fields.workingDays && c.fields.workingDays.join(' ')].filter(Boolean).join(' · ')}</p></div>
-              {!readOnly && <><Button variant="secondary" block={false} onClick={() => setEditing({ id: c.student.id, name: c.student.name })}>Edit</Button><button type="button" onClick={() => setClear({ id: c.student.id, name: c.student.name })} className="h-10 rounded-[10px] px-3 text-sm font-semibold text-muted hover:bg-surface-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-primary">Clear</button></>}
+              {!readOnly && <><Button variant="secondary" block={false} onClick={() => setEditing({ id: c.student.id, name: c.student.name })}>Edit</Button><button type="button" onClick={() => setClear({ id: c.student.id, name: c.student.name })} className="h-10 rounded-[10px] px-3 text-sm font-semibold text-muted hover:bg-surface-muted hover:text-ink focus-visible:outline-3 focus-visible:outline-focus">Clear</button></>}
             </li>
           ))}
         </ul>
@@ -147,7 +147,7 @@ export function RulesTab({ cls, readOnly, onChanged }: { cls: ClassGroup; readOn
     try { await updateClass(cls.id, { rules: r }); toast.success('Rules saved'); onChanged() } catch (e) { toast.error((e as Error).message) } finally { setSaving(false) }
   }
   return (
-    <div className="flex max-w-xl flex-col gap-5 rounded-2xl border border-line bg-white p-6 max-md:p-4">
+    <div className="flex max-w-xl flex-col gap-5 rounded-2xl border border-line bg-white shadow-card p-6 max-md:p-4">
       <Toggle label="Allow kiosk check-in" hint="Students can be marked at a kiosk or gate scanner." checked={r.kiosk} disabled={readOnly} onChange={(v) => setR({ ...r, kiosk: v })} />
       <Toggle label="Require a reason for corrections" hint="Anyone who changes a record has to write why. It is kept in the history." checked={r.reasonRequired} disabled={readOnly} onChange={(v) => setR({ ...r, reasonRequired: v })} />
       <Toggle label="“Mark all present” is allowed" hint="The roster shortcut for students without a card or phone." checked={r.markAll} disabled={readOnly} onChange={(v) => setR({ ...r, markAll: v })} />
@@ -168,10 +168,10 @@ export function SessionsTab({ cls }: { cls: ClassGroup }) {
   const ended = (s: Session) => s.status === 'ENDED'
   const num = (s: Session, n: number) => (ended(s) ? n : <span className="text-faint">—</span>)
   return (
-    <section className="overflow-hidden rounded-2xl border border-line bg-white">
+    <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
       <DataTable label={`Sessions of ${cls.name}`} rows={data} rowKey={(s) => s.id} columns={[
         { key: 'date', header: 'Date', render: (s: Session) => (
-          <Link to={s.status === 'LIVE' ? `/today/${s.id}` : `/attendance/${s.id}`} className="font-medium text-ink hover:text-primary hover:underline focus-visible:outline-2 focus-visible:outline-primary">{dateLong(s.date)}</Link>) },
+          <Link to={s.status === 'LIVE' ? `/today/${s.id}` : `/attendance/${s.id}`} className="font-medium text-ink hover:text-primary-dark hover:underline focus-visible:outline-3 focus-visible:outline-focus">{dateLong(s.date)}</Link>) },
         { key: 'time', header: 'Time', render: (s: Session) => <span className="text-muted tabular-nums">{timeOf(s.startsAt)}–{timeOf(s.endsAt)}</span> },
         { key: 'status', header: 'Status', render: (s: Session) => <span className="inline-flex items-center gap-2"><StatusBadge status={s.status} />{s.cancelReason && <span className="text-xs text-muted">{s.cancelReason}</span>}</span> },
         { key: 'p', header: 'Present', align: 'right', hideBelow: 'md', render: (s: Session) => num(s, s.counts.present) },

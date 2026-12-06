@@ -128,5 +128,5 @@ Spec: [[06 Design System v2]]. Report: [[Dashboard Redesign Report]]. Decision: 
 - [x] D2 Tokens and shared components (Card, Button, StatusBadge, Avatar, PageHeader restyled; new `components/ds/`)
 - [x] D3 Sidebar nav, phone top bar and staff dashboard rebuilt on real data
 - [x] D4 Backend: today's roster, `GET /dashboard/trend`, `POST /leaves/:id/undo`
-- [ ] D5 Apply v2 to the remaining pages (plan in the report)
+- [x] D5 Apply v2 to the remaining pages, 5 batches, tested ([[All Pages Redesign Report]])
 - [ ] Owner review, then the owner commits

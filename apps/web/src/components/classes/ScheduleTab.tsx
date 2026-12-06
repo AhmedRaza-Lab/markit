@@ -14,8 +14,8 @@ import { useToast } from '../Toast'
 
 type Draft = Omit<ScheduleSlot, 'groupId'> & { key: string }
 const DAYS = [1, 2, 3, 4, 5, 6, 7] as const
-const field = 'h-10 rounded-[10px] border border-line-strong bg-white px-2 text-sm tabular-nums outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 disabled:bg-surface-muted'
-const textBtn = 'inline-flex h-9 items-center gap-1 rounded-lg px-2 text-[13px] font-semibold text-primary hover:bg-primary-subtle focus-visible:outline-2 focus-visible:outline-primary'
+const field = 'h-10 rounded-[10px] border border-line-strong bg-white px-2 text-sm tabular-nums outline-none focus:border-primary focus:ring-2 focus:ring-focus/50 disabled:bg-surface-muted'
+const textBtn = 'inline-flex h-9 items-center gap-1 rounded-lg px-2 text-[13px] font-semibold text-primary-dark hover:bg-primary-subtle focus-visible:outline-3 focus-visible:outline-focus'
 
 export function ScheduleTab({ groupId, readOnly, room }: { groupId: number; readOnly: boolean; room?: string }) {
   const toast = useToast()
@@ -51,7 +51,7 @@ export function ScheduleTab({ groupId, readOnly, room }: { groupId: number; read
   if (!data) return <Skeleton className="h-64 rounded-2xl" />
   return (
     <div className="flex max-w-4xl flex-col gap-4">
-      <section aria-label="Weekly schedule" className="overflow-hidden rounded-2xl border border-line bg-white">
+      <section aria-label="Weekly schedule" className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
         <p className="border-b border-line px-5 py-3 text-[13px] text-muted">
           {slots.length === 0 ? 'No weekly slots yet. Teachers can still start extra sessions from Today.' : 'Sessions are created from these slots. Times use the class timing for grace and late.'}
         </p>
@@ -71,11 +71,11 @@ export function ScheduleTab({ groupId, readOnly, room }: { groupId: number; read
                         <input aria-label={`${WEEKDAY_NAME[d]} end`} type="time" disabled={readOnly} value={s.endTime} onChange={(e) => upd(s.key, { endTime: e.target.value })} className={`${field} ${bad(s) ? 'border-danger' : ''}`} aria-invalid={bad(s)} />
                         <input aria-label={`${WEEKDAY_NAME[d]} room`} placeholder="Room" disabled={readOnly} value={s.room ?? ''} onChange={(e) => upd(s.key, { room: e.target.value || undefined })} className={`${field} w-28 px-3`} />
                         {!readOnly && !showDates(s) && (
-                          <button type="button" onClick={() => setDatesOpen((x) => new Set(x).add(s.key))} className={`${textBtn} text-muted hover:text-primary`}>Dates</button>
+                          <button type="button" onClick={() => setDatesOpen((x) => new Set(x).add(s.key))} className={`${textBtn} text-muted hover:text-primary-dark`}>Dates</button>
                         )}
                         {!readOnly && (
                           <button type="button" aria-label={`Remove ${WEEKDAY_NAME[d]} ${s.startTime} slot`} onClick={() => setSlots((all) => all.filter((x) => x.key !== s.key))}
-                            className="ml-auto grid size-9 place-items-center rounded-lg text-muted hover:bg-danger-subtle hover:text-danger focus-visible:outline-2 focus-visible:outline-primary"><Icon name="x" className="size-4" /></button>
+                            className="ml-auto grid size-9 place-items-center rounded-lg text-muted hover:bg-danger-subtle hover:text-danger focus-visible:outline-3 focus-visible:outline-focus"><Icon name="x" className="size-4" /></button>
                         )}
                       </div>
                       {bad(s) && <p className="text-xs text-danger">End time must be after the start time.</p>}

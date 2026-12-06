@@ -7,7 +7,7 @@ import { Icon, type IconName } from './Icon'
 export function EmptyState({ icon = 'inbox', title, help, action }: { icon?: IconName; title: string; help?: string; action?: ReactNode }) {
   return (
     <div className="flex flex-col items-start gap-2 px-2 py-10">
-      <span className="mb-1 grid size-10 place-items-center rounded-full bg-primary-subtle text-primary">
+      <span className="mb-1 grid size-10 place-items-center rounded-full bg-primary-light text-primary-dark">
         <Icon name={icon} />
       </span>
       <p className="font-semibold">{title}</p>

@@ -82,13 +82,13 @@ export default function Students() {
       </FilterBar>
 
       {list.error ? <ErrorCard title={`Couldn't load ${labels.many.toLowerCase()}`} reason={list.error.message} onRetry={list.reload} /> : (
-        <section className="overflow-hidden rounded-2xl border border-line bg-white">
+        <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
           <DataTable<Student> label={labels.many} rows={rows} loading={list.loading && !list.data} rowKey={(s) => s.id} sort={{ key: key!, dir: dir as 'asc' | 'desc' } satisfies SortState} onSort={(s) => set({ sort: `${s.key}:${s.dir}` })}
             selected={selected} onSelect={setSelected} onRowClick={setReport}
             columns={[
               { key: 'name', header: labels.one, sort: 'name', render: (s) => <div className="flex items-center gap-3"><Avatar name={s.name} /><div className="min-w-0"><p className="truncate font-medium">{s.name}</p><p className="truncate text-xs text-muted">{s.email}</p></div></div> },
               { key: 'code', header: 'ID', sort: 'code', hideBelow: 'md', render: (s) => <span className="whitespace-nowrap tabular-nums">{s.code}</span> },
-              { key: 'classes', header: 'Classes', hideBelow: 'lg', render: (s) => <div className="flex flex-wrap gap-1">{s.classes.slice(0, 2).map((c) => <span key={c.id} className="rounded-md bg-surface-muted px-1.5 py-0.5 text-xs">{c.name}</span>)}{s.classes.length > 2 && <span className="text-xs text-muted">+{s.classes.length - 2}</span>}{s.classes.length === 0 && <span className="text-xs text-muted">None</span>}</div> },
+              { key: 'classes', header: 'Classes', hideBelow: 'lg', render: (s) => <div className="flex flex-wrap gap-1">{s.classes.slice(0, 2).map((c) => <span key={c.id} className="rounded-xl bg-primary-light px-2 py-0.5 text-xs font-medium text-primary-deep">{c.name}</span>)}{s.classes.length > 2 && <span className="text-xs text-muted">+{s.classes.length - 2}</span>}{s.classes.length === 0 && <span className="text-xs text-muted">None</span>}</div> },
               { key: 'rate', header: 'Rate', sort: 'rate', align: 'right', render: (s) => s.rate === null ? <span className="text-faint">—</span> : <span className={s.rate < 75 ? 'font-semibold text-danger' : ''} title={s.rate < 75 ? 'Below 75%: Short' : undefined}>{s.rate}%</span> },
               { key: 'last', header: 'Last check-in', sort: 'lastSeen', hideBelow: 'xl', render: (s) => <span className="text-[13px] tabular-nums text-muted">{s.lastCheckInAt ? new Date(s.lastCheckInAt).toLocaleDateString([], { day: 'numeric', month: 'short' }) + ' · ' + timeOf(s.lastCheckInAt) : '—'}</span> },
               { key: 'card', header: 'QR card', hideBelow: 'lg', render: (s) => !s.card ? <span className="text-[13px] font-medium text-warning">No card</span> : <span className="text-[13px] text-muted">{s.card.version > 1 ? `Reissued (v${s.card.version})` : 'Issued'}</span> },

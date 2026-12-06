@@ -82,3 +82,6 @@ Related: [[Roadmap]], [[Design Audit]]
 - **"This design (home page, dashboard, nav) is the design system for our whole product. Replace our current home page, dashboard, and nav with it."** (word for word) plus a 3-phase brief: analyse and write a design system document; build tokens, components, the dashboard and nav as an exact copy, on real data with the full backend; test on desktop and mobile; report and stop.
   - The export had one screen (admin Dashboard + sidebar) and **no docs folder**; "home page" was read as the `/` route (the dashboard for staff).
   - Done on branch `design/dashboard-redesign`, not committed. Details: `Dev Log/2026-12-06.md`, [[Dashboard Redesign Report]].
+- **"but before make a commit"** (2026-12-06) → Committed the dashboard redesign as `5f7115e`, without `.env`, the backup or the tool folders.
+- **"Apply our new design system to all remaining pages."** (word for word) plus: read the design system document and report first; list every page with its components and roles in batches; reuse tokens and components and add any new component to the document; keep all functionality; connect anything still on mock data; test each batch; document, recommend and wait.
+  - Done, not committed. [[All Pages Redesign Report]]. Nothing was on mock data.

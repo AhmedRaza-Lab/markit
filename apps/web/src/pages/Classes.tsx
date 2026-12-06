@@ -89,7 +89,7 @@ export default function Classes() {
       </FilterBar>
 
       {list.error ? <ErrorCard title="Couldn't load classes" reason={list.error.message} onRetry={list.reload} /> : (
-        <section className="overflow-hidden rounded-2xl border border-line bg-white">
+        <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
           <DataTable label="Classes" rows={list.data?.items ?? []} loading={list.loading && !list.data} rowKey={(c) => c.id}
             sort={{ key: key!, dir: dir as 'asc' | 'desc' } satisfies SortState} onSort={(s) => set({ sort: `${s.key}:${s.dir}` })}
             selected={admin ? selected : undefined} onSelect={setSelected} onRowClick={(c) => navigate(`/classes/${c.id}`)} columns={cols}

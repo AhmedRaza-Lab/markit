@@ -1,6 +1,7 @@
 // "Attendance" menu item. A student sees their own history; admins and teachers see past sessions (plan D9):
 // filter by date range, department, class, teacher and status; each row shows the counts and rate; click for the records.
 import { useNavigate } from 'react-router-dom'
+import { RateBadge } from '../components/ds/RateBadge'
 import type { Session } from '../api/contracts'
 import { listClasses, listDepartments, listTeachers } from '../api/endpoints/classes'
 import { listSessions } from '../api/endpoints/sessions'
@@ -48,7 +49,7 @@ function SessionsList({ admin }: { admin: boolean }) {
         <FilterSelect label="Status" value={v.status} onChange={(x) => set({ status: x })} any="Any status" options={[{ value: 'LIVE', label: 'Live' }, { value: 'ENDED', label: 'Ended' }, { value: 'CANCELLED', label: 'Cancelled' }]} />
       </FilterBar>
       {list.error ? <ErrorCard title="Couldn't load sessions" reason={list.error.message} onRetry={list.reload} /> : (
-        <section className="overflow-hidden rounded-2xl border border-line bg-white">
+        <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
           <DataTable<Session> label="Sessions" rows={list.data?.items ?? []} loading={list.loading && !list.data} rowKey={(s) => s.id} onRowClick={(s) => navigate(s.status === 'LIVE' ? `/today/${s.id}` : `/attendance/${s.id}`)}
             columns={[
               { key: 'date', header: 'Date', render: (s) => <span className="whitespace-nowrap font-medium">{dateLong(s.date)}</span> },
@@ -60,10 +61,10 @@ function SessionsList({ admin }: { admin: boolean }) {
               { key: 'l', header: 'Late', align: 'right', hideBelow: 'md', render: (s) => count(s, s.counts.late) },
               { key: 'a', header: 'Absent', align: 'right', hideBelow: 'md', render: (s) => count(s, s.counts.absent) },
               { key: 'lv', header: 'Leave', align: 'right', hideBelow: 'lg', render: (s) => count(s, s.counts.leave) },
-              { key: 'rate', header: 'Rate', align: 'right', render: (s) => { const a = s.counts.present + s.counts.late, d = a + s.counts.absent; return s.status === 'ENDED' && d ? <span className="font-medium">{Math.round((a / d) * 100)}%</span> : <span className="text-faint">—</span> } },
+              { key: 'rate', header: 'Rate', align: 'right', render: (s) => { const a = s.counts.present + s.counts.late, d = a + s.counts.absent; return s.status === 'ENDED' && d ? <RateBadge rate={Math.round((a / d) * 100)} /> : <span className="text-faint">—</span> } },
             ]}
             card={(s) => <div className="flex items-start justify-between gap-2"><div className="min-w-0"><p className="truncate font-medium">{s.groupName}</p><p className="text-xs text-muted tabular-nums">{dateLong(s.date)} · {timeOf(s.startsAt)}{started(s) ? ` · ${s.counts.present} present · ${s.counts.late} late · ${s.counts.absent} absent` : ''}</p></div><StatusBadge status={s.status} /></div>}
-            empty={<EmptyState icon="calendar" title="No sessions in this range" help="Try a wider date range or clear the filters." action={active ? <button type="button" onClick={reset} className="text-sm font-semibold text-primary hover:underline">Clear filters</button> : undefined} />} />
+            empty={<EmptyState icon="calendar" title="No sessions in this range" help="Try a wider date range or clear the filters." action={active ? <button type="button" onClick={reset} className="text-sm font-semibold text-primary-dark hover:underline">Clear filters</button> : undefined} />} />
           {list.data && list.data.total > 0 && <Pagination page={list.data.page} pageSize={list.data.pageSize} total={list.data.total} onPage={(p) => set({ page: String(p) })} />}
         </section>
       )}

@@ -34,7 +34,7 @@ export default function Settings() {
         items={[{ value: 'organization', label: 'Organization' }, { value: 'timing', label: 'Default timing' }, { value: 'departments', label: 'Departments' }, { value: 'devices', label: 'Devices' }, { value: 'roles', label: 'Roles' }, { value: 'audit', label: 'Audit log' }]} />
       <div role="tabpanel" aria-label={tab}>
         {tab === 'organization' && <OrgTab />}
-        {tab === 'timing' && <div className="max-w-4xl rounded-2xl border border-line bg-white p-6 max-md:p-4"><TimingPanel scope="ORG" scopeId={1} title="Organization default timing" /><p className="mt-4 text-[13px] text-muted">A department or class can override any of these. Students with a custom timing keep their own.</p></div>}
+        {tab === 'timing' && <div className="max-w-4xl rounded-2xl border border-line bg-white shadow-card p-6 max-md:p-4"><TimingPanel scope="ORG" scopeId={1} title="Organization default timing" /><p className="mt-4 text-[13px] text-muted">A department or class can override any of these. Students with a custom timing keep their own.</p></div>}
         {tab === 'departments' && <DepartmentsTab />}
         {tab === 'devices' && <DevicesTab />}
         {tab === 'roles' && user && <RolesCard orgType={user.org.type} />}
@@ -60,7 +60,7 @@ function OrgTab() {
     try { await updateOrg(cur); toast.success('Organization saved'); setF(null); reload(); await refresh() /* the sidebar shows the new name */ } catch (e) { if (e instanceof ApiError) setErr(e.fields); else toast.error((e as Error).message) } finally { setBusy(false) }
   }
   return (
-    <div className="flex max-w-xl flex-col gap-5 rounded-2xl border border-line bg-white p-6 max-md:p-4">
+    <div className="flex max-w-xl flex-col gap-5 rounded-2xl border border-line bg-white shadow-card p-6 max-md:p-4">
       <TextField label="Organization name" value={cur.name} onChange={(e) => setF({ ...cur, name: e.target.value })} error={err.name} />
       {/* Read-only facts are shown as text, not as a box that looks editable */}
       <div className="flex flex-col gap-1">

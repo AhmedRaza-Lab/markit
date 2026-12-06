@@ -70,19 +70,19 @@ export function StudentsTab({ cls, onChanged }: { cls: ClassGroup; onChanged: ()
             search={async (q) => (await listStudents({ search: q, pageSize: 8, status: 'ACTIVE' })).items.map((s) => ({ id: s.id, name: s.name, sub: s.code }))}
             onPick={(e) => run(() => changeEnrollments(cls.id, { add: [e.id] }), `${e.name} added`)} />
         </div>
-        <label className="inline-flex h-10 cursor-pointer items-center rounded-[10px] border border-line bg-white px-4 text-sm font-semibold hover:bg-surface-muted focus-within:outline-2 focus-within:outline-primary">
+        <label className="inline-flex h-10 cursor-pointer items-center rounded-[10px] border border-line bg-white px-4 text-sm font-semibold hover:bg-primary-subtled focus-within:outline-2 focus-within:outline-primary">
           Add from Excel
           <input type="file" accept=".xlsx" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) fromExcel(f); e.target.value = '' }} />
         </label>
       </div>
-      <div className="overflow-hidden rounded-2xl border border-line bg-white">
+      <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
         <DataTable label="Students in this class" rows={students} loading={loading && !data} rowKey={(r) => r.user.id} sort={sort} onSort={setSort} selected={selected} onSelect={setSelected}
           columns={[
             // "Inactive" shows only when it is true; an "Active" label on every row said nothing.
             { key: 'name', header: 'Student', sort: 'name', render: (r: EnrollmentRow) => <div className="flex items-center gap-3"><Avatar name={r.user.name} /><div className="min-w-0"><p className="flex items-center gap-2 truncate font-medium">{r.user.name}{!r.active && <InactiveBadge />}</p><p className="text-xs text-muted tabular-nums">{r.user.code}</p></div></div> },
             { key: 'timing', header: 'Timing', hideBelow: 'md', render: (r: EnrollmentRow) => r.hasCustomTiming ? <span className="text-[13px] font-medium text-warning">Custom timing</span> : <span className="text-[13px] text-muted">Class timing</span> },
             { key: 'rate', header: 'Rate', sort: 'rate', align: 'right', render: (r: EnrollmentRow) => <span className={r.rate !== null && r.rate < 75 ? 'font-semibold text-danger' : ''}>{pct(r.rate)}</span> },
-            { key: 'x', header: '', className: 'w-24 text-right', render: (r: EnrollmentRow) => <button type="button" aria-label={`Remove ${r.user.name} from ${cls.name}`} onClick={() => setRemove([r.user.id])} className="rounded-md px-2 py-1.5 text-[13px] font-medium text-muted hover:bg-danger-subtle hover:text-danger focus-visible:outline-2 focus-visible:outline-primary">Remove</button> },
+            { key: 'x', header: '', className: 'w-24 text-right', render: (r: EnrollmentRow) => <button type="button" aria-label={`Remove ${r.user.name} from ${cls.name}`} onClick={() => setRemove([r.user.id])} className="rounded-md px-2 py-1.5 text-[13px] font-medium text-muted hover:bg-danger-subtle hover:text-danger focus-visible:outline-3 focus-visible:outline-focus">Remove</button> },
           ]}
           card={(r) => <div className="flex items-center gap-3"><Avatar name={r.user.name} /><div className="min-w-0 flex-1"><p className="flex items-center gap-2 truncate font-medium">{r.user.name}{!r.active && <InactiveBadge />}</p><p className="text-xs text-muted tabular-nums">{r.user.code} · {pct(r.rate)}{r.hasCustomTiming ? ' · Custom timing' : ''}</p></div></div>}
           empty={<EmptyState icon="users" title={search ? 'No student matches' : 'No one is enrolled yet'} help={search ? undefined : 'Search above to add students, or add many from an Excel file.'} />} />
@@ -105,7 +105,7 @@ export function StudentsTab({ cls, onChanged }: { cls: ClassGroup; onChanged: ()
   )
 }
 
-const InactiveBadge = () => <span className="inline-flex h-5 items-center rounded-md border border-line bg-surface-muted px-1.5 text-[11px] font-medium text-muted">Inactive</span>
+const InactiveBadge = () => <span className="inline-flex h-5 items-center rounded-xl bg-notyet-subtle px-2 text-[11px] font-semibold text-notyet-inkd">Inactive</span>
 
 export function TeachersTab({ cls, onChanged }: { cls: ClassGroup; onChanged: () => void }) {
   const toast = useToast()
@@ -123,7 +123,7 @@ export function TeachersTab({ cls, onChanged }: { cls: ClassGroup; onChanged: ()
           onPick={(e) => save([...ids, e.id], `${e.name} added`)} />
       </div>
       {cls.teachers.length === 0 ? <EmptyState title="No teacher yet" help="Add a teacher so they can start sessions for this class." /> : (
-        <ul className="divide-y divide-line rounded-2xl border border-line bg-white">
+        <ul className="divide-y divide-line rounded-2xl border border-line bg-white shadow-card">
           {cls.teachers.map((t) => (
             <li key={t.id} className="flex items-center gap-3 px-4 py-3"><Avatar name={t.name} /><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{t.name}</p><p className="text-xs text-muted">{t.code}</p></div>
               <Button variant="secondary" block={false} loading={busy} disabled={ids.length === 1} title={ids.length === 1 ? 'A class needs at least one teacher' : undefined} onClick={() => save(ids.filter((x) => x !== t.id), `${t.name} removed`)}>Remove</Button></li>
