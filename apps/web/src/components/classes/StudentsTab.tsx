@@ -4,7 +4,7 @@ import { useMemo, useState } from 'react'
 import { readSheet } from 'read-excel-file/browser'
 import type { ClassGroup, EnrollmentRow } from '../../api/contracts'
 import { changeEnrollments, listClasses, listEnrollments, listTeachers } from '../../api/endpoints/classes'
-import { cardsFor, listStudents } from '../../api/endpoints/people'
+import { cardsFor, listStudents, pickStudents } from '../../api/endpoints/people'
 import { pct } from '../../lib/format'
 import { useApi } from '../../lib/useApi'
 import { Avatar } from '../Avatar'
@@ -67,7 +67,7 @@ export function StudentsTab({ cls, onChanged }: { cls: ClassGroup; onChanged: ()
         <div className="min-w-64 flex-1">
           <EntityPicker label="Add students" hideLabel placeholder="Add a student by name or ID"
             exclude={(data ?? []).map((e) => e.user.id)}
-            search={async (q) => (await listStudents({ search: q, pageSize: 8, status: 'ACTIVE' })).items.map((s) => ({ id: s.id, name: s.name, sub: s.code }))}
+            search={async (q) => (q.trim().length < 2 ? [] : (await pickStudents(q.trim())).map((s) => ({ id: s.id, name: s.name, sub: s.code })))}
             onPick={(e) => run(() => changeEnrollments(cls.id, { add: [e.id] }), `${e.name} added`)} />
         </div>
         <label className="inline-flex h-10 cursor-pointer items-center rounded-[10px] border border-line bg-white px-4 text-sm font-semibold hover:bg-primary-subtled focus-within:outline-2 focus-within:outline-primary">

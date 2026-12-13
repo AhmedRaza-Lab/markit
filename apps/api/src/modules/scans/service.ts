@@ -7,10 +7,10 @@ import type { AuthUser } from "../../middleware/auth.js";
 import { canManageGroup } from "../../lib/access.js";
 import { findByToken } from "../../lib/credential.js";
 import { AppError } from "../../lib/errors.js";
-import { dateStr, dbDate, hhmmIn, minutesSince, todayIn } from "../../lib/localTime.js";
+import { addDays, dateStr, dbDate, hhmmIn, minutesSince, todayIn } from "../../lib/localTime.js";
 import { prisma } from "../../lib/prisma.js";
 import { statusLabel } from "../../lib/rate.js";
-import { ensureToday } from "../../lib/sessions.js";
+import { ensureDay, ensureToday } from "../../lib/sessions.js";
 import { ref } from "../../lib/sessionView.js";
 import { fromMin, statusAt, toMin } from "../../lib/timing.js";
 import { loadTiming, type Timings } from "../../lib/timingLayers.js";
@@ -173,21 +173,29 @@ async function handle(caller: Caller, input: ScanInput): Promise<Response> {
   });
 }
 
-// Today's open sessions of the person's classes whose scan window contains "now"; the nearest start wins.
+// Open sessions of the person's classes whose scan window contains "now"; the nearest start wins.
+// Near midnight it also looks at yesterday (a window that runs past midnight) and tomorrow (a class right after
+// midnight that already opens before it), so a session's own date is used for its clock (ADR-020).
 async function kioskSession(orgId: number, device: Device, userId: number, now: Date, t: Timings) {
   await ensureToday(orgId);
   const today = todayIn(t.tz);
+  const dates = [addDays(today, -1), today];
+  // the longest "opens before" is 240 minutes, so tomorrow only matters in the last 4 hours of today
+  if (minutesSince(today, now, t.tz) >= 1440 - 240) {
+    await ensureDay(orgId, addDays(today, 1), undefined, t);
+    dates.push(addDays(today, 1));
+  }
   const enrollments = await prisma.enrollment.findMany({
     where: { userId, role: "MEMBER", active: true, group: { orgId, archivedAt: null, id: device.boundGroupId ?? undefined } },
     include: { group: true },
   });
   const groupIds = enrollments.filter((e) => rulesOf(e.group).kiosk).map((e) => e.groupId);
   const sessions = await prisma.session.findMany({
-    where: { orgId, groupId: { in: groupIds }, date: dbDate(today), status: { in: ["SCHEDULED", "LIVE"] } },
+    where: { orgId, groupId: { in: groupIds }, date: { in: dates.map(dbDate) }, status: { in: ["SCHEDULED", "LIVE"] } },
   });
-  const minute = minutesSince(today, now, t.tz);
   return sessions
     .map((s) => {
+      const minute = minutesSince(dateStr(s.date), now, t.tz); // minutes from midnight of the session's own day
       const timing = t.effective(s.groupId, s);
       const start = toMin(timing.startTime.value);
       const open = minute >= start - timing.opensBeforeMin.value && minute < toMin(timing.endTime.value) + timing.closesAfterEndMin.value;
@@ -196,4 +204,3 @@ async function kioskSession(orgId: number, device: Device, userId: number, now: 
     .filter((c) => c.open)
     .sort((a, b) => a.distance - b.distance)[0]?.session;
 }
-

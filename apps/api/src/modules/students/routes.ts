@@ -1,5 +1,5 @@
 // Students: the admin's list, add / edit, bulk actions, and one student's records.
-// A teacher may search the students of their own classes (used by the class page).
+// A teacher sees the students of their own classes, and may search all students by name or ID to add them (/pick).
 import bcrypt from "bcryptjs";
 import type { Prisma } from "@prisma/client";
 import { Router } from "express";
@@ -26,6 +26,19 @@ async function visible(user: AuthUser): Promise<Prisma.UserWhereInput> {
   if (user.role === "ADMIN") return base;
   return { ...base, enrollments: { some: { role: "MEMBER", active: true, groupId: { in: await myGroupIds(user) } } } };
 }
+
+// Search box for "Add students" on a class page. A teacher may find ANY active student of the organization here
+// (only name and ID are shown), so they can add someone who is not in their classes yet. The admin sees the same.
+studentsRouter.get("/pick", async (req, res) => {
+  const q = z.object({ search: z.string().trim().min(2, "Type at least 2 letters.").max(60) }).parse(req.query);
+  const users = await prisma.user.findMany({
+    where: { orgId: req.user!.orgId, role: "MEMBER", active: true, OR: [{ name: { contains: q.search } }, { code: { contains: q.search } }] },
+    select: { id: true, name: true, code: true },
+    orderBy: { name: "asc" },
+    take: 20,
+  });
+  res.json(users.map((u) => ({ id: u.id, name: u.name, code: u.code ?? undefined })));
+});
 
 studentsRouter.get("/", async (req, res) => {
   const q = z

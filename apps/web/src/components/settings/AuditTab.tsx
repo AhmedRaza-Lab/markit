@@ -11,7 +11,7 @@ import { EmptyState, ErrorCard } from '../States'
 
 const ACTION: Record<AuditAction, string> = {
   CORRECTION: 'Correction', KIOSK_UNDO: 'Kiosk undo', CARD_REISSUE: 'Card reissue', TIMING_CHANGE: 'Timing change', DEVICE_CHANGE: 'Device change',
-  ENROLLMENT_CHANGE: 'Enrollment change', SESSION_CANCEL: 'Session cancelled',
+  ENROLLMENT_CHANGE: 'Enrollment change', SESSION_CANCEL: 'Session cancelled', SESSION_AUTO_END: 'Session ended by itself',
 }
 const DEFAULTS = { actor: '', action: '', from: '', to: '', page: '1' }
 
