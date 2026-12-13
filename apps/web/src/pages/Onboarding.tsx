@@ -1,7 +1,6 @@
 // First-login setup for a new admin (spec S2 + S3, Figma 01 and 10). Two steps, then the dashboard.
 // Step 1: pick the use case (radio cards). Step 2: organization name, classes and timing rules,
 // with a "Your setup" card that shows the labels the chosen type gives.
-import { DsIcon } from '../components/ds/icons'
 import { useRef, useState, type KeyboardEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
@@ -13,6 +12,7 @@ import { Icon } from '../components/Icon'
 import { Input } from '../components/Input'
 import { useToast } from '../components/Toast'
 import { WorkingDays } from '../components/WorkingDays'
+import { Logo } from '../components/Logo'
 
 type OrgType = User['org']['type']
 
@@ -47,12 +47,7 @@ const groupWord = (type: OrgType) => (type === 'SCHOOL' || type === 'COLLEGE' ? 
 function TopBar({ step }: { step: 1 | 2 }) {
   return (
     <header className="flex items-center justify-between gap-4">
-      <div className="flex items-center gap-2.5">
-        <span className="grid size-9 place-items-center rounded-[10px] bg-primary text-white">
-          <DsIcon name="check" stroke={3} />
-        </span>
-        <span className="text-[22px] font-extrabold tracking-[-0.02em]">MarkIt</span>
-      </div>
+      <Logo className="h-9" />
       <ol className="flex items-center gap-3 text-[13px]" aria-label="Setup steps">
         <li className="flex items-center gap-2 font-semibold" aria-current={step === 1 ? 'step' : undefined}>
           <span className={`grid size-6 place-items-center rounded-full text-xs text-white ${step === 1 ? 'bg-primary' : 'bg-primary-deep'}`}>

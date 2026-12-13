@@ -8,6 +8,7 @@ import { useAuth } from '../auth/AuthContext'
 import { Avatar } from './Avatar'
 import { DsIcon, type DsIconName } from './ds/icons'
 import { LiveNow } from './ds/LiveNow'
+import { Logo } from './Logo'
 
 type Role = 'ADMIN' | 'MANAGER' | 'MEMBER'
 
@@ -50,11 +51,8 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <aside className="bg-nav-gradient flex h-full w-[248px] flex-col gap-6 overflow-y-auto px-4 py-6 text-white">
-      <div className="flex items-center gap-3 px-2">
-        <span className="grid size-9 place-items-center rounded-[10px] bg-white text-primary">
-          <DsIcon name="check" stroke={3} />
-        </span>
-        <span className="text-[22px] font-extrabold tracking-[-0.02em]">MarkIt</span>
+      <div className="px-2">
+        <Logo tone="dark" className="h-9" />
       </div>
 
       <div className="flex flex-col gap-0.5 rounded-xl bg-white/12 px-3.5 py-3">

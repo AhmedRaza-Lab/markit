@@ -2,18 +2,7 @@
 // Desktop: dark blue panel on the left with the headline inside scan-frame corners (the same brackets as the
 // camera scanner in the app), the form on white on the right. Phone: a short blue header, then the form on a white sheet.
 import type { ReactNode } from 'react'
-import { DsIcon } from './ds/icons'
-
-function Logo() {
-  return (
-    <div className="flex items-center gap-3">
-      <span className="grid size-9 place-items-center rounded-[10px] bg-white text-primary">
-        <DsIcon name="check" stroke={3} />
-      </span>
-      <span className="text-[22px] font-extrabold tracking-[-0.02em]">MarkIt</span>
-    </div>
-  )
-}
+import { Logo } from './Logo'
 
 // The headline framed like a QR code in the scanner. One white line sweeps down once when the page opens.
 function ScanHeadline({ className = '' }: { className?: string }) {
@@ -48,7 +37,7 @@ export function AuthLayout({ title, subtitle, children }: { title: string; subti
     <div className="flex min-h-screen bg-white max-lg:flex-col">
       {/* Blue side: logo, framed headline, how scanning works. Below 1024 px it becomes a centred header. */}
       <aside className="bg-nav-gradient flex w-[46%] max-w-[680px] min-w-[480px] flex-col justify-between px-16 py-14 text-white max-xl:px-12 max-lg:w-full max-lg:max-w-none max-lg:min-w-0 max-lg:items-center max-lg:gap-6 max-lg:px-5 max-lg:pt-7 max-lg:pb-12 max-lg:text-center">
-        <Logo />
+        <Logo tone="dark" className="h-10" />
         <div className="flex flex-col gap-8 max-lg:items-center max-lg:gap-4">
           <ScanHeadline className="-ml-7 max-lg:mx-auto" />
           <p className="max-w-[420px] text-[17px] leading-relaxed text-on-dark max-lg:max-w-[440px] max-lg:text-[15px] max-sm:hidden">

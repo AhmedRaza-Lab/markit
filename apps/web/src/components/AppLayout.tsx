@@ -4,11 +4,11 @@ import { useEffect, useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { ErrorBoundary } from './ErrorBoundary'
-import { DsIcon } from './ds/icons'
 import { Icon } from './Icon'
 import { MobileTabBar } from './MobileTabBar'
 import { Sidebar } from './Sidebar'
 import { useToast } from './Toast'
+import { Logo } from './Logo'
 
 export default function AppLayout() {
   const { user } = useAuth()
@@ -51,8 +51,7 @@ export default function AppLayout() {
               className="grid size-10 cursor-pointer place-items-center rounded-[10px] hover:bg-white/12">
               <Icon name="menu" />
             </button>
-            <span className="grid size-8 place-items-center rounded-lg bg-white text-primary"><DsIcon name="check" stroke={3} className="size-[18px]" /></span>
-            <span className="text-lg font-extrabold tracking-[-0.02em]">MarkIt</span>
+            <Logo tone="dark" className="h-8" />
           </header>
         )}
         {/* Members on phones: extra bottom space so the tab bar never covers the page */}

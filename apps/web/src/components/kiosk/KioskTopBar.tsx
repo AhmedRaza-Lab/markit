@@ -1,8 +1,8 @@
 // Top bar of the kiosk screen (Figma 05): logo, "Kiosk", a live clock with today's date, and Exit kiosk.
 // The clock updates itself every few seconds; the org name is not shown because the kiosk has no login to read it.
-import { DsIcon } from '../ds/icons'
 import { useEffect, useState } from 'react'
 import { Button } from '../Button'
+import { Logo } from '../Logo'
 
 function useNow() {
   const [now, setNow] = useState(() => new Date())
@@ -21,12 +21,7 @@ export function KioskTopBar({ onExit }: { onExit?: () => void }) {
   return (
     <header className="flex items-center justify-between gap-4 border-b border-line bg-white px-10 py-4 max-md:px-4">
       <div className="flex items-center gap-4">
-        <div className="flex items-center gap-2.5">
-          <span className="grid size-9 place-items-center rounded-[10px] bg-primary text-white">
-            <DsIcon name="check" stroke={3} />
-          </span>
-          <span className="text-[22px] font-extrabold tracking-[-0.02em]">MarkIt</span>
-        </div>
+        <Logo className="h-9" />
         <span className="h-8 w-px bg-line" aria-hidden />
         <span className="text-sm font-semibold text-muted">Kiosk</span>
       </div>
