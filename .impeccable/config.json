@@ -1,0 +1,14 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "inter",
+        "createdAt": "2026-11-29T02:39:12.964Z",
+        "reason": "Project instructions (CLAUDE.md): colors and components follow the Figma design tokens, Inter font"
+      }
+    ]
+  }
+}

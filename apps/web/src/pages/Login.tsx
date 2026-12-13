@@ -1,4 +1,4 @@
-// Login page (spec S1, Figma Auth page "Login"): email or ID code + password, with a show/hide eye button.
+// Login page (Design System v2, rebuilt 2026-12-08): email or ID code + password, with a show/hide eye button.
 // Both fields are checked here first; a wrong login shows one message under the password field.
 import { useState, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
@@ -59,11 +59,12 @@ export default function Login() {
   }
 
   return (
-    <AuthLayout title="Welcome back" subtitle="Sign in to your MarkIt account">
+    <AuthLayout title="Sign in" subtitle="Use your email, or the ID code on your card.">
       <form onSubmit={onSubmit} noValidate className="flex flex-col gap-5">
         <Input
           label="Email or ID code"
-          placeholder="you@school.edu or your ID code"
+          placeholder="name@school.edu or your ID code"
+          large
           autoComplete="username"
           autoFocus
           disabled={loading}
@@ -75,6 +76,7 @@ export default function Login() {
         <Input
           label="Password"
           type={showPassword ? 'text' : 'password'}
+          large
           autoComplete="current-password"
           disabled={loading}
           value={password}
@@ -86,21 +88,21 @@ export default function Login() {
               onClick={() => setShowPassword(!showPassword)}
               aria-label={showPassword ? 'Hide password' : 'Show password'}
               aria-pressed={showPassword}
-              className="grid size-9 cursor-pointer place-items-center rounded-md text-muted hover:text-ink focus-visible:outline-3 focus-visible:outline-focus"
+              className="mr-1 grid size-10 cursor-pointer place-items-center rounded-lg text-muted transition-colors hover:bg-primary-subtle hover:text-ink"
             >
               <EyeIcon crossed={showPassword} />
             </button>
           }
         />
         {errors.form && (
-          <p role="alert" className="text-xs text-danger">
+          <p role="alert" className="rounded-xl bg-danger-subtle px-4 py-3 text-sm text-danger-ink">
             {errors.form}
           </p>
         )}
-        <Button type="submit" loading={loading}>
+        <Button type="submit" size="lg" loading={loading} className="mt-1 h-12! text-[15px]">
           {loading ? 'Signing in…' : 'Sign in'}
         </Button>
-        <p className="text-center text-[13px] text-muted">Need an account? Ask your administrator.</p>
+        <p className="border-t border-line pt-5 text-sm leading-relaxed text-muted">Forgot your password or don't have an account yet? Your administrator can reset it or set one up for you.</p>
       </form>
     </AuthLayout>
   )

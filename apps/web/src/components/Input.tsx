@@ -10,12 +10,13 @@ type Props = Omit<InputHTMLAttributes<HTMLInputElement>, 'size'> & {
   hint?: string
   options?: { value: string; label: string }[]
   trailing?: ReactNode
+  large?: boolean // 48 px box and 15 px text (sign-in form)
 }
 
 const fieldClass =
-  'h-10 w-full rounded-lg border bg-white px-3 text-sm text-ink tabular-nums outline-none transition-colors placeholder:text-faint focus:border-primary focus:ring-2 focus:ring-primary/25 disabled:cursor-not-allowed disabled:bg-surface-muted disabled:opacity-70 max-md:h-11'
+  'h-10 w-full rounded-lg border bg-white px-3 text-sm text-ink tabular-nums outline-none transition-colors placeholder:text-faint focus:border-primary focus:ring-3 focus:ring-focus/50 disabled:cursor-not-allowed disabled:bg-surface-muted disabled:opacity-70 max-md:h-11'
 
-export function Input({ label, error, hint, options, trailing, id: givenId, className = '', ...rest }: Props) {
+export function Input({ label, error, hint, options, trailing, large, id: givenId, className = '', ...rest }: Props) {
   const autoId = useId()
   const id = givenId ?? autoId
   const border = error ? 'border-danger' : 'border-line-strong'
@@ -24,7 +25,7 @@ export function Input({ label, error, hint, options, trailing, id: givenId, clas
 
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
-      <label htmlFor={id} className="text-[13px] font-medium text-ink">
+      <label htmlFor={id} className={large ? 'text-sm font-semibold text-ink' : 'text-[13px] font-medium text-ink'}>
         {label}
       </label>
       {options ? (
@@ -53,7 +54,7 @@ export function Input({ label, error, hint, options, trailing, id: givenId, clas
         <div className="relative">
           <input
             id={id}
-            className={`${fieldClass} ${border} ${trailing ? 'pr-11' : ''}`}
+            className={`${fieldClass} ${border} ${trailing ? 'pr-11' : ''} ${large ? 'h-12! rounded-xl! px-4! text-[15px]!' : ''}`}
             aria-invalid={!!error}
             aria-describedby={describedBy}
             {...rest}
