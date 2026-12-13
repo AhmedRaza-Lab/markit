@@ -37,7 +37,7 @@ export function AuthLayout({ title, subtitle, children }: { title: string; subti
     <div className="flex min-h-screen bg-white max-lg:flex-col">
       {/* Blue side: logo, framed headline, how scanning works. Below 1024 px it becomes a centred header. */}
       <aside className="bg-nav-gradient flex w-[46%] max-w-[680px] min-w-[480px] flex-col justify-between px-16 py-14 text-white max-xl:px-12 max-lg:w-full max-lg:max-w-none max-lg:min-w-0 max-lg:items-center max-lg:gap-6 max-lg:px-5 max-lg:pt-7 max-lg:pb-12 max-lg:text-center">
-        <Logo tone="dark" className="h-10" />
+        <Logo tone="dark" className="h-12 max-lg:h-10" />
         <div className="flex flex-col gap-8 max-lg:items-center max-lg:gap-4">
           <ScanHeadline className="-ml-7 max-lg:mx-auto" />
           <p className="max-w-[420px] text-[17px] leading-relaxed text-on-dark max-lg:max-w-[440px] max-lg:text-[15px] max-sm:hidden">
