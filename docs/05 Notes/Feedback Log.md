@@ -89,3 +89,7 @@ Related: [[Roadmap]], [[Design Audit]]
 ## 2026-12-08
 - **"make a login page of frontend again i don't like current one spacing issue and more issues i see"** (word for word, with `/frontend-design`) → Login page rebuilt within Design System v2. Details: `Dev Log/2026-12-08.md`. Not committed.
 - **"center this that create visual appealing"** (2026-12-08, on a screenshot with the headline and the © footer circled) → Below 1024 px the logo, framed headline, explainer line and footer are centred, and the form sits in a centred 480 px column. Desktop unchanged.
+
+## 2026-12-13
+- **"Fix all of the issues. … enhancing is what I need. The report section … too boring … just a flood of text … In the settings, the reports filter section is just not the way it can be. Just fix all of this, make a plan, and then fix all of this and just do it."** (word for word, start) with 7 marked elements: (1) Students table: highlighted borders "such as light teal", separate rows, better status badge; (2) sidebar "Not Occupying the full available space"; (3) leave cards 3 across on desktop with "see more"; (4) reports don't highlight what to act on; (5) Attendance filters too many / irrelevant; (6) Attendance list has no focus; (7) "Doesn't feel like someone designed the front end."
+  - Done, not committed. Details: `Dev Log/2026-12-13.md`, [[06 Design System v2]] section 13. Item 2 was read as "use the sidebar's empty middle"; it now shows what is live.

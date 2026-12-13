@@ -32,7 +32,7 @@ export function AuditTab() {
         </div>
       </FilterBar>
       {error ? <ErrorCard title="Couldn't load the audit log" reason={error.message} onRetry={reload} /> : (
-        <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
+        <section className="table-panel">
           <DataTable<AuditEntry> label="Audit log" rows={data?.items ?? []} loading={loading && !data} rowKey={(r) => r.id}
             columns={[
               { key: 'at', header: 'When', render: (r) => <time dateTime={r.at} className="whitespace-nowrap text-[13px] tabular-nums">{new Date(r.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false })}</time> },

@@ -7,6 +7,7 @@ import { roleLabels } from '../lib/labels'
 import { useAuth } from '../auth/AuthContext'
 import { Avatar } from './Avatar'
 import { DsIcon, type DsIconName } from './ds/icons'
+import { LiveNow } from './ds/LiveNow'
 
 type Role = 'ADMIN' | 'MANAGER' | 'MEMBER'
 
@@ -87,7 +88,8 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         ))}
       </nav>
 
-      <div className="flex-1" />
+      {/* Fills the space between the menu and the user card with what is happening now */}
+      <div className="flex flex-1 flex-col justify-end">{reviewer && <LiveNow onNavigate={onNavigate} />}</div>
 
       <div className="flex items-center gap-3 rounded-xl bg-white/12 p-3">
         {/* The user card opens the Profile page */}

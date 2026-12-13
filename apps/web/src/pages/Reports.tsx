@@ -16,10 +16,10 @@ import { useApi } from '../lib/useApi'
 import { useQuery } from '../lib/useQuery'
 import { Avatar } from '../components/Avatar'
 import { Button } from '../components/Button'
-import { Card } from '../components/Card'
 import { DataTable } from '../components/DataTable'
 import { DemoDataChip } from '../components/DemoDataChip'
-import { DateRangePicker, FilterBar, FilterSelect, FilterToggle, SearchBox, presetRange } from '../components/FilterBar'
+import { DateRangePicker, FilterBar, FilterSelect, FilterToggle, SearchBox, presetRange, type Range } from '../components/FilterBar'
+import { ReportOverview } from '../components/reports/Overview'
 import { PageHeader } from '../components/PageHeader'
 import { RegisterGrid } from '../components/reports/RegisterGrid'
 import { RegisterSummary } from '../components/reports/RegisterSummary'
@@ -87,14 +87,14 @@ export default function Reports() {
       <div role="tabpanel" aria-label={title}>
         {tab === 'register'
           ? <RegisterTab classId={Number(v.classId)} month={v.month} grid={v.grid === '1'} onGrid={(g) => set({ grid: g ? '1' : '0' })} onExport={setExp} memberLabel={labels.MEMBER.one} />
-          : <ReportBody key={tab} tab={tab as ReportType} q={q} onExport={setExp} onOpenStudent={setOpen} onOpenClass={(id) => { set({ classId: String(id) }); navigate({ pathname: '/reports/by-student', search: `?classId=${id}&from=${v.from}&to=${v.to}` }) }} empty={active} />}
+          : <ReportBody key={tab} tab={tab as ReportType} q={q} onExport={setExp} onOpenStudent={setOpen} onOpenClass={(id) => { set({ classId: String(id) }); navigate({ pathname: '/reports/by-student', search: `?classId=${id}&from=${v.from}&to=${v.to}` }) }} empty={active} memberLabel={labels.MEMBER.one} onRange={(r) => set({ from: r.from, to: r.to })} onGo={(t) => navigate({ pathname: `/reports/${t}`, search: location.search })} />}
       </div>
       {open && <StudentReportDrawer student={open} onClose={() => setOpen(null)} />}
     </div>
   )
 }
 
-function ReportBody({ tab, q, onExport, onOpenStudent, onOpenClass }: { tab: ReportType; q: Parameters<typeof report>[1]; onExport: (e: { head: string[]; rows: (string | number)[][] } | null) => void; onOpenStudent: (s: { id: number; name: string; code?: string }) => void; onOpenClass: (id: number) => void; empty: boolean }) {
+function ReportBody({ tab, q, onExport, onOpenStudent, onOpenClass, onRange, onGo, memberLabel }: { tab: ReportType; q: Parameters<typeof report>[1]; onExport: (e: { head: string[]; rows: (string | number)[][] } | null) => void; onOpenStudent: (s: { id: number; name: string; code?: string }) => void; onOpenClass: (id: number) => void; onRange: (r: Range) => void; onGo: (t: ReportType) => void; memberLabel: string; empty: boolean }) {
   const { data, error, loading, reload } = useApi(async () => { const d = await report(tab, q); return d }, [tab, JSON.stringify(q)])
   const rows = useMemo(() => {
     if (!data) return null
@@ -113,50 +113,10 @@ function ReportBody({ tab, q, onExport, onOpenStudent, onOpenClass }: { tab: Rep
   const nothing = <section className="rounded-2xl border border-line bg-white shadow-card"><EmptyState icon="chart" title="Nothing to report for these filters" help="Try a wider date range or fewer filters." /></section>
 
   if (tab === 'overview' && data && 'cards' in data) {
-    const c = data.cards
-    return (
-      <div className="flex flex-col gap-5">
-        <StatGroup label="Summary">
-          <StatCard lead label="Average rate" value={pct(c.avgRate)} hint={c.avgRate !== null && c.avgRate < 75 ? 'Below the 75% target' : 'Target 75%'} hintTone={c.avgRate !== null && c.avgRate < 75 ? 'bad' : 'muted'} />
-          <StatCard label="Sessions held" value={c.sessions} />
-          <StatCard tone="warning" label="Late arrivals" value={c.late} />
-          <StatCard tone="danger" label="Absences" value={c.absent} />
-          <StatCard tone="leave" label="On leave" value={c.leave} />
-        </StatGroup>
-        {/* Plain ranked lists instead of bars that start at 0 (92% and 96% looked the same). Lowest class first: that is the one to act on. */}
-        {c.sessions === 0 ? nothing : (
-          <div className="grid items-start gap-5 lg:grid-cols-2">
-            <Card title="Classes, lowest rate first">
-              <ul className="-mx-2.5 -my-1 flex flex-col gap-0.5">{[...data.byClass].sort((a, b) => (a.rate ?? 101) - (b.rate ?? 101)).map((b) => (
-                <li key={b.classId}>
-                  <button type="button" onClick={() => onOpenClass(b.classId)} className="flex w-full cursor-pointer items-center justify-between gap-3 rounded-xl px-2.5 py-2.5 text-left text-sm transition-colors hover:bg-surface-soft">
-                    <span className="truncate">{b.name}</span>
-                    <RateBadge rate={b.rate} />
-                  </button>
-                </li>))}</ul>
-            </Card>
-            <Card title="Week by week">
-              <ul className="-my-2 divide-y divide-line">{data.byWeek.map((w, i) => {
-                const prev = i > 0 ? data.byWeek[i - 1]!.rate : null
-                const diff = w.rate !== null && prev !== null ? w.rate - prev : null
-                return (
-                  <li key={w.label} className="flex items-center justify-between gap-3 px-0.5 py-2.5 text-sm">
-                    <span>{w.label}</span>
-                    <span className="flex items-baseline gap-3 tabular-nums">
-                      {diff !== null && diff !== 0 && <span className={`text-xs ${diff < 0 ? 'text-danger' : 'text-primary-dark'}`}>{diff > 0 ? '+' : '−'}{Math.abs(diff)} pts</span>}
-                      <RateBadge rate={w.rate} />
-                    </span>
-                  </li>
-                )
-              })}</ul>
-            </Card>
-          </div>
-        )}
-      </div>
-    )
+    return <ReportOverview data={data} q={q} memberLabel={memberLabel} onOpenClass={onOpenClass} onRange={onRange} onGo={onGo} />
   }
   if (!Array.isArray(data)) return nothing
-  const wrap = (child: React.ReactNode) => <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">{child}</section>
+  const wrap = (child: React.ReactNode) => <section className="table-panel">{child}</section>
   if (tab === 'by-class') return wrap(<DataTable<ByClassRow> label="By class" rows={data as ByClassRow[]} rowKey={(r) => r.classId} onRowClick={(r) => onOpenClass(r.classId)} empty={nothing}
     columns={[{ key: 'n', header: 'Class', render: (r) => <div><p className="font-medium">{r.name}</p><p className="text-xs text-muted">{r.department}</p></div> }, { key: 's', header: 'Sessions', align: 'right', render: (r) => r.sessions },
       { key: 'r', header: 'Rate', align: 'right', render: (r) => <RateBadge rate={r.rate} /> }, { key: 'l', header: 'Late', align: 'right', render: (r) => r.late }, { key: 'a', header: 'Absent', align: 'right', render: (r) => r.absent }, { key: 'b', header: 'Below 75%', align: 'right', hideBelow: 'md', render: (r) => r.below75 }]}
@@ -201,7 +161,7 @@ function RegisterTab({ classId, month, grid, onGrid, onExport, memberLabel }: { 
         <StatCard tone="danger" label={`Below ${data.shortBelow}%`} value={st.short} />
         <StatCard tone="present" label="Perfect attendance" value={st.perfect} />
       </StatGroup>
-      <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
+      <section className="table-panel">
         <div className="flex flex-wrap items-center gap-3 border-b border-line p-4"><h2 className="mr-auto text-base font-semibold">{monthLabel(data.month)} · {data.group.name}</h2>
           <SearchBox value={search} onChange={setSearch} placeholder="Search name or ID" label="Search the register" />
           <FilterToggle label="Short only" checked={shortOnly} onChange={setShortOnly} />

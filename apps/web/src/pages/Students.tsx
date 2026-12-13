@@ -82,7 +82,7 @@ export default function Students() {
       </FilterBar>
 
       {list.error ? <ErrorCard title={`Couldn't load ${labels.many.toLowerCase()}`} reason={list.error.message} onRetry={list.reload} /> : (
-        <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
+        <section className="table-panel">
           <DataTable<Student> label={labels.many} rows={rows} loading={list.loading && !list.data} rowKey={(s) => s.id} sort={{ key: key!, dir: dir as 'asc' | 'desc' } satisfies SortState} onSort={(s) => set({ sort: `${s.key}:${s.dir}` })}
             selected={selected} onSelect={setSelected} onRowClick={setReport}
             columns={[

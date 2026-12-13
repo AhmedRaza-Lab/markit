@@ -207,3 +207,29 @@ These rules were added while moving the remaining pages to v2. All follow the va
 - **Green** stays for non-attendance success only: toasts, "Approved", the Excel import "done" panel, the Annual leave chip (ADR-019).
 - **Printed ID card** stays solid `#2563EB` (gradients print unevenly).
 - **Reports overview** keeps ranked lists instead of bars (earlier decision: bars from 0 made 92% and 96% look the same); the numbers now use `RateBadge`.
+
+## 13. Enhancement pass (2026-12-13, owner feedback on 7 screens)
+Principle: **every page opens with what to act on; everything else stays quiet.**
+
+### New tokens
+| Token | Value | Used for |
+|---|---|---|
+| `teal` | `#0D9488` | Accent for structure and focus (never a status) |
+| `teal-ink` | `#115E59` | Text on teal tint (table headers, day totals) |
+| `teal-line` | `#99F6E4` | Highlighted borders: table trays, "Act on these", hover on rows and cards |
+| `teal-soft` | `#CCFBF1` | "Active" badge, icon tiles |
+| `teal-tint` | `#F0FDFA` | Table tray background, date strip on leave cards |
+
+### New patterns
+| Pattern | Look | Where |
+|---|---|---|
+| **Table tray** (`.table-panel`) | Teal-line frame on teal tint; each row a separate white strip (r12 ends, 6 px apart), teal edge on hover, blue when selected; headers in sentence case, teal-ink | Every DataTable list |
+| **Rail** (`.rail`, `--rail` colour) | 4 px coloured left edge = "look here" (teal default, blue = live, red = under target, amber = warning) | Act on these, live / low sessions, leave dates, active settings section |
+| **Status badge** | Dot + word, full pill. Live = solid blue with a pulsing white dot; Active = teal; Scheduled = white with an outline | Everywhere |
+| **Live now panel** | Sidebar card (white 8% on the gradient): live classes with check-in bars, else the next class, else "No classes today" | Sidebar, admins and teachers |
+| **Act on these** | White card, teal frame; one row per problem with a rail, big count, names preview and "See list" | Reports overview |
+| **Session strip** | Time · class + teacher · status · stacked present/late/absent/leave bar · rate · chevron; grouped by day with the day's average | Attendance |
+| **More filters** | Button with an on-count; panel (teal frame) holds rarely used filters; Done / Clear these | Attendance |
+| **Date range** | Quick ranges + "Custom"; the date boxes show only for Custom | Attendance, Reports |
+| **Leave card** | Compact, equal height, 3 across ≥ 1280 px (2 ≥ 768 px); dates on a teal-tint rail strip; reason cut to 2 lines with "See more"; full-width Reject / Approve | Leave review |
+| **Settings menu** | Side menu (15 rem) with icon, label and one-line purpose; chips on phones; Organization leads with a blue identity banner and the live local time; save bar only when changed | Settings |

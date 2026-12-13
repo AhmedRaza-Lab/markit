@@ -52,6 +52,14 @@
   --color-success: #15803d; /* non-attendance success only: toasts, Approved */
   --color-success-subtle: #e8f7ee;
 
+  /* Teal accent (2026-12-13, owner request): structure and focus only, never a status.
+     Frames tables, marks "look here" rails and active people. */
+  --color-teal: #0d9488;
+  --color-teal-ink: #115e59;
+  --color-teal-line: #99f6e4;
+  --color-teal-soft: #ccfbf1;
+  --color-teal-tint: #f0fdfa;
+
   /* Shadows */
   --shadow-card: 0 1px 2px rgb(15 42 107 / 0.04);
   --shadow-lift: 0 8px 20px rgb(37 99 235 / 0.14); /* KPI hover */
@@ -145,4 +153,30 @@ time {
     print-color-adjust: exact;
     -webkit-print-color-adjust: exact;
   }
+}
+
+/* Table panel (2026-12-13): a teal-framed tray; DataTable rows sit on it as separate white strips. */
+.table-panel {
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid var(--color-teal-line);
+  background: var(--color-teal-tint);
+  box-shadow: var(--shadow-card);
+}
+.table-panel > nav[aria-label='Pagination'] {
+  border-top-color: var(--color-teal-line);
+}
+
+/* "Look here" rail: a coloured left edge on whatever needs attention */
+.rail {
+  box-shadow: inset 4px 0 0 var(--rail, var(--color-teal));
+}
+
+/* Live dot: one soft pulse loop, only for things happening now */
+@keyframes markit-live {
+  0% { box-shadow: 0 0 0 0 rgb(255 255 255 / 0.7); }
+  100% { box-shadow: 0 0 0 6px rgb(255 255 255 / 0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .live-dot { animation: markit-live 1.6s ease-out infinite; }
 }

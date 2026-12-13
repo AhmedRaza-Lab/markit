@@ -59,7 +59,7 @@ export default function Teachers() {
       </FilterBar>
 
       {list.error ? <ErrorCard title={`Couldn't load ${labels.many.toLowerCase()}`} reason={list.error.message} onRetry={list.reload} /> : (
-        <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
+        <section className="table-panel">
           <DataTable<Teacher> label={labels.many} rows={list.data?.items ?? []} loading={list.loading && !list.data} rowKey={(t) => t.id} onRowClick={setDrawer}
             columns={[
               { key: 'name', header: labels.one, render: (t) => <div className="flex items-center gap-3"><Avatar name={t.name} /><div className="min-w-0"><p className="truncate font-medium">{t.name}</p><p className="truncate text-xs text-muted">{t.email}</p></div></div> },

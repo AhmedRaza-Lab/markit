@@ -78,22 +78,30 @@ export function presetOf(r: Range): Preset {
   return 'custom'
 }
 
+// Quick ranges as a segmented control; "Custom" reveals the two date boxes (hidden otherwise, to keep the row short).
 export function DateRangePicker({ value, onChange }: { value: Range; onChange: (r: Range) => void }) {
   const cur = presetOf(value)
+  const [custom, setCustom] = useState(cur === 'custom')
   const presets: { id: Exclude<Preset, 'custom'>; label: string }[] = [{ id: 'today', label: 'Today' }, { id: 'week', label: 'This week' }, { id: 'month', label: 'This month' }, { id: 'last-month', label: 'Last month' }]
+  const showDates = custom || cur === 'custom'
+  const seg = (on: boolean) => `h-8 cursor-pointer rounded-lg px-3 text-[13px] font-semibold whitespace-nowrap transition-colors ${on ? 'bg-primary text-white' : 'text-primary-deep hover:bg-primary-light'}`
   const date = 'h-10 rounded-[10px] border border-line-strong bg-white px-2 text-sm tabular-nums outline-none focus:border-primary focus:ring-2 focus:ring-focus/50'
   return (
     <div role="group" aria-label="Date range" className="max-md:col-span-2">
       <div className="flex flex-wrap items-center gap-2">
-        <div role="group" aria-label="Quick ranges" className="inline-flex gap-1 rounded-xl bg-canvas p-1 max-md:flex-wrap">
+        <div role="group" aria-label="Quick ranges" className="inline-flex gap-1 rounded-xl bg-white p-1 ring-1 ring-line-strong ring-inset max-md:flex-wrap">
           {presets.map((p) => (
-            <button key={p.id} type="button" aria-pressed={cur === p.id} onClick={() => onChange(presetRange(p.id))}
-              className={`h-8 cursor-pointer rounded-lg px-3 text-[13px] font-semibold transition-colors ${cur === p.id ? 'bg-primary text-white' : 'text-primary-deep hover:bg-primary-light'}`}>{p.label}</button>
+            <button key={p.id} type="button" aria-pressed={!showDates && cur === p.id} onClick={() => { setCustom(false); onChange(presetRange(p.id)) }} className={seg(!showDates && cur === p.id)}>{p.label}</button>
           ))}
+          <button type="button" aria-pressed={showDates} onClick={() => setCustom(true)} className={seg(showDates)}>Custom</button>
         </div>
-        <input type="date" aria-label="From date" value={value.from} max={value.to} onChange={(e) => e.target.value && onChange({ ...value, from: e.target.value })} className={date} />
-        <span aria-hidden className="text-muted">–</span>
-        <input type="date" aria-label="To date" value={value.to} min={value.from} onChange={(e) => e.target.value && onChange({ ...value, to: e.target.value })} className={date} />
+        {showDates && (
+          <>
+            <input type="date" aria-label="From date" value={value.from} max={value.to} onChange={(e) => e.target.value && onChange({ ...value, from: e.target.value })} className={date} />
+            <span aria-hidden className="text-muted">–</span>
+            <input type="date" aria-label="To date" value={value.to} min={value.from} onChange={(e) => e.target.value && onChange({ ...value, to: e.target.value })} className={date} />
+          </>
+        )}
       </div>
     </div>
   )

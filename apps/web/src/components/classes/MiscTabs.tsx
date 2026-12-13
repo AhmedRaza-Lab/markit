@@ -168,7 +168,7 @@ export function SessionsTab({ cls }: { cls: ClassGroup }) {
   const ended = (s: Session) => s.status === 'ENDED'
   const num = (s: Session, n: number) => (ended(s) ? n : <span className="text-faint">—</span>)
   return (
-    <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
+    <section className="table-panel">
       <DataTable label={`Sessions of ${cls.name}`} rows={data} rowKey={(s) => s.id} columns={[
         { key: 'date', header: 'Date', render: (s: Session) => (
           <Link to={s.status === 'LIVE' ? `/today/${s.id}` : `/attendance/${s.id}`} className="font-medium text-ink hover:text-primary-dark hover:underline focus-visible:outline-3 focus-visible:outline-focus">{dateLong(s.date)}</Link>) },

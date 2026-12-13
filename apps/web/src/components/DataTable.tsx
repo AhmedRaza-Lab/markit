@@ -33,6 +33,9 @@ type Props<T> = {
 }
 
 const HIDE = { md: 'max-md:hidden', lg: 'max-lg:hidden', xl: 'max-xl:hidden' }
+// Each row is a separate white strip on the teal tray: borders top and bottom, rounded ends, teal edge on hover.
+const CELL = 'border-y border-line bg-white transition-colors first:rounded-l-xl first:border-l last:rounded-r-xl last:border-r group-hover:border-teal-line group-hover:bg-teal-tint/40'
+const SEL = 'border-primary/40! bg-primary-subtle!'
 
 export function DataTable<T>({ rows, columns, rowKey, loading, sort, onSort, selected, onSelect, onRowClick, card, label, empty, rowClass }: Props<T>) {
   const allKeys = rows.map(rowKey)
@@ -47,17 +50,17 @@ export function DataTable<T>({ rows, columns, rowKey, loading, sort, onSort, sel
   return (
     <>
       <div className={`overflow-x-auto ${card ? 'max-md:hidden' : ''}`}>
-        <table aria-label={label} className="w-full text-left text-sm">
-          <thead className="sticky top-0 z-10">
-            <tr className="border-y border-line bg-surface-soft text-xs font-semibold tracking-wide text-muted uppercase">
+        <table aria-label={label} className="w-full border-separate border-spacing-x-0 border-spacing-y-1.5 px-2 pb-1 text-left text-sm">
+          <thead className="sticky top-0 z-10 bg-teal-tint">
+            <tr className="text-xs font-semibold text-teal-ink">
               {selected && <th scope="col" className="w-10 px-3"><input type="checkbox" aria-label="Select all on this page" checked={allOn} onChange={toggleAll} className="size-4 accent-primary" /></th>}
               {columns.map((c) => {
                 const active = !!c.sort && sort?.key === c.sort
                 return (
                   <th key={c.key} scope="col" aria-sort={active ? (sort!.dir === 'asc' ? 'ascending' : 'descending') : c.sort ? 'none' : undefined}
-                    className={`px-3 py-2.5 whitespace-nowrap ${c.align === 'right' ? 'text-right' : ''} ${c.hideBelow ? HIDE[c.hideBelow] : ''} ${c.className ?? ''}`}>
+                    className={`px-3 pt-3 pb-1 whitespace-nowrap ${c.align === 'right' ? 'text-right' : ''} ${c.hideBelow ? HIDE[c.hideBelow] : ''} ${c.className ?? ''}`}>
                     {c.sort ? (
-                      <button type="button" onClick={() => clickSort(c)} className="inline-flex items-center gap-1 font-semibold uppercase hover:text-ink focus-visible:outline-3 focus-visible:outline-focus">
+                      <button type="button" onClick={() => clickSort(c)} className="inline-flex cursor-pointer items-center gap-1 font-semibold hover:text-ink focus-visible:outline-3 focus-visible:outline-focus">
                         {c.header}
                         <Icon name="chevronRight" className={`size-3 transition-transform ${active ? (sort!.dir === 'asc' ? '-rotate-90 text-primary' : 'rotate-90 text-primary') : 'rotate-90 opacity-30'}`} />
                       </button>
@@ -73,9 +76,9 @@ export function DataTable<T>({ rows, columns, rowKey, loading, sort, onSort, sel
               const on = selected?.has(k)
               return (
                 <tr key={k} onClick={onRowClick ? () => onRowClick(r) : undefined}
-                  className={`h-14 border-b border-line last:border-0 ${on ? 'bg-primary-subtle' : onRowClick ? 'cursor-pointer transition-colors hover:bg-surface-soft' : ''} ${rowClass?.(r) ?? ''}`}>
-                  {selected && <td className="px-3" onClick={(e) => e.stopPropagation()}><input type="checkbox" aria-label="Select row" checked={!!on} onChange={() => toggle(k)} className="size-4 accent-primary" /></td>}
-                  {columns.map((c) => <td key={c.key} className={`px-3 ${c.align === 'right' ? 'text-right tabular-nums' : ''} ${c.hideBelow ? HIDE[c.hideBelow] : ''} ${c.className ?? ''}`}>{c.render(r)}</td>)}
+                  className={`group h-14 ${onRowClick ? 'cursor-pointer' : ''} ${rowClass?.(r) ?? ''}`}>
+                  {selected && <td className={`${CELL} ${on ? SEL : ""} px-3`} onClick={(e) => e.stopPropagation()}><input type="checkbox" aria-label="Select row" checked={!!on} onChange={() => toggle(k)} className="size-4 accent-primary" /></td>}
+                  {columns.map((c) => <td key={c.key} className={`${CELL} ${on ? SEL : ''} px-3 ${c.align === 'right' ? 'text-right tabular-nums' : ''} ${c.hideBelow ? HIDE[c.hideBelow] : ''} ${c.className ?? ''}`}>{c.render(r)}</td>)}
                 </tr>
               )
             })}
@@ -83,11 +86,11 @@ export function DataTable<T>({ rows, columns, rowKey, loading, sort, onSort, sel
         </table>
       </div>
       {card && (
-        <ul className="divide-y divide-line px-4 md:hidden">
+        <ul className="flex flex-col gap-1.5 p-2 md:hidden">
           {rows.map((r) => {
             const k = rowKey(r)
             return (
-              <li key={k} className="flex items-start gap-3 py-3">
+              <li key={k} className="flex items-start gap-3 rounded-xl border border-line bg-white px-3 py-3">
                 {selected && <input type="checkbox" aria-label="Select row" checked={!!selected.has(k)} onChange={() => toggle(k)} className="mt-1 size-5 accent-primary" />}
                 <div className={`min-w-0 flex-1 ${onRowClick ? 'cursor-pointer' : ''}`} onClick={onRowClick ? () => onRowClick(r) : undefined}>{card(r)}</div>
               </li>

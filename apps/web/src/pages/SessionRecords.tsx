@@ -75,7 +75,7 @@ export default function SessionRecords() {
       </div>
 
       {recs.error ? <ErrorCard title="Couldn't load the records" reason={recs.error.message} onRetry={recs.reload} /> : (
-        <section className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
+        <section className="table-panel">
           <DataTable<AttendanceRecord> label="Attendance records" rows={rows} loading={recs.loading && !recs.data} rowKey={(r) => r.student.id} sort={sort} onSort={setSort}
             selected={s.status === 'CANCELLED' ? undefined : selected} onSelect={setSelected} onRowClick={setOpen}
             columns={[

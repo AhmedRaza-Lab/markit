@@ -112,7 +112,7 @@ export default function LeaveReview() {
   const anyFilter = search.trim() !== '' || type !== ''
 
   return (
-    <div className="flex max-w-4xl flex-col gap-5">
+    <div className="flex flex-col gap-6">
       <PageHeader title="Leave requests" subtitle={['Approve or reject leave. Approved days show as Leave, not Absent.']} />
 
       {failed && <ErrorCard title="Couldn't load leave requests" reason={failed} onRetry={load} />}
@@ -161,12 +161,12 @@ export default function LeaveReview() {
                 : <EmptyState icon="inbox" title={EMPTY[tab].title} help={EMPTY[tab].help} />}
             </div>
           )}
-          {visible.map((l) => (
+          {visible.length > 0 && <div className="grid items-stretch gap-4 md:grid-cols-2 xl:grid-cols-3">{visible.map((l) => (
             <RequestCard key={l.id} leave={l} memberLabel={labels[l.user.role ?? 'MEMBER'].one} selected={selected.has(l.id)}
               onSelect={() => toggle(l.id)}
               onApprove={() => setConfirm({ action: 'approve', items: [l] })}
               onReject={() => setConfirm({ action: 'reject', items: [l] })} />
-          ))}
+          ))}</div>}
         </div>
       )}
 
@@ -195,7 +195,7 @@ function confirmTitle(c: Confirm | null) {
 
 function CardsSkeleton() {
   return (
-    <div role="status" aria-label="Loading" className="flex flex-col gap-4">
+    <div role="status" aria-label="Loading" className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       {[0, 1, 2].map((i) => (
         <div key={i} className="flex flex-col gap-3 rounded-2xl border border-line bg-white shadow-card p-5">
           <div className="flex items-center gap-3">

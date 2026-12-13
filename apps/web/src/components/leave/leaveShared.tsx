@@ -27,7 +27,7 @@ export const LEAVE_TYPES: { value: LeaveType; short: string; label: string; chip
 // The leave type is a category, not a status, so it stays neutral grey: colour is kept for Pending / Approved / Rejected.
 export function TypeChip({ type }: { type: LeaveType }) {
   const t = LEAVE_TYPES.find((x) => x.value === type) ?? LEAVE_TYPES[3]!
-  return <span className="inline-flex h-6 shrink-0 items-center rounded-md bg-surface-muted px-2 text-xs font-medium text-muted">{t.label}</span>
+  return <span className="inline-flex shrink-0 items-center rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-notyet-ink ring-1 ring-line-strong ring-inset">{t.label}</span>
 }
 
 // "2026-11-24" or an ISO string -> a local Date at midnight

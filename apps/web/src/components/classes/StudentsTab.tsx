@@ -75,7 +75,7 @@ export function StudentsTab({ cls, onChanged }: { cls: ClassGroup; onChanged: ()
           <input type="file" accept=".xlsx" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) fromExcel(f); e.target.value = '' }} />
         </label>
       </div>
-      <div className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
+      <div className="table-panel">
         <DataTable label="Students in this class" rows={students} loading={loading && !data} rowKey={(r) => r.user.id} sort={sort} onSort={setSort} selected={selected} onSelect={setSelected}
           columns={[
             // "Inactive" shows only when it is true; an "Active" label on every row said nothing.
