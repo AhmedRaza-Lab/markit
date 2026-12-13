@@ -541,7 +541,7 @@ add('GET', '/reports/v2/:type', ({ p, q }) => {
     const weeks = new Map<string, MRecord[]>()
     for (const r of recs) { const d = new Date(sess(r.sessionId)!.date + 'T00:00'); d.setDate(d.getDate() - ((d.getDay() + 6) % 7)); const k = d.toISOString().slice(5, 10); weeks.set(k, [...(weeks.get(k) ?? []), r]) }
     const out: OverviewReport = {
-      cards: { avgRate: rateOf(recs), sessions: sessions.length, late: count(recs, 'LATE'), absent: count(recs, 'ABSENT'), leave: count(recs, 'LEAVE') },
+      cards: { avgRate: rateOf(recs), sessions: sessions.length, present: count(recs, 'PRESENT'), late: count(recs, 'LATE'), absent: count(recs, 'ABSENT'), leave: count(recs, 'LEAVE') },
       byClass: classes.map((id) => ({ classId: id, name: cls(id)!.name, rate: rateOf(recs.filter((r) => sess(r.sessionId)!.groupId === id)) })).sort((a, b) => (a.rate ?? 101) - (b.rate ?? 101)),
       byWeek: [...weeks.entries()].sort().map(([k, l]) => ({ label: `Week of ${k.slice(3)}/${k.slice(0, 2)}`, rate: rateOf(l) })),
     }

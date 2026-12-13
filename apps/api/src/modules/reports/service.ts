@@ -51,7 +51,7 @@ export async function report(type: ReportType, f: Filters) {
   if (type === "by-student") return byStudent(where, f.status);
 
   // overview and by-class: the database counts, so only small grouped tables come back
-  if (sessionIds.length === 0) return type === "overview" ? { cards: { avgRate: null, sessions: 0, late: 0, absent: 0, leave: 0 }, byClass: [], byWeek: [] } : [];
+  if (sessionIds.length === 0) return type === "overview" ? { cards: { avgRate: null, sessions: 0, present: 0, late: 0, absent: 0, leave: 0 }, byClass: [], byWeek: [] } : [];
   const only = f.studentId ? Prisma.sql`AND a.userId = ${f.studentId}` : Prisma.empty;
   const groups = await prisma.group.findMany({ where: { id: { in: [...new Set(sessions.map((s) => s.groupId))] } }, include: { department: true } });
 
@@ -67,7 +67,7 @@ export async function report(type: ReportType, f: Filters) {
     const all = totals(lines, () => 0).get(0) ?? empty();
     const weeks = totals(lines, (i) => dateStr(lines[i].weekDate));
     return {
-      cards: { avgRate: rate(all), sessions: sessions.length, late: all.late, absent: all.absent, leave: all.leave },
+      cards: { avgRate: rate(all), sessions: sessions.length, present: all.present, late: all.late, absent: all.absent, leave: all.leave },
       byClass: groups
         .map((g) => ({ classId: g.id, name: g.name, rate: rate(byClass.get(g.id) ?? empty()) }))
         .sort((a, b) => (a.rate ?? 101) - (b.rate ?? 101)),

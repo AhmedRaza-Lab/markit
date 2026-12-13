@@ -151,7 +151,7 @@ export type AuditEntry = { id: number; at: string; actor: { type: 'USER' | 'DEVI
 // ---- Reports and dashboard ---------------------------------------------------------------------------
 export type ReportFilters = { from: string; to: string; departmentId?: number; classId?: number; studentId?: number; status?: Status }
 export type OverviewReport = {
-  cards: { avgRate: number | null; sessions: number; late: number; absent: number; leave: number }
+  cards: { avgRate: number | null; sessions: number; present: number; late: number; absent: number; leave: number }
   byClass: { classId: number; name: string; rate: number | null }[]
   byWeek: { label: string; rate: number | null }[]
 }

@@ -225,6 +225,9 @@ describe("reports and dashboard", () => {
     }
     const overview = await c.get("/reports/v2/overview");
     assert.ok(overview.body.cards.sessions >= 2);
+    const k = overview.body.cards;
+    assert.ok(k.present >= 1, "the overview counts Present marks for the status split");
+    assert.equal(k.avgRate, Math.round(((k.present + k.late) / (k.present + k.late + k.absent)) * 100));
   });
 
   it("builds the monthly register and its Excel file", async () => {

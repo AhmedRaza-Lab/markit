@@ -1,6 +1,7 @@
 // Reports (plan D10). One filter bar (date range, department, class, student, status) shared by 7 report types.
 // The filters stay in the URL so a report can be shared and reloaded. Every report can be exported as CSV and printed (A4 landscape).
-// Types: Overview, By class, By student, Register (one class and month), Late, Absent, Leave.
+// Overview redesigned 2026-12-13 (components/reports/Overview.tsx). Types: Overview, By class, By student, Register (one class and month), Late, Absent, Leave.
+import { Flag } from '../components/ds/Flag'
 import { RateBadge } from '../components/ds/RateBadge'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
@@ -109,7 +110,9 @@ function ReportBody({ tab, q, onExport, onOpenStudent, onOpenClass, onRange, onG
   useEffect(() => { onExport(rows) }, [rows]) // eslint-disable-line react-hooks/exhaustive-deps
 
   if (error) return <ErrorCard title="Couldn't load this report" reason={error.message} onRetry={reload} />
-  if (loading && !data) return <div className="flex flex-col gap-4"><div className="grid grid-cols-5 gap-4 max-lg:grid-cols-2">{[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-28 rounded-2xl" />)}</div><Skeleton className="h-64 rounded-2xl" /></div>
+  if (loading && !data) return tab === 'overview'
+    ? <div className="flex flex-col gap-4"><Skeleton className="h-40 rounded-2xl" /><Skeleton className="h-48 rounded-2xl" /><div className="grid gap-4 xl:grid-cols-2"><Skeleton className="h-72 rounded-2xl" /><Skeleton className="h-72 rounded-2xl" /></div></div>
+    : <Skeleton className="h-96 rounded-2xl" />
   const nothing = <section className="rounded-2xl border border-line bg-white shadow-card"><EmptyState icon="chart" title="Nothing to report for these filters" help="Try a wider date range or fewer filters." /></section>
 
   if (tab === 'overview' && data && 'cards' in data) {
@@ -126,14 +129,14 @@ function ReportBody({ tab, q, onExport, onOpenStudent, onOpenClass, onRange, onG
       { key: 'p', header: 'Present', align: 'right', hideBelow: 'md', render: (r) => r.present }, { key: 'l', header: 'Late', align: 'right', render: (r) => r.late }, { key: 'a', header: 'Absent', align: 'right', render: (r) => r.absent }, { key: 'lv', header: 'Leave', align: 'right', hideBelow: 'lg', render: (r) => r.leave },
       { key: 'r', header: 'Rate', align: 'right', render: (r) => <RateBadge rate={r.rate} /> }, { key: 'm', header: 'Avg late', align: 'right', hideBelow: 'lg', render: (r) => (r.avgLateMin ? `${r.avgLateMin} min` : '—') },
       // Only "Short" is worth a badge; "Regular" on every other row was noise
-      { key: 'st', header: 'Standing', render: (r) => (r.rate !== null && r.rate < 75 ? <span className="inline-flex items-center rounded-xl bg-danger-subtle px-2.5 py-1 text-xs font-semibold text-danger-ink">Short</span> : <span className="text-[13px] text-muted">Regular</span>) }]}
+      { key: 'st', header: 'Standing', render: (r) => (r.rate !== null && r.rate < 75 ? <Flag tone="danger" icon="alert">Short</Flag> : <span className="text-[13px] text-muted">Regular</span>) }]}
     card={(r) => <div className="flex justify-between gap-2"><div><p className="font-medium">{r.name}</p><p className="text-xs text-muted tabular-nums">{r.code} · {r.late} late · {r.absent} absent</p></div><span className="text-sm font-semibold tabular-nums">{pct(r.rate)}</span></div>} />)
   if (tab === 'late') return wrap(<DataTable<LateRow> label="Late arrivals" rows={data as LateRow[]} rowKey={(r) => r.recordId} empty={nothing}
     columns={[{ key: 'n', header: 'Student', render: (r) => <div><p className="font-medium">{r.student.name}</p><p className="text-xs text-muted tabular-nums">{r.student.code}</p></div> }, { key: 'c', header: 'Class', hideBelow: 'md', render: (r) => r.className }, { key: 'd', header: 'Date', render: (r) => dateShort(r.date) }, { key: 'ci', header: 'Check-in', render: (r) => <span className="tabular-nums">{timeOf(r.checkInAt)}</span> }, { key: 'lb', header: 'Late by', align: 'right', render: (r) => <span className="font-semibold text-warning">{r.lateByMin} min</span> }]}
     card={(r) => <div className="flex justify-between gap-2"><div><p className="font-medium">{r.student.name}</p><p className="text-xs text-muted">{r.className} · {dateShort(r.date)} · {timeOf(r.checkInAt)}</p></div><span className="text-sm font-semibold text-warning">{r.lateByMin} min</span></div>} />)
   if (tab === 'absent') return wrap(<DataTable<AbsentRow> label="Absences" rows={data as AbsentRow[]} rowKey={(r) => r.student.id} onRowClick={(r) => onOpenStudent({ id: r.student.id, name: r.student.name, code: r.student.code })} empty={nothing}
     columns={[{ key: 'n', header: 'Student', render: (r) => <div><p className="font-medium">{r.student.name}</p><p className="text-xs text-muted tabular-nums">{r.student.code}</p></div> }, { key: 'c', header: 'Class', hideBelow: 'md', render: (r) => r.className }, { key: 'a', header: 'Absences', align: 'right', render: (r) => r.dates.length },
-      { key: 'k', header: 'In a row', align: 'right', render: (r) => (r.consecutive >= 3 ? <span className="rounded-xl bg-danger-subtle px-2.5 py-1 text-xs font-semibold text-danger-ink" title="Three or more in a row">{r.consecutive} in a row</span> : r.consecutive) }]}
+      { key: 'k', header: 'In a row', align: 'right', render: (r) => (r.consecutive >= 3 ? <Flag tone="danger" icon="calendar">{`${r.consecutive} in a row`}</Flag> : r.consecutive) }]}
     card={(r) => <div className="flex justify-between gap-2"><div><p className="font-medium">{r.student.name}</p><p className="text-xs text-muted">{r.className} · {r.dates.length} absences</p></div>{r.consecutive >= 3 && <span className="text-xs font-semibold text-danger">{r.consecutive} in a row</span>}</div>} />)
   return wrap(<DataTable<LeaveRow> label="Leave" rows={data as LeaveRow[]} rowKey={(r) => `${r.student.id}${r.from}`} empty={nothing}
     columns={[{ key: 'n', header: 'Student', render: (r) => <div><p className="font-medium">{r.student.name}</p><p className="text-xs text-muted">{r.student.code}</p></div> }, { key: 't', header: 'Type', render: (r) => r.type }, { key: 'd', header: 'Dates', render: (r) => rangeText(r.from, r.to) }, { key: 's', header: 'Status', render: (r) => <StatusBadge status={r.status} /> }]}
