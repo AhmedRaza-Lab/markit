@@ -13,9 +13,10 @@ import { Icon } from '../components/Icon'
 import { Roster, type Draft } from '../components/live/Roster'
 import type { Row } from '../components/live/types'
 import { Modal } from '../components/Modal'
+import { TextField } from '../components/form'
 import { PageHeader } from '../components/PageHeader'
 import { ScannerPanel } from '../components/scanner/ScannerPanel'
-import { ErrorCard, Skeleton } from '../components/States'
+import { ErrorCard, PageSkeleton, Skeleton } from '../components/States'
 import { StatusBadge } from '../components/StatusBadge'
 import { Tabs } from '../components/Tabs'
 import { StatCard, StatGroup } from '../components/StatCard'
@@ -87,7 +88,7 @@ export default function SessionLive() {
 
   if (sess.error) return <ErrorCard title="Couldn't open this session" reason={sess.error.message} onRetry={sess.reload} />
   const s = sess.data
-  if (!s) return <Skeleton className="h-96 rounded-card" />
+  if (!s) return <PageSkeleton label="Loading session" stats={6} tabs />
   const labels = roleLabels(user?.org.type ?? 'COLLEGE')
   const inCount = s.counts.present + s.counts.late
   const unmarked = rows.filter((r) => r.status === null).length
@@ -129,7 +130,7 @@ export default function SessionLive() {
       </div>
 
       {dirtyCount > 0 && (
-        <div role="region" aria-label="Unsaved changes" className="sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-card border border-line bg-white shadow-card px-5 py-3 shadow-[var(--shadow-overlay)] max-md:fixed max-md:inset-x-3 max-md:bottom-3">
+        <div role="region" aria-label="Unsaved changes" className="sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-card border border-line bg-white px-5 py-3 shadow-overlay max-md:fixed max-md:inset-x-3 max-md:bottom-3">
           <p className="text-sm tabular-nums"><span className="font-semibold">{dirtyCount} unsaved {dirtyCount === 1 ? 'change' : 'changes'}</span> · Present {counts.PRESENT} · Late {counts.LATE} · Absent {counts.ABSENT} · Leave {counts.LEAVE}</p>
           <div className="ml-auto flex gap-2"><Button variant="secondary" block={false} onClick={() => setDraft({})}>Discard</Button><Button block={false} onClick={() => setSaveOpen(true)}>Save attendance</Button></div>
         </div>
@@ -138,8 +139,7 @@ export default function SessionLive() {
       <Modal open={saveOpen} title={`Save attendance for ${s.groupName}?`} confirmLabel="Save" loading={busy} onConfirm={save} onClose={() => setSaveOpen(false)}>
         {counts.PRESENT} Present, {counts.LATE} Late, {counts.ABSENT} Absent, {counts.LEAVE} Leave.
         {corrections.length > 0 && (
-          <label className="mt-3 block text-label font-medium text-ink">{corrections.length} of these change someone who is already marked. Why?
-            <input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Scanned the wrong card" className="mt-1.5 h-11 w-full rounded-control border border-line-strong px-3 text-sm font-normal outline-none focus:border-primary" /></label>
+          <div className="mt-3"><TextField label={`${corrections.length} of these change someone who is already marked. Why?`} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Scanned the wrong card" /></div>
         )}
       </Modal>
       <Modal open={endOpen} danger title={`End ${s.groupName}?`} confirmLabel="End session" loading={busy} onConfirm={end} onClose={() => setEndOpen(false)}

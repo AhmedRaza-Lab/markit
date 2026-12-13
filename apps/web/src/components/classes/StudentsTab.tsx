@@ -1,5 +1,6 @@
 // Class detail → Students and Teachers (plan D7). Students: search, sort, select, add (search or Excel), remove, move,
 // print QR cards. Teachers: add and remove; an admin can edit any class, a teacher only their own and may add co-teachers.
+import { RateBadge } from '../ds/RateBadge'
 import { useMemo, useState } from 'react'
 import type { ClassGroup, EnrollmentRow } from '../../api/contracts'
 import { changeEnrollments, listClasses, listEnrollments, listTeachers } from '../../api/endpoints/classes'
@@ -80,7 +81,7 @@ export function StudentsTab({ cls, onChanged }: { cls: ClassGroup; onChanged: ()
             // "Inactive" shows only when it is true; an "Active" label on every row said nothing.
             { key: 'name', header: 'Student', sort: 'name', render: (r: EnrollmentRow) => <div className="flex items-center gap-3"><Avatar name={r.user.name} /><div className="min-w-0"><p className="flex items-center gap-2 truncate font-medium">{r.user.name}{!r.active && <InactiveBadge />}</p><p className="text-xs text-muted tabular-nums">{r.user.code}</p></div></div> },
             { key: 'timing', header: 'Timing', hideBelow: 'md', render: (r: EnrollmentRow) => r.hasCustomTiming ? <span className="text-label font-medium text-warning">Custom timing</span> : <span className="text-label text-muted">Class timing</span> },
-            { key: 'rate', header: 'Rate', sort: 'rate', align: 'right', render: (r: EnrollmentRow) => <span className={r.rate !== null && r.rate < 75 ? 'font-semibold text-danger' : ''}>{pct(r.rate)}</span> },
+            { key: 'rate', header: 'Rate', sort: 'rate', align: 'right', render: (r: EnrollmentRow) => <RateBadge rate={r.rate} /> },
             { key: 'x', header: '', className: 'w-24 text-right', render: (r: EnrollmentRow) => <button type="button" aria-label={`Remove ${r.user.name} from ${cls.name}`} onClick={() => setRemove([r.user.id])} className="rounded-md px-2 py-1.5 text-label font-medium text-muted hover:bg-danger-subtle hover:text-danger focus-visible:outline-3 focus-visible:outline-focus">Remove</button> },
           ]}
           card={(r) => <div className="flex items-center gap-3"><Avatar name={r.user.name} /><div className="min-w-0 flex-1"><p className="flex items-center gap-2 truncate font-medium">{r.user.name}{!r.active && <InactiveBadge />}</p><p className="text-xs text-muted tabular-nums">{r.user.code} · {pct(r.rate)}{r.hasCustomTiming ? ' · Custom timing' : ''}</p></div></div>}

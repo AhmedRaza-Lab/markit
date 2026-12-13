@@ -1,6 +1,7 @@
 // The Scanner tab of a live session (plan D4). Two inputs feed the same `POST /scans`: the phone / laptop camera and a
 // USB / Bluetooth keyboard-wedge scanner. Each scan gets a big result card, a sound, and a line in "Recent scans".
 // Wrong class? "Mark anyway" adds the student by hand (needs a reason, goes to the audit log).
+import { TextField } from '../form'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { Html5Qrcode } from 'html5-qrcode'
 import type { ScanResponse, Session } from '../../api/contracts'
@@ -102,7 +103,7 @@ export function ScannerPanel({ session, onScanned }: { session: Session; onScann
       </div>
       <Modal open={!!anyway} title={`Mark ${anyway?.student?.name} anyway?`} confirmLabel="Mark Present" onConfirm={markAnyway} onClose={() => { setAnyway(null); setReason('') }}>
         They are not enrolled in {session.groupName}. This is recorded as a manual change with your name and reason.
-        <label className="mt-3 block text-label font-medium text-ink">Reason<input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Joining this class today" className="mt-1.5 h-11 w-full rounded-control border border-line-strong px-3 text-sm font-normal outline-none focus:border-primary" /></label>
+        <div className="mt-3"><TextField label="Reason" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Joining this class today" /></div>
       </Modal>
     </div>
   )

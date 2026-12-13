@@ -56,3 +56,16 @@ export function TableSkeleton({ rows = 6 }: { rows?: number }) {
     </div>
   )
 }
+
+// A whole page while it loads, in the page's own shape: title and subtitle, an optional row of number cards,
+// an optional tab bar, then the main panel. Nothing jumps when the real page arrives.
+export function PageSkeleton({ label, stats = 0, tabs = false }: { label: string; stats?: number; tabs?: boolean }) {
+  return (
+    <div role="status" aria-label={label} className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2"><Skeleton className="h-9 w-64 max-w-full rounded-control" /><Skeleton className="h-4 w-80 max-w-full" /></div>
+      {stats > 0 && <div className="flex flex-wrap gap-4">{Array.from({ length: stats }, (_, i) => <Skeleton key={i} className="h-28 flex-[1_1_150px] rounded-card" />)}</div>}
+      {tabs && <Skeleton className="h-10 w-full max-w-2xl rounded-control" />}
+      <Skeleton className="h-80 rounded-card" />
+    </div>
+  )
+}

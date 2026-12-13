@@ -25,7 +25,7 @@ export function Drawer({ title, subtitle, onClose, footer, children }: Props) {
         aria-labelledby="drawer-title"
         onKeyDown={onKeyDown}
         onClick={(e) => e.stopPropagation()}
-        className="flex h-full w-full max-w-[480px] flex-col border-l border-line bg-white shadow-[var(--shadow-overlay)] max-md:max-w-none max-md:border-0"
+        className="flex h-full w-full max-w-[480px] flex-col border-l border-line bg-white shadow-overlay max-md:max-w-none max-md:border-0"
       >
         <header className="flex items-start justify-between gap-4 border-b border-line px-6 py-5 max-md:px-4">
           <div className="min-w-0">

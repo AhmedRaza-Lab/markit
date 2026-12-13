@@ -12,6 +12,7 @@ import { Button } from '../components/Button'
 import { DemoDataChip } from '../components/DemoDataChip'
 import { SelectField } from '../components/form'
 import { Modal } from '../components/Modal'
+import { TextField } from '../components/form'
 import { PageHeader } from '../components/PageHeader'
 import { StartSessionDialog } from '../components/scanner/StartSessionDialog'
 import { EmptyState, ErrorCard, Skeleton } from '../components/States'
@@ -59,7 +60,7 @@ export default function Today() {
                 </div>
                 {(s.status === 'LIVE' || s.status === 'ENDED') && (
                   <div className="w-28 text-sm tabular-nums"><span className="text-2xl font-display font-semibold">{done}</span><span className="text-muted"> / {s.counts.expected}</span>
-                    <div className="mt-1 h-1.5 rounded-full bg-primary-light"><div className="h-full rounded-full bg-primary" style={{ width: `${s.counts.expected ? (done / s.counts.expected) * 100 : 0}%` }} /></div></div>
+                    <div role="progressbar" aria-label={`${s.groupName}: checked in`} aria-valuemin={0} aria-valuemax={s.counts.expected} aria-valuenow={done} className="mt-1 h-1.5 overflow-hidden rounded-full bg-present-subtle"><div className="h-full rounded-full bg-present" style={{ width: `${s.counts.expected ? (done / s.counts.expected) * 100 : 0}%` }} /></div></div>
                 )}
                 <div className="flex gap-2">
                   {s.status === 'SCHEDULED' && <Button block={false} onClick={() => setStarting({ groupId: s.groupId, groupName: s.groupName, session: s })}>Start</Button>}
@@ -76,7 +77,7 @@ export default function Today() {
       {extra && <ExtraDialog onClose={() => setExtra(false)} onPick={(c) => { setExtra(false); setStarting(c) }} />}
       <Modal open={!!cancel} danger title={`Cancel ${cancel?.groupName}?`} confirmLabel="Cancel session" onConfirm={doCancel} onClose={() => { setCancel(null); setReason('') }}>
         Nobody is marked Absent and the session is left out of the attendance %.
-        <label className="mt-3 block text-label font-medium text-ink">Reason<input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Teacher on leave" className="mt-1.5 h-11 w-full rounded-control border border-line-strong px-3 text-sm font-normal outline-none focus:border-primary focus:ring-2 focus:ring-focus/50" /></label>
+        <div className="mt-3"><TextField label="Reason" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Teacher on leave" /></div>
       </Modal>
     </div>
   )

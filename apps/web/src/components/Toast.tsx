@@ -40,7 +40,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div aria-live="polite" className="fixed right-6 bottom-6 z-50 flex w-[360px] flex-col gap-2 max-md:top-4 max-md:right-4 max-md:bottom-auto max-md:left-4 max-md:w-auto">
         {items.map((t) => (
           <div key={t.id} role={t.kind === 'error' ? 'alert' : 'status'}
-            className="flex items-center gap-3 rounded-panel border border-line bg-white px-4 py-3 text-sm shadow-[var(--shadow-overlay)]">
+            className="flex items-center gap-3 rounded-panel border border-line bg-white px-4 py-3 text-sm shadow-overlay">
             <span className={LOOK[t.kind].box}><Icon name={LOOK[t.kind].icon} /></span>
             <span className="flex-1">{t.text}</span>
             {t.action && (

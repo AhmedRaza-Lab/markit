@@ -25,7 +25,7 @@ export function FilterMore({ count, children, onClear }: { count: number; childr
       </button>
       {open && (
         <div role="dialog" aria-label="More filters"
-          className="absolute left-0 z-30 mt-2 flex w-72 flex-col gap-3 rounded-card border border-accent-line bg-white p-4 shadow-[var(--shadow-overlay)] [&_select]:w-full">
+          className="absolute left-0 z-30 mt-2 flex w-72 flex-col gap-3 rounded-card border border-accent-line bg-white p-4 shadow-overlay [&_select]:w-full">
           {children}
           <div className="flex items-center justify-between gap-2 border-t border-line pt-3">
             {onClear && count > 0 ? <button type="button" onClick={onClear} className="cursor-pointer text-sm font-semibold text-primary-dark hover:underline">Clear these</button> : <span />}

@@ -17,7 +17,7 @@ import { DemoDataChip } from '../components/DemoDataChip'
 import { SearchBox } from '../components/FilterBar'
 import { Icon } from '../components/Icon'
 import { PageHeader } from '../components/PageHeader'
-import { EmptyState, ErrorCard, Skeleton } from '../components/States'
+import { EmptyState, ErrorCard, PageSkeleton } from '../components/States'
 import { StatusBadge } from '../components/StatusBadge'
 import { Button } from '../components/Button'
 import { useToast } from '../components/Toast'
@@ -53,7 +53,7 @@ export default function SessionRecords() {
 
   if (sess.error) return <ErrorCard title="Couldn't open this session" reason={sess.error.message} onRetry={sess.reload} />
   const s = sess.data
-  if (!s) return <Skeleton className="h-96 rounded-card" />
+  if (!s) return <PageSkeleton label="Loading session records" />
   const all = recs.data ?? []
   const n = (f: Filter) => all.filter((r) => (f === 'ALL' ? true : f === 'NOT_YET' ? r.status === null : r.status === f)).length
   const chosen = all.filter((r) => selected.has(r.student.id))
@@ -76,7 +76,7 @@ export default function SessionRecords() {
 
       {recs.error ? <ErrorCard title="Couldn't load the records" reason={recs.error.message} onRetry={recs.reload} /> : (
         <section className="table-panel">
-          <DataTable<AttendanceRecord> label="Attendance records" rows={rows} loading={recs.loading && !recs.data} rowKey={(r) => r.student.id} sort={sort} onSort={setSort}
+          <DataTable<AttendanceRecord> label="Attendance records" rows={rows} loading={recs.loading && !recs.data} rowKey={(r) => r.student.id} rowName={(r) => r.student.name} sort={sort} onSort={setSort}
             selected={s.status === 'CANCELLED' ? undefined : selected} onSelect={setSelected} onRowClick={setOpen}
             columns={[
               { key: 'name', header: 'Student', sort: 'name', render: (r) => <div className="flex items-center gap-3"><Avatar name={r.student.name} /><div className="min-w-0"><p className="truncate font-medium">{r.student.name}</p><p className="text-xs text-muted tabular-nums">{r.student.code}</p></div></div> },

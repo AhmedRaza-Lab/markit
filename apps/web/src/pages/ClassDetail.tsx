@@ -11,11 +11,12 @@ import { CustomTimingsTab, OverviewTab, RulesTab, SessionsTab } from '../compone
 import { ScheduleTab } from '../components/classes/ScheduleTab'
 import { StudentsTab, TeachersTab } from '../components/classes/StudentsTab'
 import { Button } from '../components/Button'
+import { Card } from '../components/Card'
 import { DemoDataChip } from '../components/DemoDataChip'
 import { Icon } from '../components/Icon'
 import { Modal } from '../components/Modal'
 import { PageHeader } from '../components/PageHeader'
-import { ErrorCard, Skeleton } from '../components/States'
+import { ErrorCard, PageSkeleton } from '../components/States'
 import { Tabs } from '../components/Tabs'
 import { TimingPanel } from '../components/timing/TimingPanel'
 import { useToast } from '../components/Toast'
@@ -33,8 +34,9 @@ export default function ClassDetail() {
   const [archiveOpen, setArchiveOpen] = useState(false)
   const admin = user?.role === 'ADMIN'
 
-  if (error) return <div className="flex flex-col gap-4"><Link to="/classes" className="text-sm font-semibold text-primary-dark hover:underline">← Classes</Link><ErrorCard title="Couldn't open this class" reason={error.message} onRetry={reload} /></div>
-  if (!cls) return <Skeleton className="h-96 rounded-card" />
+  const back = <div><Link to="/classes" className="inline-flex items-center gap-1 text-sm font-semibold text-primary-dark hover:underline"><Icon name="chevronLeft" className="size-4" /> {admin ? 'Classes' : 'My classes'}</Link></div>
+  if (error) return <div className="flex flex-col gap-4">{back}<ErrorCard title="Couldn't open this class" reason={error.message} onRetry={reload} /></div>
+  if (!cls) return <div className="flex flex-col gap-5">{back}<PageSkeleton label="Loading class" tabs /></div>
 
   const mine = true // the server only sends a teacher the classes they may manage
   const items: { value: Tab; label: string; count?: number }[] = [
@@ -43,7 +45,7 @@ export default function ClassDetail() {
   ]
   return (
     <div className="flex flex-col gap-5">
-      <div><Link to="/classes" className="inline-flex items-center gap-1 text-sm font-semibold text-primary-dark hover:underline focus-visible:outline-3 focus-visible:outline-focus"><Icon name="chevronLeft" className="size-4" /> {admin ? 'Classes' : 'My classes'}</Link></div>
+      {back}
       <PageHeader title={cls.name} subtitle={[[cls.code, cls.departmentName, cls.room].filter(Boolean).join(' · '), cls.archived ? 'Archived' : '']}
         actions={<><DemoDataChip /><Button variant="secondary" block={false} onClick={() => setEdit(true)}>Edit</Button>
           {admin && <Button variant="secondary" block={false} onClick={() => (cls.archived ? archiveClass(cls.id, false).then(() => { toast.success('Class restored'); reload() }) : setArchiveOpen(true))}>{cls.archived ? 'Restore' : 'Archive'}</Button>}</>} />
@@ -53,7 +55,7 @@ export default function ClassDetail() {
         {tab === 'students' && <StudentsTab cls={cls} onChanged={reload} />}
         {tab === 'teachers' && <TeachersTab cls={cls} onChanged={reload} />}
         {tab === 'schedule' && <ScheduleTab groupId={cls.id} readOnly={!mine} room={cls.room} />}
-        {tab === 'timing' && <div className="max-w-4xl rounded-card border border-line bg-white shadow-card p-6 max-md:p-4"><TimingPanel scope="GROUP" scopeId={cls.id} title={`Timing for ${cls.name}`} /></div>}
+        {tab === 'timing' && <Card className="max-w-4xl"><TimingPanel scope="GROUP" scopeId={cls.id} title={`Timing for ${cls.name}`} /></Card>}
         {tab === 'custom' && <CustomTimingsTab cls={cls} readOnly={!mine} />}
         {tab === 'rules' && <RulesTab key={JSON.stringify(cls.rules)} cls={cls} readOnly={!mine} onChanged={reload} />}
         {tab === 'sessions' && <SessionsTab cls={cls} />}

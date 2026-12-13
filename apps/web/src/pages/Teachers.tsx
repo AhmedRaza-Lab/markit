@@ -60,7 +60,7 @@ export default function Teachers() {
 
       {list.error ? <ErrorCard title={`Couldn't load ${labels.many.toLowerCase()}`} reason={list.error.message} onRetry={list.reload} /> : (
         <section className="table-panel">
-          <DataTable<Teacher> label={labels.many} rows={list.data?.items ?? []} loading={list.loading && !list.data} rowKey={(t) => t.id} onRowClick={setDrawer}
+          <DataTable<Teacher> label={labels.many} rows={list.data?.items ?? []} loading={list.loading && !list.data} rowKey={(t) => t.id} rowName={(t) => t.name} onRowClick={setDrawer}
             columns={[
               { key: 'name', header: labels.one, render: (t) => <div className="flex items-center gap-3"><Avatar name={t.name} /><div className="min-w-0"><p className="truncate font-medium">{t.name}</p><p className="truncate text-xs text-muted">{t.email}</p></div></div> },
               { key: 'code', header: 'ID', hideBelow: 'md', render: (t) => <span className="whitespace-nowrap tabular-nums">{t.code ?? '—'}</span> },

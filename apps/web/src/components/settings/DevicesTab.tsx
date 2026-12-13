@@ -62,7 +62,7 @@ function Shell({ title, onClose, children }: { title: string; onClose: () => voi
   const { ref, onKeyDown } = useFocusTrap<HTMLDivElement>(onClose)
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4" onClick={onClose}>
-      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} onKeyDown={onKeyDown} onClick={(e) => e.stopPropagation()} className="flex w-full max-w-[440px] flex-col gap-4 rounded-card border border-line bg-white shadow-card p-6 shadow-[var(--shadow-overlay)] max-md:p-4">
+      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} onKeyDown={onKeyDown} onClick={(e) => e.stopPropagation()} className="flex w-full max-w-[440px] flex-col gap-4 rounded-card border border-line bg-white shadow-card p-6 shadow-overlay max-md:p-4">
         <h2 className="text-xl font-bold tracking-[-0.01em]">{title}</h2>{children}
       </div>
     </div>

@@ -139,7 +139,7 @@ function OrgTab() {
 
       {/* Appears only when something changed, and stays in view */}
       {dirty && (
-        <div role="region" aria-label="Unsaved changes" className="sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-card border border-accent-line bg-white px-5 py-3 shadow-[var(--shadow-overlay)]">
+        <div role="region" aria-label="Unsaved changes" className="sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-card border border-accent-line bg-white px-5 py-3 shadow-overlay">
           <span className="text-sm font-semibold">You have unsaved changes</span>
           <div className="ml-auto flex gap-2">
             <Button variant="secondary" block={false} onClick={() => { setF(null); setErr({}) }}>Discard</Button>

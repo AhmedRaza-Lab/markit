@@ -37,7 +37,7 @@ export function EntityPicker({ label, placeholder = 'Search by name or ID', sear
         }}
         className="h-11 rounded-control border border-line-strong bg-white px-3 text-sm outline-none placeholder:text-faint focus:border-primary focus:ring-2 focus:ring-focus/50" />
       {open && (
-        <ul id={`${id}-list`} role="listbox" className="absolute top-full z-30 mt-1 max-h-72 w-full overflow-auto rounded-panel border border-line bg-white py-1 shadow-[var(--shadow-overlay)]">
+        <ul id={`${id}-list`} role="listbox" className="absolute top-full z-30 mt-1 max-h-72 w-full overflow-auto rounded-panel border border-line bg-white py-1 shadow-overlay">
           {items.length === 0 ? <li className="px-3 py-3 text-sm text-muted">No match{q ? ` for “${q}”` : ''}</li> : items.map((it, i) => (
             <li key={it.id} role="option" aria-selected={i === at} onMouseDown={(e) => { e.preventDefault(); pick(it) }} onMouseEnter={() => setAt(i)}
               className={`flex cursor-pointer items-center gap-3 px-3 py-2 ${i === at ? 'bg-primary-subtle' : ''}`}>
