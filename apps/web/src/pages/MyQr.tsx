@@ -33,7 +33,7 @@ export default function MyQr() {
           {data ? <QrDisplay svg={data.svg} size={320} label={`Your QR code for ID ${data.code}`} /> : <Skeleton className="size-72 rounded-panel" />}
           {data && (
             <div className="w-full text-center">
-              <p className="text-xl font-bold tracking-[-0.01em]">{data.name}</p>
+              <p className="font-display text-xl font-semibold tracking-[-0.01em]">{data.name}</p>
               <p className="mt-0.5 text-sm text-muted tabular-nums">{data.code} · {data.orgName}</p>
               {data.classes.length > 0 && <p className="mt-2 text-label text-muted">{data.classes.join(' · ')}</p>}
               {data.version > 1 && <p className="mt-2 text-xs text-muted">Card v{data.version}. Your old card was replaced and no longer works.</p>}

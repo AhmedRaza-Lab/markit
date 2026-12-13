@@ -141,6 +141,9 @@ Decision: [[ADR-020 Auto-end and midnight kiosk]]. Notes: Dev Log 2026-12-13.
 - [x] P1 Slow spots: reports, students, classes, dashboard; measured with `scripts/perf-check.ts` (1,500 students, 102,400 marks)
 - [x] P2 Web loads each page on its own; camera and Excel code load only when used (first load 1,068 kB → 277 kB)
 - [x] R1 Reports overview redesign (summary with status split, needs attention, classes on a rate scale, weekly line)
+- [x] D1 Design System v3 from the logo: tokens, Lexend headings, one badge look, used on every page ([[ADR-021 Brand from the logo]])
+- [x] D2 Frontend pass: keyboard-reachable table rows, one rate badge, page-shaped loading, sign-in offline error, stronger green for white text
 - [ ] Fix the 3 old migrations that use lowercase table names before hosting on Linux (see Dev Log)
-- [ ] Owner hand tests: phone camera, USB scanner, printing and downloads, the new Reports overview in a browser
+- [ ] Owner hand tests: phone camera, USB scanner, printing and downloads, the new Reports overview and the new colours on every page in a browser
+- [ ] Update the Figma file to the v3 colours and fonts
 - [ ] Owner review, then the owner merges
