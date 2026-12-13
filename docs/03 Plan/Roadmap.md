@@ -143,6 +143,7 @@ Decision: [[ADR-020 Auto-end and midnight kiosk]]. Notes: Dev Log 2026-12-13.
 - [x] R1 Reports overview redesign (summary with status split, needs attention, classes on a rate scale, weekly line)
 - [x] D1 Design System v3 from the logo: tokens, Lexend headings, one badge look, used on every page ([[ADR-021 Brand from the logo]])
 - [x] D2 Frontend pass: keyboard-reachable table rows, one rate badge, page-shaped loading, sign-in offline error, stronger green for white text
+- [x] D3 Every Reports tab redesigned like the Overview: summary band, action-first lists, register week lines and daily %
 - [ ] Fix the 3 old migrations that use lowercase table names before hosting on Linux (see Dev Log)
 - [ ] Owner hand tests: phone camera, USB scanner, printing and downloads, the new Reports overview and the new colours on every page in a browser
 - [ ] Update the Figma file to the v3 colours and fonts
