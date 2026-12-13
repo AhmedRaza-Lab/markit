@@ -21,9 +21,11 @@ Read this first when starting a new chat. Updated 2026-12-06. Overwrite it each 
 3. Figma frames for the new screens ([[Figma Gap List]]); demo video.
 
 ## Known limits
-- No auto-end of sessions (dashboard shows "still open"; a class cannot start while an old session is live).
-- A teacher cannot find students outside their own classes to add them; an admin can.
-- Sessions with a start near midnight are not handled across days.
+- Fixed 2026-12-13 on `fix/gaps-tests-speed`: auto-end of forgotten sessions, teacher can find any student, kiosk across midnight ([[ADR-020 Auto-end and midnight kiosk]]).
+- The teacher's "today" list does not show yesterday's class that is still open just after midnight (the kiosk does).
+- 3 old migrations use lowercase table names (`organization`, `user`, `session`, `department`). They only run on MySQL with `lower_case_table_names=1` (Windows default). Most Linux hosts use 0, so `prisma migrate deploy` fails there. Fix before hosting.
+- Logout does not cancel the login token on the server (it ends when it expires). The login rate limit lives in memory and resets on restart.
+- An imported student with no password gets their ID code as password. Ask them to change it.
 
 ## Safety
 - Database backup from before the upgrade: `apps/api/backups/` (ignored by git).
