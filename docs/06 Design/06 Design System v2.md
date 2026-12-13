@@ -201,7 +201,7 @@ These rules were added while moving the remaining pages to v2. All follow the va
 | **Class / role tags** (changed) | Pill r12, `#DBE7FF` / `#1743B8` | — |
 | **MobileTabBar** (changed) | v2 icons; active = blue text + 3 px top bar | — |
 | **Logo** (login, onboarding, kiosk) | Same as the sidebar: 36 px white/blue tile, check stroke 3, 22/800 word | — |
-| **Login side panel** (changed) | Nav gradient, 44/800 headline, `#DCE8FF` small text | Hidden below 1024 px |
+| **Login** (rebuilt 2026-12-08) | Desktop: nav-gradient panel (46%, 480–680 px) with the headline at 72/800 (64 under 1536 px, 52 under 1280 px) inside white scan-frame corners (3 px, r8), one white scanline sweep on load (1.4 s, off for reduced motion); form on white, 420 px column, 48 px fields (`Input large`), 48 px button. Phone: short blue header with logo and framed headline (34 px), form on a white sheet (r24 top) that overlaps it by 24 px | Validation and wrong-password messages under the field; help line about password reset |
 
 ### Kept on purpose
 - **Green** stays for non-attendance success only: toasts, "Approved", the Excel import "done" panel, the Annual leave chip (ADR-019).

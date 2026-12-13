@@ -85,3 +85,7 @@ Related: [[Roadmap]], [[Design Audit]]
 - **"but before make a commit"** (2026-12-06) → Committed the dashboard redesign as `5f7115e`, without `.env`, the backup or the tool folders.
 - **"Apply our new design system to all remaining pages."** (word for word) plus: read the design system document and report first; list every page with its components and roles in batches; reuse tokens and components and add any new component to the document; keep all functionality; connect anything still on mock data; test each batch; document, recommend and wait.
   - Done, not committed. [[All Pages Redesign Report]]. Nothing was on mock data.
+
+## 2026-12-08
+- **"make a login page of frontend again i don't like current one spacing issue and more issues i see"** (word for word, with `/frontend-design`) → Login page rebuilt within Design System v2. Details: `Dev Log/2026-12-08.md`. Not committed.
+- **"center this that create visual appealing"** (2026-12-08, on a screenshot with the headline and the © footer circled) → Below 1024 px the logo, framed headline, explainer line and footer are centred, and the form sits in a centred 480 px column. Desktop unchanged.
