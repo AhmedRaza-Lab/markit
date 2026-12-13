@@ -1,6 +1,6 @@
 // Page frame for logged-in pages: sidebar on the left, the current page on the right (<Outlet />).
 // Phones: admins and teachers open the sidebar from a menu button; members get the bottom tab bar instead (ADR-013).
-import { useEffect, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import { Outlet } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { ErrorBoundary } from './ErrorBoundary'
@@ -9,6 +9,7 @@ import { MobileTabBar } from './MobileTabBar'
 import { Sidebar } from './Sidebar'
 import { useToast } from './Toast'
 import { Logo } from './Logo'
+import { Skeleton } from './States'
 
 export default function AppLayout() {
   const { user } = useAuth()
@@ -64,7 +65,10 @@ export default function AppLayout() {
         )}
         <main className={`p-8 max-md:p-4 ${member ? 'max-md:pb-24' : ''}`}>
           <ErrorBoundary>
-            <Outlet />
+            {/* pages load on first visit; a short skeleton shows meanwhile, the sidebar stays */}
+            <Suspense fallback={<div aria-busy="true" className="space-y-3"><Skeleton className="h-8 w-56" /><Skeleton className="h-40 w-full" /></div>}>
+              <Outlet />
+            </Suspense>
           </ErrorBoundary>
         </main>
       </div>

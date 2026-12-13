@@ -2,7 +2,7 @@
 // USB scanner (it types the code and presses Enter). The numpad stays as a fallback ("Type ID instead"). The device logs in
 // with ITS OWN key from Settings → Devices. Each result fills the panel for 3 s; "Not you? Undo" stays for 10 s.
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { Html5Qrcode } from 'html5-qrcode'
+import type { Html5Qrcode } from 'html5-qrcode'
 import type { Device, ScanResponse } from '../api/contracts'
 import { kioskUndo, scan } from '../api/endpoints/sessions'
 import { lookupDevice } from '../api/endpoints/reports'
@@ -103,9 +103,11 @@ export default function Kiosk() {
   // Camera (optional): the same send() as the USB scanner
   useEffect(() => {
     if (!camera) return
-    const sc = new Html5Qrcode('kiosk-reader')
-    const started = sc.start({ facingMode: 'user' }, { fps: 10, qrbox: { width: 240, height: 240 } }, (t) => send(t), () => {}).then(() => true).catch(() => { setCamera(false); return false })
-    return () => { started.then((ok) => (ok ? sc.stop() : undefined)).catch(() => {}) }
+    let sc: Html5Qrcode | null = null
+    const started = import('html5-qrcode')
+      .then(({ Html5Qrcode }) => { sc = new Html5Qrcode('kiosk-reader'); return sc.start({ facingMode: 'user' }, { fps: 10, qrbox: { width: 240, height: 240 } }, (t) => send(t), () => {}) })
+      .then(() => true).catch(() => { setCamera(false); return false })
+    return () => { started.then((ok) => (ok ? sc?.stop() : undefined)).catch(() => {}) }
   }, [camera, send])
 
   if (!key) {

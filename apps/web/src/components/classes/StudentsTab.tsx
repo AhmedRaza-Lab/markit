@@ -1,7 +1,6 @@
 // Class detail → Students and Teachers (plan D7). Students: search, sort, select, add (search or Excel), remove, move,
 // print QR cards. Teachers: add and remove; an admin can edit any class, a teacher only their own and may add co-teachers.
 import { useMemo, useState } from 'react'
-import { readSheet } from 'read-excel-file/browser'
 import type { ClassGroup, EnrollmentRow } from '../../api/contracts'
 import { changeEnrollments, listClasses, listEnrollments, listTeachers } from '../../api/endpoints/classes'
 import { cardsFor, listStudents, pickStudents } from '../../api/endpoints/people'
@@ -43,7 +42,7 @@ export function StudentsTab({ cls, onChanged }: { cls: ClassGroup; onChanged: ()
   }
   async function fromExcel(file: File) {
     try {
-      const rows = await readSheet(file)
+      const rows = await (await import('read-excel-file/browser')).readSheet(file)
       const codes = new Set(rows.flat().map((c) => String(c ?? '').trim().toLowerCase()).filter(Boolean))
       const all = await listStudents({ pageSize: 500 })
       const found = all.items.filter((s) => codes.has((s.code ?? '').toLowerCase()) && !(data ?? []).some((e) => e.user.id === s.id))

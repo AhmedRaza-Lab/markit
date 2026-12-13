@@ -1,12 +1,12 @@
 // One door for every API call made by the screens. Normally everything goes to the real API through lib/api.ts.
 // For demos, VITE_USE_MOCKS=true (put it in .env.development.local) answers from the in-browser store instead.
 import { api } from '../lib/api'
-import { matchMock } from '../mocks/handlers'
 
 export const MOCKS = import.meta.env.VITE_USE_MOCKS === 'true'
 
 export async function call<T>(method: string, path: string, body?: unknown): Promise<T> {
-  const handler = MOCKS ? matchMock(method, path) : null
+  // the mock store is only downloaded when mocks are on (keeps ~90 kB of sample data out of the real app)
+  const handler = MOCKS ? (await import('../mocks/handlers')).matchMock(method, path) : null
   if (handler) return (await handler(body)) as T
   return api<T>(path, method, body)
 }

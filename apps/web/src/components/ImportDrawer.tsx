@@ -2,7 +2,6 @@
 // Ready / Problems tabs (the server checks every row in a dry run). Step 3: import the ready rows and show the result.
 // The browser reads the file; the server checks every row again before saving.
 import { useRef, useState, type DragEvent } from 'react'
-import { readSheet } from 'read-excel-file/browser'
 import { api, ApiError } from '../lib/api'
 import { Button } from './Button'
 import { Icon } from './Icon'
@@ -54,7 +53,7 @@ export function ImportDrawer({ onClose, onDone }: Props) {
     setFileName(file.name)
     if (!file.name.toLowerCase().endsWith('.xlsx')) return setError('Use an .xlsx file.')
     try {
-      const sheet = await readSheet(file) // array of rows, first row = headers
+      const sheet = await (await import('read-excel-file/browser')).readSheet(file) // array of rows, first row = headers
       const [head, ...body] = sheet
       const fields = (head ?? []).map((h) => HEADERS[String(h ?? '').trim().toLowerCase()])
       if (!fields.includes('name')) return setError('The first row must have a "Name" column.')

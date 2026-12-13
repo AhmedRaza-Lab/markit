@@ -1,26 +1,28 @@
 // Decides which page shows for each URL, and redirects based on login state.
-import type { ReactElement } from 'react'
+import { lazy, Suspense, type ReactElement } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { useAuth } from './auth/AuthContext'
-import Attendance from './pages/Attendance'
-import SessionRecords from './pages/SessionRecords'
 import AppLayout from './components/AppLayout'
-import Classes from './pages/Classes'
-import ClassDetail from './pages/ClassDetail'
-import MyQr from './pages/MyQr'
-import SessionLive from './pages/SessionLive'
-import Today from './pages/Today'
-import Leave from './pages/Leave'
-import Home from './pages/Home'
-import Kiosk from './pages/Kiosk'
-import Students from './pages/Students'
-import Teachers from './pages/Teachers'
-import Reports from './pages/Reports'
-import Onboarding from './pages/Onboarding'
-import Settings from './pages/Settings'
-import Login from './pages/Login'
-import Profile from './pages/Profile'
-import NotFound from './pages/NotFound'
+
+// Each page is downloaded the first time it is opened, so the first load stays small (code splitting).
+const Attendance = lazy(() => import('./pages/Attendance'))
+const SessionRecords = lazy(() => import('./pages/SessionRecords'))
+const Classes = lazy(() => import('./pages/Classes'))
+const ClassDetail = lazy(() => import('./pages/ClassDetail'))
+const MyQr = lazy(() => import('./pages/MyQr'))
+const SessionLive = lazy(() => import('./pages/SessionLive'))
+const Today = lazy(() => import('./pages/Today'))
+const Leave = lazy(() => import('./pages/Leave'))
+const Home = lazy(() => import('./pages/Home'))
+const Kiosk = lazy(() => import('./pages/Kiosk'))
+const Students = lazy(() => import('./pages/Students'))
+const Teachers = lazy(() => import('./pages/Teachers'))
+const Reports = lazy(() => import('./pages/Reports'))
+const Onboarding = lazy(() => import('./pages/Onboarding'))
+const Settings = lazy(() => import('./pages/Settings'))
+const Login = lazy(() => import('./pages/Login'))
+const Profile = lazy(() => import('./pages/Profile'))
+const NotFound = lazy(() => import('./pages/NotFound'))
 
 // Only logged-in users may see this page; others go to /login.
 // An admin whose organization is not set up yet is sent to /onboarding first.
@@ -61,6 +63,7 @@ export default function App() {
   if (loading) return null // wait until we know if the cookie is valid (avoids a flash of the login page)
 
   return (
+    <Suspense fallback={null}>
     <Routes>
       {/* Logged-in pages share the sidebar layout */}
       <Route element={<Private><AppLayout /></Private>}>
@@ -87,5 +90,6 @@ export default function App() {
       <Route path="/login" element={<Public><Login /></Public>} />
       <Route path="/onboarding" element={<OnboardingOnly><Onboarding /></OnboardingOnly>} />
     </Routes>
+    </Suspense>
   )
 }

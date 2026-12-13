@@ -2,7 +2,7 @@
 // USB / Bluetooth keyboard-wedge scanner. Each scan gets a big result card, a sound, and a line in "Recent scans".
 // Wrong class? "Mark anyway" adds the student by hand (needs a reason, goes to the audit log).
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Html5Qrcode } from 'html5-qrcode'
+import type { Html5Qrcode } from 'html5-qrcode'
 import type { ScanResponse, Session } from '../../api/contracts'
 import { MOCKS } from '../../api/client'
 import { demoCards } from '../../api/endpoints/demo'
@@ -52,11 +52,13 @@ export function ScannerPanel({ session, onScanned }: { session: Session; onScann
   // Camera: start / stop with the toggle and the front/back choice.
   useEffect(() => {
     if (camera === 'off' || !live) return
-    const scanner = new Html5Qrcode('reader')
-    const started = scanner.start({ facingMode: facing }, { fps: 10, qrbox: { width: 220, height: 220 } }, (t) => send(t), () => {})
+    // The camera library is large, so it loads only when the camera is turned on.
+    let scanner: Html5Qrcode | null = null
+    const started = import('html5-qrcode')
+      .then(({ Html5Qrcode }) => { scanner = new Html5Qrcode('reader'); return scanner.start({ facingMode: facing }, { fps: 10, qrbox: { width: 220, height: 220 } }, (t) => send(t), () => {}) })
       .then(() => { setCamera('on'); return true })
       .catch((err) => { setCamera(/NotAllowed|Permission/i.test(String(err)) ? 'blocked' : 'unavailable'); return false })
-    return () => { started.then((ok) => (ok ? scanner.stop() : undefined)).catch(() => {}) }
+    return () => { started.then((ok) => (ok ? scanner?.stop() : undefined)).catch(() => {}) }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [facing, camera === 'off', live])
 
