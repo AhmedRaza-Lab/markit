@@ -27,7 +27,7 @@ export function RegisterGrid({ data, members, dayIndexes, memberLabel }: Props) 
     })
   }, [members, sort])
 
-  // Is "today" inside this month? Then its day number is drawn in blue.
+  // Is "today" inside this month? Then its day number is drawn in the brand colour.
   const now = new Date()
   const thisMonth = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
   const todayDay = data.month === thisMonth ? now.getDate() : null
@@ -69,7 +69,7 @@ export function RegisterGrid({ data, members, dayIndexes, memberLabel }: Props) 
               return (
                 <th key={d.day} scope="col" className={`${head} z-10 min-w-[34px] px-0.5 text-center`}>
                   <span className={`block ${today ? 'text-primary' : 'text-ink'}`}>{d.day}</span>
-                  <span className={`block text-[10px] font-normal ${today ? 'text-primary' : 'text-faint'}`}>
+                  <span className={`block text-2xs font-normal ${today ? 'text-primary' : 'text-faint'}`}>
                     <abbr title={d.weekday} className="no-underline">{d.weekday[0]}</abbr>
                   </span>
                   {today && <span className="sr-only">(today)</span>}
@@ -101,7 +101,7 @@ export function RegisterGrid({ data, members, dayIndexes, memberLabel }: Props) 
                   <td key={i} className={`border-b border-line px-0.5 py-2.5 text-center ${c.off ? 'bg-canvas' : 'group-hover:bg-surface-soft'}`}>
                     {s ? (
                       <span role="img" aria-label={`${data.days[i]!.day}: ${s.label}`} title={s.label}
-                        className={`mx-auto grid size-6 place-items-center rounded-lg text-[11px] font-semibold ${s.cls}`}>
+                        className={`mx-auto grid size-6 place-items-center rounded-lg text-2xs font-semibold ${s.cls}`}>
                         {s.letter}
                       </span>
                     ) : (
@@ -128,9 +128,9 @@ export function RegisterGrid({ data, members, dayIndexes, memberLabel }: Props) 
 export function StandingTag({ member }: { member: RegisterMember }) {
   if (member.summary.percent === null) return <span className="text-xs text-faint">—</span>
   return member.short ? (
-    <span className="inline-flex items-center rounded-xl bg-danger-subtle px-2.5 py-1 text-xs font-semibold text-danger-ink">Short</span>
+    <span className="inline-flex items-center rounded-panel bg-danger-subtle px-2.5 py-1 text-xs font-semibold text-danger-ink">Short</span>
   ) : (
-    <span className="text-[13px] text-muted">Regular</span>
+    <span className="text-label text-muted">Regular</span>
   )
 }
 
@@ -140,7 +140,7 @@ export function RegisterLegend() {
     <ul aria-label="Legend" className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted">
       {Object.values(CELL).map((c) => (
         <li key={c.letter} className="flex items-center gap-1.5">
-          <span aria-hidden className={`grid size-5 place-items-center rounded text-[10px] font-semibold ${c.cls}`}>{c.letter}</span>
+          <span aria-hidden className={`grid size-5 place-items-center rounded text-2xs font-semibold ${c.cls}`}>{c.letter}</span>
           {c.label}
         </li>
       ))}

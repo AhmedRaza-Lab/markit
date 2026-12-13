@@ -20,14 +20,17 @@ const PATHS = {
   user: 'M16.7 17.5v-1.7a3.3 3.3 0 0 0-3.4-3.3H6.7a3.3 3.3 0 0 0-3.4 3.3v1.7M10 9.2a3.3 3.3 0 1 0 0-6.7 3.3 3.3 0 0 0 0 6.7Z',
   menu: 'M3 5h14M3 10h14M3 15h14',
   camera: 'M17.5 15a1.7 1.7 0 0 1-1.7 1.7H4.2A1.7 1.7 0 0 1 2.5 15V7.5a1.7 1.7 0 0 1 1.7-1.7h2.5L8.3 3.3h3.4l1.6 2.5h2.5a1.7 1.7 0 0 1 1.7 1.7ZM10 13.8a2.9 2.9 0 1 0 0-5.8 2.9 2.9 0 0 0 0 5.8Z',
+  minus: 'M5 10h10',
+  send: 'M17.5 2.5 9.2 10.8M17.5 2.5l-5.3 15-3-6.7-6.7-3Z',
   more:'M10 10.8a.8.8 0 1 0 0-1.6.8.8 0 0 0 0 1.6ZM15.8 10.8a.8.8 0 1 0 0-1.6.8.8 0 0 0 0 1.6ZM4.2 10.8a.8.8 0 1 0 0-1.6.8.8 0 0 0 0 1.6Z',
 } as const
 
 export type IconName = keyof typeof PATHS
 
-export function Icon({ name, className = 'size-5' }: { name: IconName; className?: string }) {
+// strokeWidth: thicker lines for tiny icons, e.g. inside a 16 px badge circle.
+export function Icon({ name, className = 'size-5', strokeWidth = 1.67 }: { name: IconName; className?: string; strokeWidth?: number }) {
   return (
-    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.67" strokeLinecap="round"
+    <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round"
       strokeLinejoin="round" className={className} aria-hidden>
       <path d={PATHS[name]} />
     </svg>

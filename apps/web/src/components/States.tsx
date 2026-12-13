@@ -19,7 +19,7 @@ export function EmptyState({ icon = 'inbox', title, help, action }: { icon?: Ico
 
 export function ErrorCard({ title, reason, onRetry }: { title: string; reason?: string; onRetry?: () => void }) {
   return (
-    <div role="alert" className="flex flex-col items-start gap-2 rounded-2xl border border-danger/30 bg-danger-subtle/40 px-6 py-8">
+    <div role="alert" className="flex flex-col items-start gap-2 rounded-card border border-danger/30 bg-danger-subtle/40 px-6 py-8">
       <span className="grid size-10 place-items-center rounded-full bg-danger-subtle text-danger"><Icon name="alert" /></span>
       <p className="font-semibold">{title}</p>
       {reason && <p className="text-sm text-muted">{reason}</p>}

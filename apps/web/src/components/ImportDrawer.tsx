@@ -128,7 +128,7 @@ export function ImportDrawer({ onClose, onDone }: Props) {
     <Drawer title="Add members" subtitle="Import many people at once from an Excel file." onClose={onClose} footer={footer}>
       {/* Step 3: result */}
       {done && (
-        <div role="status" className="flex flex-col items-start gap-2 rounded-xl border border-success/30 bg-success-subtle p-5">
+        <div role="status" className="flex flex-col items-start gap-2 rounded-panel border border-success/30 bg-success-subtle p-5">
           <span className="grid size-10 place-items-center rounded-full bg-white text-success"><Icon name="check" /></span>
           <p className="font-semibold tabular-nums">
             {done.created.toLocaleString()} added · {done.errorCount.toLocaleString()} skipped
@@ -147,7 +147,7 @@ export function ImportDrawer({ onClose, onDone }: Props) {
             onDragLeave={() => setDragging(false)}
             onDrop={onDrop}
             disabled={loading}
-            className={`flex flex-col items-start gap-2 rounded-xl border border-dashed p-6 text-left transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+            className={`flex flex-col items-start gap-2 rounded-panel border border-dashed p-6 text-left transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus ${
               dragging ? 'border-primary bg-primary-subtle' : 'border-line-strong hover:border-primary'
             }`}
           >
@@ -166,7 +166,7 @@ export function ImportDrawer({ onClose, onDone }: Props) {
             </p>
           )}
 
-          <div className="rounded-xl border border-line p-4 text-[13px]">
+          <div className="rounded-panel border border-line p-4 text-label">
             <p className="font-semibold text-ink">Columns in the first row</p>
             <p className="mt-1 text-muted">
               <b className="font-semibold text-ink">Name</b> (required), Role, <b className="font-semibold text-ink">Roll/ID</b>, <b className="font-semibold text-ink">Email</b>, Class, Password
@@ -189,7 +189,7 @@ export function ImportDrawer({ onClose, onDone }: Props) {
             <p className="mt-1 font-semibold tabular-nums">
               {preview.validCount.toLocaleString()} ready · <span className={preview.errorCount ? 'text-danger' : ''}>{preview.errorCount.toLocaleString()} with problems</span>
             </p>
-            {preview.errorCount > 0 && <p className="mt-1 text-[13px] text-muted">Rows with problems are skipped.</p>}
+            {preview.errorCount > 0 && <p className="mt-1 text-label text-muted">Rows with problems are skipped.</p>}
           </div>
 
           <Tabs label="Import preview" value={tab} onChange={setTab}
@@ -200,7 +200,7 @@ export function ImportDrawer({ onClose, onDone }: Props) {
           {shown.length === 0 ? (
             <p className="text-sm text-muted">{tab === 'ready' ? 'No rows are ready to import.' : 'No problems found.'}</p>
           ) : (
-            <div className="overflow-hidden rounded-xl border border-line">
+            <div className="overflow-hidden rounded-panel border border-line">
               <table className="w-full text-left text-sm">
                 <thead>
                   <tr className="border-b border-line bg-surface-soft text-xs font-semibold tracking-wide text-muted uppercase">

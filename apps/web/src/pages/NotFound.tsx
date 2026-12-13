@@ -8,7 +8,7 @@ export default function NotFound() {
     <Card className="max-w-xl">
       <EmptyState icon="alert" title="This page doesn't exist"
         help="The address may be mistyped, or the page has moved."
-        action={<Link to="/" className="inline-flex h-10 items-center rounded-[10px] bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-dark">Go to dashboard</Link>} />
+        action={<Link to="/" className="inline-flex h-10 items-center rounded-control bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-dark">Go to dashboard</Link>} />
     </Card>
   )
 }

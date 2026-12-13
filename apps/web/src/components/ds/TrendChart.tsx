@@ -21,11 +21,11 @@ export function TrendCard({ reloadKey = 0 }: { reloadKey?: number }) {
   const vs = (v: number) => (v >= target ? `${v - target} points above target` : `${target - v} points below target`)
 
   return (
-    <section aria-label="Attendance trend" className="flex min-w-0 flex-[3_1_520px] flex-col gap-4 rounded-2xl border border-line bg-white p-6 shadow-card max-md:p-4">
+    <section aria-label="Attendance trend" className="flex min-w-0 flex-[3_1_520px] flex-col gap-4 rounded-card border border-line bg-white p-6 shadow-card max-md:p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold">Attendance trend</h2>
-          <p className="mt-0.5 text-[13px] text-muted">
+          <p className="mt-0.5 text-label text-muted">
             {!data ? 'Loading…' : data.average === null ? `No attendance recorded in the last ${days} days.` : `Average ${data.average}% over ${days} days. Hover a bar for details.`}
           </p>
         </div>
@@ -34,12 +34,12 @@ export function TrendCard({ reloadKey = 0 }: { reloadKey?: number }) {
       </div>
 
       {error ? (
-        <div role="alert" className="flex items-center justify-between gap-3 rounded-xl bg-danger-subtle px-3.5 py-2.5 text-sm text-danger-ink">
+        <div role="alert" className="flex items-center justify-between gap-3 rounded-panel bg-danger-subtle px-3.5 py-2.5 text-sm text-danger-ink">
           Couldn't load the trend. <button type="button" onClick={reload} className="cursor-pointer font-bold underline">Try again</button>
         </div>
-      ) : !data || !shown ? <Skeleton className="h-[244px] rounded-xl" /> : (
+      ) : !data || !shown ? <Skeleton className="h-[244px] rounded-panel" /> : (
         <>
-          <div role="status" className="flex min-h-11 items-center gap-3 rounded-xl bg-primary-subtle px-3.5 py-2.5 text-sm">
+          <div role="status" className="flex min-h-11 items-center gap-3 rounded-panel bg-primary-subtle px-3.5 py-2.5 text-sm">
             <strong className="text-xl text-primary-dark tabular-nums">{shown.rate === null ? '—' : `${shown.rate}%`}</strong>
             <span className="text-muted">
               {hover >= 0 ? full(shown.date) : `Today, ${full(shown.date)}`} · {shown.rate === null ? 'no attendance recorded' : vs(shown.rate)}

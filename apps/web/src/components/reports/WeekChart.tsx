@@ -34,11 +34,11 @@ export function WeekChart({ weeks, target }: { weeks: Week[]; target: number }) 
         {ticks.map((t) => (
           <g key={t}>
             <line x1={PAD.l} x2={W - PAD.r} y1={y(t)} y2={y(t)} stroke="var(--color-line)" strokeWidth="1" />
-            <text x={PAD.l - 8} y={y(t)} dy="0.32em" textAnchor="end" className="fill-muted text-[11px] tabular-nums">{t}</text>
+            <text x={PAD.l - 8} y={y(t)} dy="0.32em" textAnchor="end" className="fill-muted text-2xs tabular-nums">{t}</text>
           </g>
         ))}
         <line x1={PAD.l} x2={W - PAD.r} y1={y(target)} y2={y(target)} stroke="var(--color-muted)" strokeWidth="1.5" strokeDasharray="6 4" />
-        <text x={W - PAD.r} y={y(target) - 6} textAnchor="end" className="fill-muted text-[11px] font-semibold">Target {target}%</text>
+        <text x={W - PAD.r} y={y(target) - 6} textAnchor="end" className="fill-muted text-2xs font-semibold">Target {target}%</text>
         {pick >= 0 && <line x1={x(pick)} x2={x(pick)} y1={PAD.t} y2={H - PAD.b} stroke="var(--color-focus)" strokeWidth="1" />}
         <path d={path} fill="none" stroke="var(--color-primary)" strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />
         {pts.map((p) => p && (
@@ -50,7 +50,7 @@ export function WeekChart({ weeks, target }: { weeks: Week[]; target: number }) 
           </g>
         ))}
         {weeks.map((w, i) => (weeks.length <= 8 || i % Math.ceil(weeks.length / 8) === 0 || i === weeks.length - 1) && (
-          <text key={w.label} x={x(i)} y={H - 8} textAnchor="middle" className="fill-muted text-[11px]">{w.label.replace('Week of ', '')}</text>
+          <text key={w.label} x={x(i)} y={H - 8} textAnchor="middle" className="fill-muted text-2xs">{w.label.replace('Week of ', '')}</text>
         ))}
       </svg>
       <table className="sr-only"><caption>Attendance by week</caption>

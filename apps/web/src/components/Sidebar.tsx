@@ -1,4 +1,4 @@
-// Left menu (Design System v2): dark blue gradient, logo, organization card, menu by role with a white count badge
+// Left menu (Design System v3): deep indigo gradient, logo, organization card, menu by role with a white count badge
 // on Leave requests, and the user card (avatar, name, role label, sign out) at the bottom.
 import { useEffect, useState } from 'react'
 import { NavLink, useLocation } from 'react-router-dom'
@@ -55,7 +55,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
         <Logo tone="dark" className="h-9" />
       </div>
 
-      <div className="flex flex-col gap-0.5 rounded-xl bg-white/12 px-3.5 py-3">
+      <div className="flex flex-col gap-0.5 rounded-panel bg-white/12 px-3.5 py-3">
         <span className="text-xs text-on-dark">Organization</span>
         <span className="text-sm font-semibold">{user.org.name}</span>
         <span className="text-xs text-on-dark">{TYPE_LABEL[user.org.type] ?? user.org.type}</span>
@@ -69,7 +69,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             end={item.to === '/'}
             onClick={onNavigate}
             className={({ isActive }) =>
-              `flex h-11 items-center gap-3 rounded-[10px] px-3 text-sm transition-colors ${
+              `flex h-11 items-center gap-3 rounded-control px-3 text-sm transition-colors ${
                 isActive ? 'bg-white/20 font-semibold shadow-[inset_3px_0_0_#fff]' : 'font-medium hover:bg-white/12'
               }`
             }
@@ -77,7 +77,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             <DsIcon name={item.icon} />
             <span className="flex-1">{labelOf(item)}</span>
             {item.to === '/leave' && reviewer && pending > 0 && (
-              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-[10px] bg-white px-1.5 text-xs font-bold text-primary-deep tabular-nums"
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-control bg-white px-1.5 text-xs font-bold text-primary-deep tabular-nums"
                 aria-label={`${pending} waiting`}>
                 {pending}
               </span>
@@ -89,7 +89,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       {/* Fills the space between the menu and the user card with what is happening now */}
       <div className="flex flex-1 flex-col justify-end">{reviewer && <LiveNow onNavigate={onNavigate} />}</div>
 
-      <div className="flex items-center gap-3 rounded-xl bg-white/12 p-3">
+      <div className="flex items-center gap-3 rounded-panel bg-white/12 p-3">
         {/* The user card opens the Profile page */}
         <NavLink to="/profile" onClick={onNavigate} className="flex min-w-0 flex-1 items-center gap-3 rounded-lg">
           <Avatar name={user.name} size="base" tone="plain" />

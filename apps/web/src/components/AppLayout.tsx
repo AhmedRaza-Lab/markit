@@ -49,7 +49,7 @@ export default function AppLayout() {
           // Phone top bar in the sidebar's colours (v2); the menu button opens the sidebar as a drawer
           <header className="bg-nav-gradient sticky top-0 z-20 flex items-center gap-3 px-4 py-3 text-white md:hidden">
             <button onClick={() => setOpen(true)} aria-label="Open menu"
-              className="grid size-10 cursor-pointer place-items-center rounded-[10px] hover:bg-white/12">
+              className="grid size-10 cursor-pointer place-items-center rounded-control hover:bg-white/12">
               <Icon name="menu" />
             </button>
             <Logo tone="dark" className="h-8" />

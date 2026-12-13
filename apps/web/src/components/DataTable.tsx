@@ -33,8 +33,8 @@ type Props<T> = {
 }
 
 const HIDE = { md: 'max-md:hidden', lg: 'max-lg:hidden', xl: 'max-xl:hidden' }
-// Each row is a separate white strip on the teal tray: borders top and bottom, rounded ends, teal edge on hover.
-const CELL = 'border-y border-line bg-white transition-colors first:rounded-l-xl first:border-l last:rounded-r-xl last:border-r group-hover:border-teal-line group-hover:bg-teal-tint/40'
+// Each row is a separate white strip on the framed tray: borders top and bottom, rounded ends, accent edge on hover.
+const CELL = 'border-y border-line bg-white transition-colors first:rounded-l-xl first:border-l last:rounded-r-xl last:border-r group-hover:border-accent-line group-hover:bg-accent-tint/40'
 const SEL = 'border-primary/40! bg-primary-subtle!'
 
 export function DataTable<T>({ rows, columns, rowKey, loading, sort, onSort, selected, onSelect, onRowClick, card, label, empty, rowClass }: Props<T>) {
@@ -51,8 +51,8 @@ export function DataTable<T>({ rows, columns, rowKey, loading, sort, onSort, sel
     <>
       <div className={`overflow-x-auto ${card ? 'max-md:hidden' : ''}`}>
         <table aria-label={label} className="w-full border-separate border-spacing-x-0 border-spacing-y-1.5 px-2 pb-1 text-left text-sm">
-          <thead className="sticky top-0 z-10 bg-teal-tint">
-            <tr className="text-xs font-semibold text-teal-ink">
+          <thead className="sticky top-0 z-10 bg-accent-tint">
+            <tr className="text-xs font-semibold text-accent-ink">
               {selected && <th scope="col" className="w-10 px-3"><input type="checkbox" aria-label="Select all on this page" checked={allOn} onChange={toggleAll} className="size-4 accent-primary" /></th>}
               {columns.map((c) => {
                 const active = !!c.sort && sort?.key === c.sort
@@ -90,7 +90,7 @@ export function DataTable<T>({ rows, columns, rowKey, loading, sort, onSort, sel
           {rows.map((r) => {
             const k = rowKey(r)
             return (
-              <li key={k} className="flex items-start gap-3 rounded-xl border border-line bg-white px-3 py-3">
+              <li key={k} className="flex items-start gap-3 rounded-panel border border-line bg-white px-3 py-3">
                 {selected && <input type="checkbox" aria-label="Select row" checked={!!selected.has(k)} onChange={() => toggle(k)} className="mt-1 size-5 accent-primary" />}
                 <div className={`min-w-0 flex-1 ${onRowClick ? 'cursor-pointer' : ''}`} onClick={onRowClick ? () => onRowClick(r) : undefined}>{card(r)}</div>
               </li>

@@ -53,7 +53,7 @@ export default function SessionRecords() {
 
   if (sess.error) return <ErrorCard title="Couldn't open this session" reason={sess.error.message} onRetry={sess.reload} />
   const s = sess.data
-  if (!s) return <Skeleton className="h-96 rounded-2xl" />
+  if (!s) return <Skeleton className="h-96 rounded-card" />
   const all = recs.data ?? []
   const n = (f: Filter) => all.filter((r) => (f === 'ALL' ? true : f === 'NOT_YET' ? r.status === null : r.status === f)).length
   const chosen = all.filter((r) => selected.has(r.student.id))
@@ -85,9 +85,9 @@ export default function SessionRecords() {
               { key: 'late', header: 'Late by', sort: 'late', hideBelow: 'md', render: (r) => (r.lateByMin ? <span className="font-medium text-warning tabular-nums">{r.lateByMin} min</span> : <span className="text-muted">—</span>) },
               { key: 'exp', header: 'Expected', hideBelow: 'lg', render: (r) => <span className="text-muted tabular-nums">{timeOf(r.expectedStart)}–{timeOf(r.expectedEnd)}</span> },
               // "Hours" was removed: worked hours need check-out, which is V2, so the column only ever showed "—".
-              { key: 'by', header: 'Marked by', hideBelow: 'lg', render: (r) => <span className="text-[13px]">{r.markedBy?.name ?? '—'}</span> },
-              { key: 'method', header: 'Method', hideBelow: 'md', render: (r) => <span className="text-[13px] text-muted">{r.method ? METHOD_TEXT[r.method] : '—'}</span> },
-              { key: 'corr', header: 'Corrected', hideBelow: 'xl', align: 'right', render: (r) => (r.corrections.length ? <span className="text-[13px] font-medium text-primary-dark">{r.corrections.length}×</span> : <span className="text-faint">—</span>) },
+              { key: 'by', header: 'Marked by', hideBelow: 'lg', render: (r) => <span className="text-label">{r.markedBy?.name ?? '—'}</span> },
+              { key: 'method', header: 'Method', hideBelow: 'md', render: (r) => <span className="text-label text-muted">{r.method ? METHOD_TEXT[r.method] : '—'}</span> },
+              { key: 'corr', header: 'Corrected', hideBelow: 'xl', align: 'right', render: (r) => (r.corrections.length ? <span className="text-label font-medium text-primary-dark">{r.corrections.length}×</span> : <span className="text-faint">—</span>) },
             ]}
             card={(r) => <div className="flex items-start justify-between gap-2"><div className="min-w-0"><p className="truncate font-medium">{r.student.name}</p><p className="text-xs text-muted tabular-nums">{r.student.code} · {timeOf(r.checkInAt)}{r.lateByMin ? ` · ${r.lateByMin} min late` : ''}</p></div><StatusBadge status={r.status ?? 'NOT_YET'} /></div>}
             empty={<EmptyState icon="users" title="No students match" help={search || filter !== 'ALL' ? 'Try another search or filter.' : 'No one is enrolled in this class.'} />} />

@@ -25,7 +25,7 @@ export function Input({ label, error, hint, options, trailing, large, id: givenI
 
   return (
     <div className={`flex flex-col gap-1.5 ${className}`}>
-      <label htmlFor={id} className={large ? 'text-sm font-semibold text-ink' : 'text-[13px] font-medium text-ink'}>
+      <label htmlFor={id} className={large ? 'text-sm font-semibold text-ink' : 'text-label font-medium text-ink'}>
         {label}
       </label>
       {options ? (
@@ -54,7 +54,7 @@ export function Input({ label, error, hint, options, trailing, large, id: givenI
         <div className="relative">
           <input
             id={id}
-            className={`${fieldClass} ${border} ${trailing ? 'pr-11' : ''} ${large ? 'h-12! rounded-xl! px-4! text-[15px]!' : ''}`}
+            className={`${fieldClass} ${border} ${trailing ? 'pr-11' : ''} ${large ? 'h-12! rounded-panel! px-4! text-md!' : ''}`}
             aria-invalid={!!error}
             aria-describedby={describedBy}
             {...rest}

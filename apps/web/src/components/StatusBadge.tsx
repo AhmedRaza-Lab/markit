@@ -1,34 +1,32 @@
-// Status pill (Design System v2, 2026-12-13 pass): dot + word on a soft fill, darker text of the same colour.
-// The word is always shown, so colour is never the only signal. Live gets a pulsing white dot on solid blue.
+// Status badge: one look for every status, drawn by Flag (the owner's badge style, Design System v3).
+// The word is always shown, so colour is never the only signal. Live is the one solid badge, with a pulsing dot.
+import { Flag, type FlagTone } from './ds/Flag'
+import type { IconName } from './Icon'
+
 export type AnyStatus = 'PRESENT' | 'LATE' | 'ABSENT' | 'LEAVE' | 'PENDING' | 'APPROVED' | 'REJECTED' | 'NOT_YET' | 'SCHEDULED' | 'LIVE' | 'ENDED' | 'CANCELLED' | 'ACTIVE' | 'INACTIVE'
 
-const STYLE: Record<AnyStatus, { box: string; dot: string; label: string }> = {
-  PRESENT: { box: 'bg-present-subtle text-present-ink', dot: 'bg-present', label: 'Present' },
-  LATE: { box: 'bg-warning-subtle text-warning-ink', dot: 'bg-warning', label: 'Late' },
-  ABSENT: { box: 'bg-danger-subtle text-danger-ink', dot: 'bg-danger', label: 'Absent' },
-  LEAVE: { box: 'bg-leave-subtle text-leave-ink', dot: 'bg-leave', label: 'On leave' },
-  PENDING: { box: 'bg-warning-subtle text-warning-ink', dot: 'bg-warning', label: 'Pending' },
-  APPROVED: { box: 'bg-success-subtle text-success', dot: 'bg-success', label: 'Approved' },
-  REJECTED: { box: 'bg-danger-subtle text-danger-ink', dot: 'bg-danger', label: 'Rejected' },
-  NOT_YET: { box: 'bg-notyet-subtle text-notyet-ink', dot: 'bg-notyet', label: 'Not yet' },
-  SCHEDULED: { box: 'bg-white text-notyet-ink ring-1 ring-line-strong ring-inset', dot: 'bg-notyet/50', label: 'Scheduled' },
-  LIVE: { box: 'bg-primary text-white', dot: 'live-dot bg-white', label: 'Live' },
-  ENDED: { box: 'bg-notyet-subtle text-notyet-ink', dot: 'bg-notyet', label: 'Ended' },
-  CANCELLED: { box: 'bg-notyet-subtle text-muted line-through', dot: 'bg-faint', label: 'Cancelled' },
-  // People: Active in the teal accent (the normal, healthy state); Inactive greyed out
-  ACTIVE: { box: 'bg-teal-soft text-teal-ink', dot: 'bg-teal', label: 'Active' },
-  INACTIVE: { box: 'bg-notyet-subtle text-notyet-ink', dot: 'bg-faint', label: 'Inactive' },
+const STYLE: Record<AnyStatus, { tone: FlagTone; icon?: IconName; label: string }> = {
+  PRESENT: { tone: 'present', icon: 'check', label: 'Present' },
+  LATE: { tone: 'warning', icon: 'clock', label: 'Late' },
+  ABSENT: { tone: 'danger', icon: 'x', label: 'Absent' },
+  LEAVE: { tone: 'leave', icon: 'send', label: 'On leave' },
+  PENDING: { tone: 'warning', icon: 'more', label: 'Pending' },
+  APPROVED: { tone: 'success', icon: 'check', label: 'Approved' },
+  REJECTED: { tone: 'danger', icon: 'x', label: 'Rejected' },
+  NOT_YET: { tone: 'notyet', icon: 'minus', label: 'Not yet' },
+  SCHEDULED: { tone: 'notyet', icon: 'calendar', label: 'Scheduled' },
+  LIVE: { tone: 'live', label: 'Live' },
+  ENDED: { tone: 'notyet', icon: 'check', label: 'Ended' },
+  CANCELLED: { tone: 'notyet', icon: 'x', label: 'Cancelled' },
+  // People: Active in the brand accent (the normal, healthy state); Inactive greyed out
+  ACTIVE: { tone: 'accent', icon: 'check', label: 'Active' },
+  INACTIVE: { tone: 'notyet', icon: 'minus', label: 'Inactive' },
 }
 
 // `text` replaces the word when a page needs a more exact one (e.g. "38 min late").
 export function StatusBadge({ status, text }: { status: AnyStatus; text?: string }) {
   const s = STYLE[status]
-  return (
-    <span className={`inline-flex items-center gap-1.5 rounded-full py-1 pr-2.5 pl-2 text-xs font-semibold whitespace-nowrap tabular-nums ${s.box}`}>
-      <span aria-hidden className={`size-1.5 shrink-0 rounded-full ${s.dot}`} />
-      {text ?? s.label}
-    </span>
-  )
+  return <Flag tone={s.tone} icon={s.icon} strike={status === 'CANCELLED'}>{text ?? s.label}</Flag>
 }
 
 // "09:05" from an ISO date string

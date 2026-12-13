@@ -13,7 +13,7 @@ const SOURCE_TONE: Record<Source, string> = {
 }
 
 export function SourceChip({ source, name }: { source: Source; name?: string }) {
-  return <span title={name} className={`inline-flex items-center rounded-xl border px-2 py-0.5 text-[11px] font-semibold ${SOURCE_TONE[source]}`}>{name && source !== 'ORG' && source !== 'PERSON' && source !== 'SESSION' ? name : SOURCE_LABEL[source]}</span>
+  return <span title={name} className={`inline-flex items-center rounded-panel border px-2 py-0.5 text-2xs font-semibold ${SOURCE_TONE[source]}`}>{name && source !== 'ORG' && source !== 'PERSON' && source !== 'SESSION' ? name : SOURCE_LABEL[source]}</span>
 }
 
 export const timingLine = (t: EffectiveTiming) =>

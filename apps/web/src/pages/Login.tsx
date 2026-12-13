@@ -95,11 +95,11 @@ export default function Login() {
           }
         />
         {errors.form && (
-          <p role="alert" className="rounded-xl bg-danger-subtle px-4 py-3 text-sm text-danger-ink">
+          <p role="alert" className="rounded-panel bg-danger-subtle px-4 py-3 text-sm text-danger-ink">
             {errors.form}
           </p>
         )}
-        <Button type="submit" size="lg" loading={loading} className="mt-1 h-12! text-[15px]">
+        <Button type="submit" size="lg" loading={loading} className="mt-1 h-12! text-md">
           {loading ? 'Signing in…' : 'Sign in'}
         </Button>
         <p className="border-t border-line pt-5 text-sm leading-relaxed text-muted">Forgot your password or don't have an account yet? Your administrator can reset it or set one up for you.</p>

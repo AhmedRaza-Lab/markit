@@ -19,7 +19,7 @@ export function RateScale({ rate, target }: { rate: number | null; target: numbe
 
 export function ScaleLegend({ target }: { target: number }) {
   return (
-    <div aria-hidden className="relative h-4 w-full text-[11px] text-muted tabular-nums">
+    <div aria-hidden className="relative h-4 w-full text-2xs text-muted tabular-nums">
       <span className="absolute left-0">{SCALE_MIN}%</span>
       <span className="absolute -translate-x-1/2 font-semibold text-ink" style={{ left: `${pos(target)}%` }}>{target}% target</span>
       <span className="absolute right-0">100%</span>

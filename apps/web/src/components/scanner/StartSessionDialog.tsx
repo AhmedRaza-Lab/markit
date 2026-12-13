@@ -36,14 +36,14 @@ export function StartSessionDialog({ groupId, groupName, session, onClose, onSta
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4" onClick={onClose}>
       <div ref={ref} role="dialog" aria-modal="true" aria-labelledby="start-title" onKeyDown={onKeyDown} onClick={(e) => e.stopPropagation()}
-        className="flex max-h-full w-full max-w-[480px] flex-col gap-4 overflow-auto rounded-2xl border border-line bg-white shadow-card p-6 shadow-[var(--shadow-overlay)] max-md:p-4">
+        className="flex max-h-full w-full max-w-[480px] flex-col gap-4 overflow-auto rounded-card border border-line bg-white shadow-card p-6 shadow-[var(--shadow-overlay)] max-md:p-4">
         <div>
           <h2 id="start-title" className="text-xl font-semibold">Start {groupName}</h2>
           <p className="mt-0.5 text-sm text-muted">Scans from the class timing below. You can change it for today only.</p>
         </div>
         {session && <EffectiveTimingSummary timing={session.timing} compact />}
-        <fieldset className="grid grid-cols-2 gap-3 rounded-xl border border-line p-4">
-          <legend className="px-1 text-[13px] font-semibold">Today only (optional)</legend>
+        <fieldset className="grid grid-cols-2 gap-3 rounded-panel border border-line p-4">
+          <legend className="px-1 text-label font-semibold">Today only (optional)</legend>
           <TimeField label="Starts at" value={o.startTime} onChange={(v) => set({ startTime: v })} error={errors.startTime} />
           <TimeField label="Ends at" value={o.endTime} onChange={(v) => set({ endTime: v })} error={errors.endTime} />
           <NumberField label="Grace" value={o.graceMin} onChange={(v) => set({ graceMin: v })} error={errors.graceMin} />

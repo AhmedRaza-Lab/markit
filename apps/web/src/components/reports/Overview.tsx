@@ -58,10 +58,10 @@ function Summary({ data }: { data: OverviewReport }) {
   const total = c.present + c.late + c.leave + c.absent
   const share = (n: number) => (total ? Math.round((n / total) * 100) : 0)
   return (
-    <section aria-label="Summary" className="grid items-center gap-6 rounded-2xl border border-line bg-white p-6 shadow-card max-md:p-4 lg:grid-cols-[minmax(240px,auto)_minmax(0,1fr)]">
+    <section aria-label="Summary" className="grid items-center gap-6 rounded-card border border-line bg-white p-6 shadow-card max-md:p-4 lg:grid-cols-[minmax(240px,auto)_minmax(0,1fr)]">
       <div>
-        <h2 className="text-[13px] font-semibold text-muted">Attendance rate</h2>
-        <p className="mt-1 text-5xl leading-none font-extrabold tracking-[-0.03em] tabular-nums">{r === null ? '—' : `${r}%`}</p>
+        <h2 className="text-label font-semibold text-muted">Attendance rate</h2>
+        <p className="mt-1 text-5xl leading-none font-display font-semibold tracking-[-0.03em] tabular-nums">{r === null ? '—' : `${r}%`}</p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           {r === null ? <span className="text-sm text-muted">Nobody was marked in these sessions</span>
             : r >= TARGET ? <><Flag tone="present" icon="check">On target</Flag><span className="text-sm text-muted">{r - TARGET} points above {TARGET}%</span></>
@@ -78,7 +78,7 @@ function Summary({ data }: { data: OverviewReport }) {
         <dl className="grid grid-cols-4 gap-4 max-sm:grid-cols-2">
           {SPLIT.map((s) => (
             <div key={s.key} className="min-w-0">
-              <dt className="flex items-center gap-1.5 text-[13px] text-muted"><span aria-hidden className={`size-2 rounded-full ${s.dot}`} />{s.label}</dt>
+              <dt className="flex items-center gap-1.5 text-label text-muted"><span aria-hidden className={`size-2 rounded-full ${s.dot}`} />{s.label}</dt>
               <dd className="mt-0.5 flex items-baseline gap-1.5">
                 <span className="text-2xl font-bold tabular-nums">{c[s.key].toLocaleString()}</span>
                 <span className="text-xs text-muted tabular-nums">{share(c[s.key])}%</span>
@@ -107,9 +107,9 @@ export function AttentionList({ items, error, subtitle, memberLabel, onGo }: { i
   return (
     <Card title="Needs attention" count={items?.length} subtitle={subtitle}>
       {error ? <p className="text-sm text-muted">Couldn't load this list. The numbers above are still correct.</p>
-        : !items ? <Skeleton className="h-32 rounded-xl" />
+        : !items ? <Skeleton className="h-32 rounded-panel" />
         : items.length === 0 ? (
-          <div className="flex flex-wrap items-center gap-3 rounded-xl bg-surface-soft px-4 py-3.5">
+          <div className="flex flex-wrap items-center gap-3 rounded-panel bg-surface-soft px-4 py-3.5">
             <Flag tone="success" icon="check">All clear</Flag>
             <p className="text-sm text-muted">Every class and {memberLabel.toLowerCase()} is at or above {TARGET}%, and nobody missed 3 days in a row.</p>
           </div>
@@ -117,16 +117,16 @@ export function AttentionList({ items, error, subtitle, memberLabel, onGo }: { i
           <ul className="-my-1 divide-y divide-line">
             {items.map((it) => (
               <li key={it.key} className="grid grid-cols-[3rem_minmax(0,1fr)_auto] items-center gap-x-4 py-3 max-sm:grid-cols-[2.5rem_minmax(0,1fr)]">
-                <span className={`text-right text-[28px] leading-none font-extrabold tabular-nums ${it.tone === 'danger' ? 'text-danger-ink' : 'text-warning-ink'}`}>{it.count}</span>
+                <span className={`text-right text-[28px] leading-none font-display font-semibold tabular-nums ${it.tone === 'danger' ? 'text-danger-ink' : 'text-warning-ink'}`}>{it.count}</span>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
                     <p className="text-sm font-semibold">{it.title}</p>
                     <Flag tone={it.tone} icon={it.tone === 'danger' ? 'alert' : 'clock'}>{it.tone === 'danger' ? 'Act now' : 'Keep an eye'}</Flag>
                   </div>
-                  <p className="mt-0.5 truncate text-[13px] text-muted">{it.who}</p>
+                  <p className="mt-0.5 truncate text-label text-muted">{it.who}</p>
                 </div>
                 <button type="button" onClick={() => onGo(it.go)}
-                  className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-[10px] px-3 text-sm font-semibold text-primary-dark transition-colors hover:bg-primary-subtle focus-visible:outline-3 focus-visible:outline-focus max-sm:col-start-2 max-sm:-ml-3 max-sm:justify-self-start">
+                  className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-control px-3 text-sm font-semibold text-primary-dark transition-colors hover:bg-primary-subtle focus-visible:outline-3 focus-visible:outline-focus max-sm:col-start-2 max-sm:-ml-3 max-sm:justify-self-start">
                   See list<Icon name="chevronRight" className="size-4" />
                 </button>
               </li>
@@ -169,7 +169,7 @@ function ClassList({ data, onOpenClass }: { data: OverviewReport; onOpenClass: (
           return (
             <li key={b.classId}>
               <button type="button" onClick={() => onOpenClass(b.classId)} aria-label={`${b.name}, ${b.rate === null ? 'no marks' : `${b.rate}%`}. See its students`}
-                className={`${row} w-full cursor-pointer rounded-[10px] px-2.5 py-2.5 text-left text-sm transition-colors hover:bg-surface-soft focus-visible:outline-3 focus-visible:outline-focus`}>
+                className={`${row} w-full cursor-pointer rounded-control px-2.5 py-2.5 text-left text-sm transition-colors hover:bg-surface-soft focus-visible:outline-3 focus-visible:outline-focus`}>
                 <span className="truncate font-medium">{b.name}</span>
                 <RateScale rate={b.rate} target={TARGET} />
                 <span className={`text-right font-semibold tabular-nums ${low ? 'text-danger-ink' : ''}`}>{b.rate === null ? '—' : `${b.rate}%`}</span>
@@ -190,8 +190,8 @@ function NoSessions({ q, onRange }: { q: Props['q']; onRange: (r: Range) => void
   const last = presetRange('last-month')
   const thisMonth = presetRange('month')
   return (
-    <section className="flex flex-col items-start gap-3 rounded-2xl border border-line bg-white p-8 shadow-card max-sm:p-5">
-      <span className="grid size-11 place-items-center rounded-xl bg-primary-light text-primary-dark"><Icon name="chart" className="size-6" /></span>
+    <section className="flex flex-col items-start gap-3 rounded-card border border-line bg-white p-8 shadow-card max-sm:p-5">
+      <span className="grid size-11 place-items-center rounded-panel bg-primary-light text-primary-dark"><Icon name="chart" className="size-6" /></span>
       <h2 className="text-xl font-bold text-balance">No finished classes between {rangeText(q.from ?? '', q.to ?? '')}</h2>
       <p className="max-w-[60ch] text-sm text-muted">Reports count a class once its session has ended. Live and scheduled classes show up after they end, so try a longer range.</p>
       <div className="mt-1 flex flex-wrap gap-2">

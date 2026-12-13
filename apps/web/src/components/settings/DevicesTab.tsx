@@ -38,14 +38,14 @@ export function DevicesTab() {
         <p className="max-w-xl text-sm text-muted">Register every kiosk or scanner. Each one gets its own key, so you can stop one without touching the others.</p>
         <Button block={false} onClick={() => setAdding(true)}><Icon name="plus" className="size-4" /> Register device</Button>
       </div>
-      {!data ? <Skeleton className="h-40 rounded-2xl" /> : data.length === 0 ? <EmptyState title="No devices yet" help="The kiosk needs one. Register it, then paste its key on the kiosk screen." action={<Button block={false} onClick={() => setAdding(true)}>Register device</Button>} /> : (
-        <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white shadow-card">
+      {!data ? <Skeleton className="h-40 rounded-card" /> : data.length === 0 ? <EmptyState title="No devices yet" help="The kiosk needs one. Register it, then paste its key on the kiosk screen." action={<Button block={false} onClick={() => setAdding(true)}>Register device</Button>} /> : (
+        <ul className="divide-y divide-line overflow-hidden rounded-card border border-line bg-white shadow-card">
           {data.map((d) => (
             <li key={d.id} className={`flex flex-wrap items-center gap-3 px-4 py-3.5 ${d.revoked ? 'bg-surface-muted/60' : ''}`}>
               <span className={`size-2.5 shrink-0 rounded-full ${d.revoked ? 'bg-faint' : d.online ? 'bg-primary' : 'bg-warning'}`} aria-hidden />
               <div className="min-w-0 flex-1"><p className={`truncate text-sm font-semibold ${d.revoked ? 'text-muted line-through' : ''}`}>{d.name}</p>
                 <p className="text-xs text-muted">{KIND[d.kind]}{d.place ? ` · ${d.place}` : ''}</p></div>
-              <p className="text-[13px] tabular-nums text-muted">{d.revoked ? 'Revoked' : d.online ? 'Online' : 'Offline'} · seen {ago(d.lastSeenAt)}</p>
+              <p className="text-label tabular-nums text-muted">{d.revoked ? 'Revoked' : d.online ? 'Online' : 'Offline'} · seen {ago(d.lastSeenAt)}</p>
               {!d.revoked && <Button variant="secondary" block={false} onClick={() => setRevoke(d)}>Revoke</Button>}
             </li>
           ))}
@@ -62,7 +62,7 @@ function Shell({ title, onClose, children }: { title: string; onClose: () => voi
   const { ref, onKeyDown } = useFocusTrap<HTMLDivElement>(onClose)
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4" onClick={onClose}>
-      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} onKeyDown={onKeyDown} onClick={(e) => e.stopPropagation()} className="flex w-full max-w-[440px] flex-col gap-4 rounded-2xl border border-line bg-white shadow-card p-6 shadow-[var(--shadow-overlay)] max-md:p-4">
+      <div ref={ref} role="dialog" aria-modal="true" aria-label={title} onKeyDown={onKeyDown} onClick={(e) => e.stopPropagation()} className="flex w-full max-w-[440px] flex-col gap-4 rounded-card border border-line bg-white shadow-card p-6 shadow-[var(--shadow-overlay)] max-md:p-4">
         <h2 className="text-xl font-bold tracking-[-0.01em]">{title}</h2>{children}
       </div>
     </div>
@@ -93,8 +93,8 @@ function KeyOnce({ name, deviceKey, onClose }: { name: string; deviceKey: string
   const toast = useToast()
   return (
     <Shell title={`Key for ${name}`} onClose={onClose}>
-      <p className="rounded-xl bg-warning-subtle p-3 text-[13px] text-warning">Copy this key now. You can’t see it again. Paste it on the kiosk screen when it asks for a device key.</p>
-      <code className="block rounded-xl border border-line bg-surface-muted p-3 text-sm break-all select-all">{deviceKey}</code>
+      <p className="rounded-panel bg-warning-subtle p-3 text-label text-warning">Copy this key now. You can’t see it again. Paste it on the kiosk screen when it asks for a device key.</p>
+      <code className="block rounded-panel border border-line bg-surface-muted p-3 text-sm break-all select-all">{deviceKey}</code>
       <div className="flex justify-end gap-3">
         <Button variant="secondary" block={false} onClick={() => navigator.clipboard.writeText(deviceKey).then(() => toast.success('Key copied')).catch(() => toast.error('Copy failed. Select the key and copy it.'))}>Copy key</Button>
         <Button block={false} onClick={onClose}>Done</Button>

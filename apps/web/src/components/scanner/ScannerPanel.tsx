@@ -72,7 +72,7 @@ export function ScannerPanel({ session, onScanned }: { session: Session; onScann
     } catch (e) { toast.error((e as Error).message) }
   }
 
-  if (!live) return <div className="rounded-2xl border border-line bg-white shadow-card p-6 text-sm text-muted">This session is {session.status.toLowerCase()}. Scanning is only available while it is live.</div>
+  if (!live) return <div className="rounded-card border border-line bg-white shadow-card p-6 text-sm text-muted">This session is {session.status.toLowerCase()}. Scanning is only available while it is live.</div>
   return (
     <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,360px)]">
       <div className="flex flex-col gap-4">
@@ -84,7 +84,7 @@ export function ScannerPanel({ session, onScanned }: { session: Session; onScann
       </div>
       {/* On phones the camera is the scanner, so it comes first */}
       <div className="flex flex-col gap-3 max-lg:order-first">
-        <div className="flex flex-col items-center gap-3 bg-nav-gradient rounded-2xl p-5 text-white shadow-hero">
+        <div className="flex flex-col items-center gap-3 bg-nav-gradient rounded-card p-5 text-white shadow-hero">
           {camera === 'off' ? (
             <div className="grid aspect-square w-full max-w-[260px] place-items-center rounded-lg border border-white/20 text-center text-sm text-white/70">
               <div><Icon name="camera" className="mx-auto mb-2 size-6" />Camera is off</div></div>
@@ -94,15 +94,15 @@ export function ScannerPanel({ session, onScanned }: { session: Session; onScann
           {(camera === 'blocked' || camera === 'unavailable') && <p role="alert" className="text-center text-sm text-white/80">{camera === 'blocked' ? 'The camera is blocked. Allow it in the browser, or use a USB scanner or the Roster.' : 'No camera found. Use a USB scanner or the Roster.'}</p>}
           <div className="flex w-full flex-wrap justify-center gap-2">
             <button type="button" onClick={() => setCamera(camera === 'off' ? 'starting' : 'off')}
-              className="h-10 rounded-[10px] bg-white px-4 text-sm font-semibold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white">{camera === 'off' ? 'Turn camera on' : 'Turn camera off'}</button>
-            {camera !== 'off' && <button type="button" onClick={() => { setCamera('starting'); setFacing(facing === 'user' ? 'environment' : 'user') }} className="h-10 rounded-[10px] border border-white/30 px-4 text-sm font-semibold focus-visible:outline-3 focus-visible:outline-white">{facing === 'user' ? 'Use back camera' : 'Use front camera'}</button>}
+              className="h-10 rounded-control bg-white px-4 text-sm font-semibold text-ink focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-white">{camera === 'off' ? 'Turn camera on' : 'Turn camera off'}</button>
+            {camera !== 'off' && <button type="button" onClick={() => { setCamera('starting'); setFacing(facing === 'user' ? 'environment' : 'user') }} className="h-10 rounded-control border border-white/30 px-4 text-sm font-semibold focus-visible:outline-3 focus-visible:outline-white">{facing === 'user' ? 'Use back camera' : 'Use front camera'}</button>}
           </div>
         </div>
-        <label className="flex h-10 items-center gap-2 text-[13px] text-muted"><input type="checkbox" className="size-4 accent-primary" checked={muted} onChange={(e) => { setMute(e.target.checked); setMuted(e.target.checked) }} /> Mute scan sounds</label>
+        <label className="flex h-10 items-center gap-2 text-label text-muted"><input type="checkbox" className="size-4 accent-primary" checked={muted} onChange={(e) => { setMute(e.target.checked); setMuted(e.target.checked) }} /> Mute scan sounds</label>
       </div>
       <Modal open={!!anyway} title={`Mark ${anyway?.student?.name} anyway?`} confirmLabel="Mark Present" onConfirm={markAnyway} onClose={() => { setAnyway(null); setReason('') }}>
         They are not enrolled in {session.groupName}. This is recorded as a manual change with your name and reason.
-        <label className="mt-3 block text-[13px] font-medium text-ink">Reason<input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Joining this class today" className="mt-1.5 h-11 w-full rounded-[10px] border border-line-strong px-3 text-sm font-normal outline-none focus:border-primary" /></label>
+        <label className="mt-3 block text-label font-medium text-ink">Reason<input value={reason} onChange={(e) => setReason(e.target.value)} placeholder="e.g. Joining this class today" className="mt-1.5 h-11 w-full rounded-control border border-line-strong px-3 text-sm font-normal outline-none focus:border-primary" /></label>
       </Modal>
     </div>
   )
@@ -113,7 +113,7 @@ function DemoCards({ sessionId, onScan }: { sessionId: number; onScan: (token: s
   const { data } = useApi(() => demoCards(sessionId), [sessionId])
   if (!data?.length) return null
   return (
-    <details className="rounded-2xl border border-dashed border-line-strong bg-white px-4 py-3 text-sm">
+    <details className="rounded-card border border-dashed border-line-strong bg-white px-4 py-3 text-sm">
       <summary className="cursor-pointer font-semibold text-primary-dark focus-visible:outline-3 focus-visible:outline-focus">Demo cards (try a scan without a printed card)</summary>
       <ul className="mt-3 flex flex-col gap-1.5">
         {data.map((c) => (

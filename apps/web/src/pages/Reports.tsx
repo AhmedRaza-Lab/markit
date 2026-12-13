@@ -78,7 +78,7 @@ export default function Reports() {
       <Tabs label="Report type" value={tab} onChange={(t) => navigate({ pathname: `/reports/${t}`, search: location.search })} items={TABS} />
       <FilterBar active={active} onClear={reset}>
         {tab === 'register'
-          ? <label className="flex flex-col"><span className="sr-only">Month</span><input type="month" value={v.month} max={DEFAULTS.month} onChange={(e) => e.target.value && set({ month: e.target.value })} className="h-10 rounded-[10px] border border-line-strong bg-white px-3 text-sm tabular-nums outline-none focus:border-primary focus:ring-2 focus:ring-focus/50" /></label>
+          ? <label className="flex flex-col"><span className="sr-only">Month</span><input type="month" value={v.month} max={DEFAULTS.month} onChange={(e) => e.target.value && set({ month: e.target.value })} className="h-10 rounded-control border border-line-strong bg-white px-3 text-sm tabular-nums outline-none focus:border-primary focus:ring-2 focus:ring-focus/50" /></label>
           : <DateRangePicker value={{ from: v.from, to: v.to }} onChange={(r) => set({ from: r.from, to: r.to })} />}
         <FilterSelect label="Department" value={v.departmentId} onChange={(x) => set({ departmentId: x })} any="All departments" options={(depts.data ?? []).map((d) => ({ value: String(d.id), label: d.name }))} />
         <FilterSelect label="Class" value={v.classId} onChange={(x) => set({ classId: x })} any={tab === 'register' ? 'Pick a class' : 'All classes'} options={(classes.data?.items ?? []).filter((c) => !v.departmentId || String(c.departmentId) === v.departmentId).map((c) => ({ value: String(c.id), label: c.name }))} />
@@ -111,9 +111,9 @@ function ReportBody({ tab, q, onExport, onOpenStudent, onOpenClass, onRange, onG
 
   if (error) return <ErrorCard title="Couldn't load this report" reason={error.message} onRetry={reload} />
   if (loading && !data) return tab === 'overview'
-    ? <div className="flex flex-col gap-4"><Skeleton className="h-40 rounded-2xl" /><Skeleton className="h-48 rounded-2xl" /><div className="grid gap-4 xl:grid-cols-2"><Skeleton className="h-72 rounded-2xl" /><Skeleton className="h-72 rounded-2xl" /></div></div>
-    : <Skeleton className="h-96 rounded-2xl" />
-  const nothing = <section className="rounded-2xl border border-line bg-white shadow-card"><EmptyState icon="chart" title="Nothing to report for these filters" help="Try a wider date range or fewer filters." /></section>
+    ? <div className="flex flex-col gap-4"><Skeleton className="h-40 rounded-card" /><Skeleton className="h-48 rounded-card" /><div className="grid gap-4 xl:grid-cols-2"><Skeleton className="h-72 rounded-card" /><Skeleton className="h-72 rounded-card" /></div></div>
+    : <Skeleton className="h-96 rounded-card" />
+  const nothing = <section className="rounded-card border border-line bg-white shadow-card"><EmptyState icon="chart" title="Nothing to report for these filters" help="Try a wider date range or fewer filters." /></section>
 
   if (tab === 'overview' && data && 'cards' in data) {
     return <ReportOverview data={data} q={q} memberLabel={memberLabel} onOpenClass={onOpenClass} onRange={onRange} onGo={onGo} />
@@ -129,7 +129,7 @@ function ReportBody({ tab, q, onExport, onOpenStudent, onOpenClass, onRange, onG
       { key: 'p', header: 'Present', align: 'right', hideBelow: 'md', render: (r) => r.present }, { key: 'l', header: 'Late', align: 'right', render: (r) => r.late }, { key: 'a', header: 'Absent', align: 'right', render: (r) => r.absent }, { key: 'lv', header: 'Leave', align: 'right', hideBelow: 'lg', render: (r) => r.leave },
       { key: 'r', header: 'Rate', align: 'right', render: (r) => <RateBadge rate={r.rate} /> }, { key: 'm', header: 'Avg late', align: 'right', hideBelow: 'lg', render: (r) => (r.avgLateMin ? `${r.avgLateMin} min` : '—') },
       // Only "Short" is worth a badge; "Regular" on every other row was noise
-      { key: 'st', header: 'Standing', render: (r) => (r.rate !== null && r.rate < 75 ? <Flag tone="danger" icon="alert">Short</Flag> : <span className="text-[13px] text-muted">Regular</span>) }]}
+      { key: 'st', header: 'Standing', render: (r) => (r.rate !== null && r.rate < 75 ? <Flag tone="danger" icon="alert">Short</Flag> : <span className="text-label text-muted">Regular</span>) }]}
     card={(r) => <div className="flex justify-between gap-2"><div><p className="font-medium">{r.name}</p><p className="text-xs text-muted tabular-nums">{r.code} · {r.late} late · {r.absent} absent</p></div><span className="text-sm font-semibold tabular-nums">{pct(r.rate)}</span></div>} />)
   if (tab === 'late') return wrap(<DataTable<LateRow> label="Late arrivals" rows={data as LateRow[]} rowKey={(r) => r.recordId} empty={nothing}
     columns={[{ key: 'n', header: 'Student', render: (r) => <div><p className="font-medium">{r.student.name}</p><p className="text-xs text-muted tabular-nums">{r.student.code}</p></div> }, { key: 'c', header: 'Class', hideBelow: 'md', render: (r) => r.className }, { key: 'd', header: 'Date', render: (r) => dateShort(r.date) }, { key: 'ci', header: 'Check-in', render: (r) => <span className="tabular-nums">{timeOf(r.checkInAt)}</span> }, { key: 'lb', header: 'Late by', align: 'right', render: (r) => <span className="font-semibold text-warning">{r.lateByMin} min</span> }]}
@@ -152,9 +152,9 @@ function RegisterTab({ classId, month, grid, onGrid, onExport, memberLabel }: { 
   const members = useMemo(() => (data?.members ?? []).filter((m) => (!shortOnly || m.short) && (!search || (m.name + (m.code ?? '')).toLowerCase().includes(search.toLowerCase()))), [data, search, shortOnly])
   useEffect(() => { onExport(data ? { head: ['Student', 'ID', ...days.map((i) => String(data.days[i]!.day)), 'Present', 'Late', 'Absent', 'Leave', 'Rate %'], rows: data.members.map((m) => [m.name, m.code ?? '', ...days.map((i) => m.cells[i]?.status?.[0] ?? ''), m.summary.present, m.summary.late, m.summary.absent, m.summary.leave, m.summary.percent ?? '']) } : null) }, [data, days]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!classId) return <section className="rounded-2xl border border-line bg-white shadow-card"><EmptyState icon="chart" title="Pick a class to see its register" help="Choose one in the Class filter above." /></section>
+  if (!classId) return <section className="rounded-card border border-line bg-white shadow-card"><EmptyState icon="chart" title="Pick a class to see its register" help="Choose one in the Class filter above." /></section>
   if (error) return <ErrorCard title="Couldn't load the register" reason={error.message} onRetry={reload} />
-  if (loading || !data) return <Skeleton className="h-96 rounded-2xl" />
+  if (loading || !data) return <Skeleton className="h-96 rounded-card" />
   const st = registerStats(data)
   return (
     <div className="flex flex-col gap-5">
@@ -168,7 +168,7 @@ function RegisterTab({ classId, month, grid, onGrid, onExport, memberLabel }: { 
         <div className="flex flex-wrap items-center gap-3 border-b border-line p-4"><h2 className="mr-auto text-base font-semibold">{monthLabel(data.month)} · {data.group.name}</h2>
           <SearchBox value={search} onChange={setSearch} placeholder="Search name or ID" label="Search the register" />
           <FilterToggle label="Short only" checked={shortOnly} onChange={setShortOnly} />
-          <div role="group" aria-label="View" className="inline-flex gap-1 rounded-xl bg-canvas p-1 md:hidden">{[['Summary', false], ['Grid', true]].map(([l, g]) => <button key={String(l)} type="button" aria-pressed={grid === g} onClick={() => onGrid(g as boolean)} className={`h-8 rounded-lg px-3 text-[13px] font-semibold ${grid === g ? 'bg-primary text-white' : 'text-primary-deep'}`}>{l as string}</button>)}</div></div>
+          <div role="group" aria-label="View" className="inline-flex gap-1 rounded-panel bg-canvas p-1 md:hidden">{[['Summary', false], ['Grid', true]].map(([l, g]) => <button key={String(l)} type="button" aria-pressed={grid === g} onClick={() => onGrid(g as boolean)} className={`h-8 rounded-lg px-3 text-label font-semibold ${grid === g ? 'bg-primary text-white' : 'text-primary-deep'}`}>{l as string}</button>)}</div></div>
         {days.length === 0 ? <EmptyState icon="calendar" title={`No sessions in ${monthLabel(data.month)} for this class`} /> : (
           <><div className={grid ? '' : 'max-md:hidden'}><RegisterGrid data={data} members={members} dayIndexes={days} memberLabel={memberLabel} /></div>{!grid && <div className="md:hidden"><RegisterSummary members={members} /></div>}</>
         )}

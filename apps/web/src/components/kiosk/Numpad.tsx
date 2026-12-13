@@ -4,7 +4,7 @@
 type Props = { onDigit: (digit: string) => void; onClear: () => void; onBackspace: () => void; disabled?: boolean }
 
 const keyClass =
-  'h-[72px] cursor-pointer rounded-xl border text-[26px] font-medium tabular-nums transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus active:bg-primary-subtle disabled:cursor-not-allowed disabled:opacity-50'
+  'h-[72px] cursor-pointer rounded-panel border text-[26px] font-medium tabular-nums transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus active:bg-primary-subtle disabled:cursor-not-allowed disabled:opacity-50'
 
 export function Numpad({ onDigit, onClear, onBackspace, disabled }: Props) {
   return (

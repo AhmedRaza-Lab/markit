@@ -15,13 +15,13 @@ type Props = ButtonHTMLAttributes<HTMLButtonElement> & {
 // Shared with links that look like buttons (see `buttonClass`)
 export const VARIANT: Record<Variant, string> = {
   primary: 'bg-primary text-white hover:bg-primary-dark',
-  // "outline" in the design: white, light blue border, blue text
+  // "outline" in the design: white, light indigo border, indigo text
   secondary: 'border border-outline bg-white text-primary-dark hover:bg-primary-subtle',
   ghost: 'text-primary-dark hover:bg-primary-subtle',
-  danger: 'bg-danger text-white hover:bg-red-800',
-  success: 'bg-success text-white hover:bg-green-800',
+  danger: 'bg-danger text-white hover:bg-danger-ink',
+  success: 'bg-success text-white hover:bg-success-ink',
 }
-const SIZE = { md: 'h-10 rounded-[10px] px-4', lg: 'h-11 rounded-xl px-5' }
+const SIZE = { md: 'h-10 rounded-control px-4', lg: 'h-11 rounded-panel px-5' }
 
 export const buttonClass = (variant: Variant = 'primary', size: 'md' | 'lg' = 'md') =>
   `inline-flex items-center justify-center gap-2 text-sm font-semibold whitespace-nowrap transition-colors ${SIZE[size]} ${VARIANT[variant]}`

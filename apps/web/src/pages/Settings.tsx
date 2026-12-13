@@ -52,8 +52,8 @@ export default function Settings() {
             const on = x.value === tab
             return (
               <Link key={x.value} to={`/settings/${x.value}`} replace aria-current={on ? 'page' : undefined}
-                className={`flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors ${on ? 'rail border border-teal-line bg-white shadow-card' : 'border border-transparent hover:bg-white/70'}`}>
-                <span className={`mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg ${on ? 'bg-teal-soft text-teal-ink' : 'bg-white text-muted ring-1 ring-line ring-inset'}`}><DsIcon name={x.icon} className="size-[18px]" /></span>
+                className={`flex items-start gap-3 rounded-panel px-3 py-2.5 transition-colors ${on ? 'border border-accent-line bg-white shadow-card' : 'border border-transparent hover:bg-white/70'}`}>
+                <span className={`mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg ${on ? 'bg-accent-soft text-accent-ink' : 'bg-white text-muted ring-1 ring-line ring-inset'}`}><DsIcon name={x.icon} className="size-[18px]" /></span>
                 <span className="min-w-0">
                   <span className={`block text-sm ${on ? 'font-bold' : 'font-semibold'}`}>{x.label}</span>
                   <span className="block text-xs leading-snug text-muted">{x.help}</span>
@@ -70,7 +70,7 @@ export default function Settings() {
             </header>
           )}
           {tab === 'organization' && <OrgTab />}
-          {tab === 'timing' && <div className="rounded-2xl border border-line bg-white p-6 shadow-card max-md:p-4"><TimingPanel scope="ORG" scopeId={1} title="Organization default timing" /><p className="mt-4 text-[13px] text-muted">A department or class can override any of these. Students with a custom timing keep their own.</p></div>}
+          {tab === 'timing' && <div className="rounded-card border border-line bg-white p-6 shadow-card max-md:p-4"><TimingPanel scope="ORG" scopeId={1} title="Organization default timing" /><p className="mt-4 text-label text-muted">A department or class can override any of these. Students with a custom timing keep their own.</p></div>}
           {tab === 'departments' && <DepartmentsTab />}
           {tab === 'devices' && <DevicesTab />}
           {tab === 'roles' && user && <RolesCard orgType={user.org.type} />}
@@ -99,7 +99,7 @@ function OrgTab() {
   const zone = f?.timezone ?? data?.timezone ?? 'UTC'
   const clock = useZoneClock(zone)
   if (error) return <ErrorCard title="Couldn't load the organization" reason={error.message} onRetry={reload} />
-  if (!data) return <Skeleton className="h-64 rounded-2xl" />
+  if (!data) return <Skeleton className="h-64 rounded-card" />
   const cur = f ?? { name: data.name, timezone: data.timezone }
   const dirty = cur.name !== data.name || cur.timezone !== data.timezone
   const typeLabel = TYPE_LABEL[data.type] ?? user?.org.type ?? ''
@@ -110,19 +110,19 @@ function OrgTab() {
   return (
     <div className="flex flex-col gap-4">
       {/* Who this is: the organization as people will see it */}
-      <section aria-label="Organization" className="bg-hero-gradient flex flex-wrap items-center gap-5 rounded-[20px] p-6 text-white shadow-hero max-sm:p-5">
-        <span aria-hidden className="grid size-16 shrink-0 place-items-center rounded-2xl bg-white text-2xl font-extrabold text-primary-deep">{initials(cur.name || data.name)}</span>
+      <section aria-label="Organization" className="bg-hero-gradient flex flex-wrap items-center gap-5 rounded-hero p-6 text-white shadow-hero max-sm:p-5">
+        <span aria-hidden className="grid size-16 shrink-0 place-items-center rounded-card bg-white text-2xl font-display font-semibold text-primary-deep">{initials(cur.name || data.name)}</span>
         <div className="min-w-0 flex-1 basis-56">
-          <p className="text-[26px] leading-tight font-extrabold tracking-[-0.02em] break-words">{cur.name || data.name}</p>
+          <p className="text-[26px] leading-tight font-display font-semibold tracking-[-0.02em] break-words">{cur.name || data.name}</p>
           <p className="mt-1 text-sm text-on-hero">{typeLabel}</p>
         </div>
-        <div className="rounded-xl bg-white/12 px-4 py-3 text-right max-sm:w-full max-sm:text-left">
+        <div className="rounded-panel bg-white/12 px-4 py-3 text-right max-sm:w-full max-sm:text-left">
           <p className="text-xs text-on-hero">Local time · {zone}</p>
           <p className="text-lg font-bold tabular-nums">{clock}</p>
         </div>
       </section>
 
-      <section className="rounded-2xl border border-line bg-white p-6 shadow-card max-md:p-4">
+      <section className="rounded-card border border-line bg-white p-6 shadow-card max-md:p-4">
         <h2 className="text-lg font-bold">Details</h2>
         <p className="text-sm text-muted">The name shows in the menu, on ID cards and on reports.</p>
         <div className="mt-5 grid gap-5 md:grid-cols-2">
@@ -130,7 +130,7 @@ function OrgTab() {
           <SelectField label="Time zone" value={cur.timezone} onChange={(v) => setF({ ...cur, timezone: v })} options={ZONES.map((z) => ({ value: z, label: z }))} hint="Decides what “today” means for every class." />
           {/* Read-only facts are shown as text, not as a box that looks editable */}
           <div className="flex flex-col gap-1 md:col-span-2">
-            <span className="text-[13px] font-medium">Type</span>
+            <span className="text-label font-medium">Type</span>
             <p className="text-sm font-semibold">{typeLabel}</p>
             <p className="text-xs text-muted">Chosen at setup. It sets the words people see, like Student and Teacher.</p>
           </div>
@@ -139,7 +139,7 @@ function OrgTab() {
 
       {/* Appears only when something changed, and stays in view */}
       {dirty && (
-        <div role="region" aria-label="Unsaved changes" className="sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-2xl border border-teal-line bg-white px-5 py-3 shadow-[var(--shadow-overlay)]">
+        <div role="region" aria-label="Unsaved changes" className="sticky bottom-4 z-20 flex flex-wrap items-center gap-3 rounded-card border border-accent-line bg-white px-5 py-3 shadow-[var(--shadow-overlay)]">
           <span className="text-sm font-semibold">You have unsaved changes</span>
           <div className="ml-auto flex gap-2">
             <Button variant="secondary" block={false} onClick={() => { setF(null); setErr({}) }}>Discard</Button>

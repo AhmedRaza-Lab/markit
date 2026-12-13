@@ -44,10 +44,10 @@ export default function MyLeaves() {
       )}
 
       {failed && <ErrorCard title="Couldn't load your requests" reason={failed} onRetry={load} />}
-      {!failed && !leaves && <section className="rounded-2xl border border-line bg-white shadow-card"><TableSkeleton rows={3} /></section>}
+      {!failed && !leaves && <section className="rounded-card border border-line bg-white shadow-card"><TableSkeleton rows={3} /></section>}
 
       {leaves && leaves.length > 0 && (
-        <section aria-labelledby="my-requests" className="rounded-2xl border border-line bg-white shadow-card">
+        <section aria-labelledby="my-requests" className="rounded-card border border-line bg-white shadow-card">
           <div className="border-b border-line px-5 py-4">
             <h2 id="my-requests" className="text-lg font-bold">My requests</h2>
             {/* Three counts in one hairline row */}
@@ -69,7 +69,7 @@ export default function MyLeaves() {
       )}
 
       {leaves?.length === 0 && !formOpen && (
-        <section className="rounded-2xl border border-line bg-white shadow-card px-4">
+        <section className="rounded-card border border-line bg-white shadow-card px-4">
           <EmptyState icon="calendar" title="You haven't asked for leave yet" help="Requests you send appear here with their status." />
         </section>
       )}
@@ -92,7 +92,7 @@ export function MyLeaveList({ leaves }: { leaves: LeaveItem[] }) {
               <TypeChip type={l.type} />
               {l.reviewedBy && <span>by {l.reviewedBy.name}</span>}
             </div>
-            {l.reason && <p className="mt-2 text-[13px] text-muted">“{l.reason}”</p>}
+            {l.reason && <p className="mt-2 text-label text-muted">“{l.reason}”</p>}
           </div>
           <StatusBadge status={l.status} />
         </li>

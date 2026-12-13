@@ -14,8 +14,8 @@ import { useToast } from '../Toast'
 
 type Draft = Omit<ScheduleSlot, 'groupId'> & { key: string }
 const DAYS = [1, 2, 3, 4, 5, 6, 7] as const
-const field = 'h-10 rounded-[10px] border border-line-strong bg-white px-2 text-sm tabular-nums outline-none focus:border-primary focus:ring-2 focus:ring-focus/50 disabled:bg-surface-muted'
-const textBtn = 'inline-flex h-9 items-center gap-1 rounded-lg px-2 text-[13px] font-semibold text-primary-dark hover:bg-primary-subtle focus-visible:outline-3 focus-visible:outline-focus'
+const field = 'h-10 rounded-control border border-line-strong bg-white px-2 text-sm tabular-nums outline-none focus:border-primary focus:ring-2 focus:ring-focus/50 disabled:bg-surface-muted'
+const textBtn = 'inline-flex h-9 items-center gap-1 rounded-lg px-2 text-label font-semibold text-primary-dark hover:bg-primary-subtle focus-visible:outline-3 focus-visible:outline-focus'
 
 export function ScheduleTab({ groupId, readOnly, room }: { groupId: number; readOnly: boolean; room?: string }) {
   const toast = useToast()
@@ -48,11 +48,11 @@ export function ScheduleTab({ groupId, readOnly, room }: { groupId: number; read
   }
 
   if (error) return <ErrorCard title="Couldn't load the schedule" reason={error.message} onRetry={reload} />
-  if (!data) return <Skeleton className="h-64 rounded-2xl" />
+  if (!data) return <Skeleton className="h-64 rounded-card" />
   return (
     <div className="flex max-w-4xl flex-col gap-4">
-      <section aria-label="Weekly schedule" className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
-        <p className="border-b border-line px-5 py-3 text-[13px] text-muted">
+      <section aria-label="Weekly schedule" className="overflow-hidden rounded-card border border-line bg-white shadow-card">
+        <p className="border-b border-line px-5 py-3 text-label text-muted">
           {slots.length === 0 ? 'No weekly slots yet. Teachers can still start extra sessions from Today.' : 'Sessions are created from these slots. Times use the class timing for grace and late.'}
         </p>
         <ul className="divide-y divide-line">
@@ -80,11 +80,11 @@ export function ScheduleTab({ groupId, readOnly, room }: { groupId: number; read
                       </div>
                       {bad(s) && <p className="text-xs text-danger">End time must be after the start time.</p>}
                       {showDates(s) && (
-                        <div className="flex flex-wrap items-center gap-2 text-[13px] text-muted">
+                        <div className="flex flex-wrap items-center gap-2 text-label text-muted">
                           Only from
-                          <input aria-label="Valid from" type="date" disabled={readOnly} value={s.validFrom ?? ''} onChange={(e) => upd(s.key, { validFrom: e.target.value || undefined })} className={`${field} h-9 text-[13px]`} />
+                          <input aria-label="Valid from" type="date" disabled={readOnly} value={s.validFrom ?? ''} onChange={(e) => upd(s.key, { validFrom: e.target.value || undefined })} className={`${field} h-9 text-label`} />
                           to
-                          <input aria-label="Valid to" type="date" disabled={readOnly} value={s.validTo ?? ''} onChange={(e) => upd(s.key, { validTo: e.target.value || undefined })} className={`${field} h-9 text-[13px]`} />
+                          <input aria-label="Valid to" type="date" disabled={readOnly} value={s.validTo ?? ''} onChange={(e) => upd(s.key, { validTo: e.target.value || undefined })} className={`${field} h-9 text-label`} />
                         </div>
                       )}
                     </div>
@@ -97,7 +97,7 @@ export function ScheduleTab({ groupId, readOnly, room }: { groupId: number; read
         </ul>
       </section>
       {conflicts.length > 0 && (
-        <div role="alert" className="rounded-xl border border-warning/40 bg-warning-subtle p-4 text-sm">
+        <div role="alert" className="rounded-panel border border-warning/40 bg-warning-subtle p-4 text-sm">
           <p className="font-semibold text-warning">Some slots overlap</p>
           <ul className="mt-1 list-disc pl-5 text-ink">{conflicts.map((c) => <li key={c}>{c}</li>)}</ul>
           <Button variant="secondary" block={false} className="mt-3" loading={saving} onClick={() => save(true)}>Save anyway</Button>
@@ -107,7 +107,7 @@ export function ScheduleTab({ groupId, readOnly, room }: { groupId: number; read
         <div className="flex items-center gap-3">
           <Button block={false} loading={saving} disabled={!dirty || slots.some(bad)} onClick={() => save()}>Save schedule</Button>
           {dirty && <Button variant="secondary" block={false} onClick={() => setSlots(data.map((s) => ({ ...s, key: String(s.id) })))}>Discard changes</Button>}
-          {dirty && <span className="text-[13px] text-muted">Unsaved changes</span>}
+          {dirty && <span className="text-label text-muted">Unsaved changes</span>}
         </div>
       )}
     </div>

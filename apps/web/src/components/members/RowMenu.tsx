@@ -76,7 +76,7 @@ export function RowMenu({ label, items }: { label: string; items: MenuItem[] }) 
           aria-label={label}
           onKeyDown={onMenuKey}
           style={{ top: pos.top, right: pos.right }}
-          className="fixed z-30 flex min-w-44 flex-col rounded-[10px] border border-line bg-white py-1 shadow-[var(--shadow-overlay)]"
+          className="fixed z-30 flex min-w-44 flex-col rounded-control border border-line bg-white py-1 shadow-[var(--shadow-overlay)]"
         >
           {items.map((item) => (
             <button

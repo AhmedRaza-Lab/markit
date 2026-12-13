@@ -64,7 +64,7 @@ export default function Teachers() {
             columns={[
               { key: 'name', header: labels.one, render: (t) => <div className="flex items-center gap-3"><Avatar name={t.name} /><div className="min-w-0"><p className="truncate font-medium">{t.name}</p><p className="truncate text-xs text-muted">{t.email}</p></div></div> },
               { key: 'code', header: 'ID', hideBelow: 'md', render: (t) => <span className="whitespace-nowrap tabular-nums">{t.code ?? '—'}</span> },
-              { key: 'classes', header: 'Classes', hideBelow: 'lg', render: (t) => <div className="flex flex-wrap gap-1">{t.classes.slice(0, 3).map((c) => <span key={c.id} className="rounded-xl bg-primary-light px-2 py-0.5 text-xs font-medium text-primary-deep">{c.name}</span>)}{t.classes.length > 3 && <span className="text-xs text-muted">+{t.classes.length - 3}</span>}{t.classes.length === 0 && <span className="text-xs text-muted">None</span>}</div> },
+              { key: 'classes', header: 'Classes', hideBelow: 'lg', render: (t) => <div className="flex flex-wrap gap-1">{t.classes.slice(0, 3).map((c) => <span key={c.id} className="rounded-panel bg-primary-light px-2 py-0.5 text-xs font-medium text-primary-deep">{c.name}</span>)}{t.classes.length > 3 && <span className="text-xs text-muted">+{t.classes.length - 3}</span>}{t.classes.length === 0 && <span className="text-xs text-muted">None</span>}</div> },
               { key: 'status', header: 'Status', hideBelow: 'md', render: (t) => <StatusBadge status={t.active ? 'ACTIVE' : 'INACTIVE'} /> },
               { key: 'menu', header: '', className: 'w-10', render: menu },
             ]}
