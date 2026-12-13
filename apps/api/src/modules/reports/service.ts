@@ -50,19 +50,20 @@ export async function report(type: ReportType, f: Filters) {
   if (type === "absent") return absentReport(where);
   if (type === "by-student") return byStudent(where, f.status);
 
-  // overview and by-class count per (class, student, status), grouped by the database
-  const grouped = sessionIds.length
-    ? await prisma.$queryRaw<{ groupId: number; weekDate: Date; userId: number; status: AttendanceStatus; n: bigint }[]>(Prisma.sql`
-        SELECT s.groupId, DATE_SUB(s.date, INTERVAL WEEKDAY(s.date) DAY) AS weekDate, a.userId, a.status, COUNT(*) AS n
-        FROM Attendance a JOIN Session s ON s.id = a.sessionId
-        WHERE a.sessionId IN (${Prisma.join(sessionIds)}) ${f.studentId ? Prisma.sql`AND a.userId = ${f.studentId}` : Prisma.empty}
-        GROUP BY s.groupId, weekDate, a.userId, a.status`)
-    : [];
-  const lines = grouped.map((g) => ({ ...g, n: Number(g.n) }));
+  // overview and by-class: the database counts, so only small grouped tables come back
+  if (sessionIds.length === 0) return type === "overview" ? { cards: { avgRate: null, sessions: 0, late: 0, absent: 0, leave: 0 }, byClass: [], byWeek: [] } : [];
+  const only = f.studentId ? Prisma.sql`AND a.userId = ${f.studentId}` : Prisma.empty;
   const groups = await prisma.group.findMany({ where: { id: { in: [...new Set(sessions.map((s) => s.groupId))] } }, include: { department: true } });
-  const byClass = totals(lines, (i) => lines[i].groupId);
 
   if (type === "overview") {
+    // per (class, week, status): a few thousand lines at most, whatever the number of students
+    const grouped = await prisma.$queryRaw<{ groupId: number; weekDate: Date; status: AttendanceStatus; n: bigint }[]>(Prisma.sql`
+      SELECT s.groupId, DATE_SUB(s.date, INTERVAL WEEKDAY(s.date) DAY) AS weekDate, a.status, COUNT(*) AS n
+      FROM Attendance a JOIN Session s ON s.id = a.sessionId
+      WHERE a.sessionId IN (${Prisma.join(sessionIds)}) ${only}
+      GROUP BY s.groupId, weekDate, a.status`);
+    const lines = grouped.map((g) => ({ ...g, n: Number(g.n) }));
+    const byClass = totals(lines, (i) => lines[i].groupId);
     const all = totals(lines, () => 0).get(0) ?? empty();
     const weeks = totals(lines, (i) => dateStr(lines[i].weekDate));
     return {
@@ -76,17 +77,32 @@ export async function report(type: ReportType, f: Filters) {
     };
   }
 
+  // by-class: per (class, student, status), so "below the minimum" can be counted per student
+  const grouped = await prisma.$queryRaw<{ groupId: number; userId: number; status: AttendanceStatus; n: bigint }[]>(Prisma.sql`
+    SELECT s.groupId, a.userId, a.status, COUNT(*) AS n
+    FROM Attendance a JOIN Session s ON s.id = a.sessionId
+    WHERE a.sessionId IN (${Prisma.join(sessionIds)}) ${only}
+    GROUP BY s.groupId, a.userId, a.status`);
+  const linesByClass = new Map<number, { groupId: number; userId: number; status: AttendanceStatus; n: number }[]>();
+  for (const g of grouped) {
+    const list = linesByClass.get(g.groupId) ?? [];
+    list.push({ ...g, n: Number(g.n) });
+    linesByClass.set(g.groupId, list);
+  }
+  const sessionsPerClass = new Map<number, number>();
+  for (const s of sessions) sessionsPerClass.set(s.groupId, (sessionsPerClass.get(s.groupId) ?? 0) + 1);
+
   return groups
     .map((g) => {
-      const mine = lines.filter((l) => l.groupId === g.id);
+      const mine = linesByClass.get(g.id) ?? [];
       const students = totals(mine, (i) => mine[i].userId);
-      const c = byClass.get(g.id) ?? empty();
+      const c = totals(mine, () => 0).get(0) ?? empty();
       const minPct = rulesOf(g).minPct;
       return {
         classId: g.id,
         name: g.name,
         department: g.department?.name,
-        sessions: sessions.filter((s) => s.groupId === g.id).length,
+        sessions: sessionsPerClass.get(g.id) ?? 0,
         rate: rate(c),
         late: c.late,
         absent: c.absent,
@@ -100,11 +116,12 @@ async function byStudent(where: Prisma.AttendanceWhereInput, status?: Attendance
   const grouped = await prisma.attendance.groupBy({ by: ["userId", "status"], where, _count: { _all: true }, _avg: { lateByMin: true } });
   const lines = grouped.map((g) => ({ ...g, n: g._count._all }));
   const counts = totals(lines, (i) => lines[i].userId);
-  const people = await prisma.user.findMany({ where: { id: { in: [...counts.keys()] } } });
+  const avgLate = new Map(lines.filter((l) => l.status === "LATE").map((l) => [l.userId, l._avg.lateByMin]));
+  const people = await prisma.user.findMany({ where: { id: { in: [...counts.keys()] } }, select: { id: true, name: true, code: true } });
   return people
     .map((u) => {
       const c = counts.get(u.id)!;
-      const avg = lines.find((l) => l.userId === u.id && l.status === "LATE")?._avg.lateByMin;
+      const avg = avgLate.get(u.id);
       return { studentId: u.id, name: u.name, code: u.code ?? undefined, ...c, rate: rate(c), avgLateMin: c.late ? Math.round(avg ?? 0) : null };
     })
     .filter((r) => !status || r[KEY[status]] > 0)
@@ -130,16 +147,31 @@ async function lateReport(where: Prisma.AttendanceWhereInput, sessions: Map<numb
 
 // "consecutive" = the longest run of this student's sessions that were all missed
 async function absentReport(where: Prisma.AttendanceWhereInput) {
-  const absent = await prisma.attendance.findMany({ where: { ...where, status: "ABSENT" }, select: { userId: true } });
-  const userIds = [...new Set(absent.map((a) => a.userId))];
-  const rows = await prisma.attendance.findMany({
-    where: { ...where, userId: { in: userIds } },
-    include: { user: true, session: { include: { group: true } } },
-    orderBy: { session: { startsAt: "asc" } },
-  });
+  const absent = await prisma.attendance.findMany({ where: { ...where, status: "ABSENT" }, select: { userId: true }, distinct: ["userId"] });
+  const userIds = absent.map((a) => a.userId);
+  if (userIds.length === 0) return [];
+  // only the columns the report needs; people and classes are loaded once, not once per row
+  const [rows, people] = await Promise.all([
+    prisma.attendance.findMany({
+      where: { ...where, userId: { in: userIds } },
+      select: { userId: true, status: true, session: { select: { date: true, groupId: true } } },
+      orderBy: { session: { startsAt: "asc" } },
+    }),
+    prisma.user.findMany({ where: { id: { in: userIds } }, select: { id: true, name: true, code: true } }),
+  ]);
+  const byUser = new Map<number, typeof rows>();
+  for (const r of rows) {
+    const list = byUser.get(r.userId) ?? [];
+    list.push(r);
+    byUser.set(r.userId, list);
+  }
+  const groupNames = new Map(
+    (await prisma.group.findMany({ where: { id: { in: [...new Set(rows.map((r) => r.session.groupId))] } }, select: { id: true, name: true } })).map((g) => [g.id, g.name]),
+  );
+  const personById = new Map(people.map((p) => [p.id, p]));
   return userIds
     .map((userId) => {
-      const mine = rows.filter((r) => r.userId === userId);
+      const mine = byUser.get(userId) ?? [];
       const missed = mine.filter((r) => r.status === "ABSENT");
       let best = 0;
       let run = 0;
@@ -147,7 +179,7 @@ async function absentReport(where: Prisma.AttendanceWhereInput) {
         run = r.status === "ABSENT" ? run + 1 : 0;
         best = Math.max(best, run);
       }
-      return { student: ref(missed[0].user), className: missed[0].session.group.name, dates: missed.map((r) => dateStr(r.session.date)), consecutive: best };
+      return { student: ref(personById.get(userId)!), className: groupNames.get(missed[0].session.groupId) ?? "", dates: missed.map((r) => dateStr(r.session.date)), consecutive: best };
     })
     .sort((a, b) => b.consecutive - a.consecutive || b.dates.length - a.dates.length);
 }
@@ -173,11 +205,17 @@ async function leaveReport(f: Filters, where: Prisma.AttendanceWhereInput) {
   // days a teacher marked as Leave without a request
   const marked = await prisma.attendance.findMany({
     where: { ...where, status: "LEAVE", userId: { notIn: rows.map((r) => r.student.id) } },
-    include: { user: true, session: true },
+    select: { userId: true, user: { select: { id: true, name: true, code: true } }, session: { select: { date: true } } },
     orderBy: { session: { date: "asc" } },
   });
-  const extra = [...new Set(marked.map((m) => m.userId))].map((userId) => {
-    const mine = marked.filter((m) => m.userId === userId);
+  const markedBy = new Map<number, typeof marked>();
+  for (const m of marked) {
+    const list = markedBy.get(m.userId) ?? [];
+    list.push(m);
+    markedBy.set(m.userId, list);
+  }
+  const extra = [...markedBy.keys()].map((userId) => {
+    const mine = markedBy.get(userId)!;
     return {
       student: ref(mine[0].user),
       type: "Casual",

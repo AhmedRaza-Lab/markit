@@ -60,12 +60,24 @@ studentsRouter.get("/", async (req, res) => {
   if (q.departmentId) and.push({ enrollments: { some: { role: "MEMBER", active: true, group: { departmentId: q.departmentId } } } });
   if (q.status) and.push({ active: q.status === "ACTIVE" });
   if (q.card) and.push({ credentials: { some: { version: { gt: 1 }, revokedAt: null } } });
-  const users = await prisma.user.findMany({ where: { AND: and }, orderBy: { name: "asc" } });
+  const [key, dir] = q.sort.split(":");
 
+  // Fast path: sorting by name or ID with no rate / timing filter -> the database picks the page,
+  // and only those 25 people get their classes and rate worked out (not the whole school).
+  if ((key === "name" || key === "code") && q.customTiming !== "1" && q.below75 !== "1") {
+    const order = dir === "desc" ? ("desc" as const) : ("asc" as const);
+    const [total, users] = await Promise.all([
+      prisma.user.count({ where: { AND: and } }),
+      prisma.user.findMany({ where: { AND: and }, orderBy: [{ [key]: order }, { id: order }], skip: (q.page - 1) * q.pageSize, take: q.pageSize }),
+    ]);
+    res.json({ items: await studentViews(req.user!.orgId, users), page: q.page, pageSize: q.pageSize, total });
+    return;
+  }
+
+  const users = await prisma.user.findMany({ where: { AND: and }, orderBy: { name: "asc" } });
   let list = await studentViews(req.user!.orgId, users);
   if (q.customTiming === "1") list = list.filter((s) => s.hasCustomTiming);
   if (q.below75 === "1") list = list.filter((s) => s.rate !== null && s.rate < 75);
-  const [key, dir] = q.sort.split(":");
   const sign = dir === "desc" ? -1 : 1;
   list.sort((a, b) =>
     key === "code" ? (a.code ?? "").localeCompare(b.code ?? "") * sign

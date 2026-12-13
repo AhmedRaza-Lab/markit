@@ -44,7 +44,8 @@ dashboardRouter.get("/v2", async (req, res) => {
   const views = await sessionViews(user.orgId, sessions, t);
   const marks = await prisma.attendance.findMany({
     where: { sessionId: { in: sessions.map((s) => s.id) } },
-    include: { user: true, session: { include: { group: true } } },
+    // only what the page shows (never the whole user row with its password hash)
+    include: { user: { select: personSelect }, session: { select: { group: { select: { name: true } } } } },
   });
 
   const attention: Attention[] = [];

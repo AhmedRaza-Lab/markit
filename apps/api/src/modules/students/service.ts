@@ -21,17 +21,23 @@ export async function studentViews(orgId: number, users: User[]) {
   ]);
   const group = <T extends { userId: number }>(rows: T[]) => {
     const map = new Map<number, T[]>();
-    for (const r of rows) map.set(r.userId, [...(map.get(r.userId) ?? []), r]);
+    for (const r of rows) {
+      const list = map.get(r.userId);
+      if (list) list.push(r);
+      else map.set(r.userId, [r]);
+    }
     return map;
   };
   const classesBy = group(enrollments);
   const marksBy = group(marks);
+  const cardBy = new Map(credentials.map((c) => [c.userId, c]));
+  const policiesBy = group(policies.map((p) => ({ ...p, userId: p.scopeId })));
 
   return users.map((u) => {
     const mine = marksBy.get(u.id) ?? [];
     const last = mine.flatMap((m) => (m.checkedInAt ? [m.checkedInAt.toISOString()] : [])).sort().pop();
-    const card = credentials.find((c) => c.userId === u.id);
-    const own = policies.filter((p) => p.scopeId === u.id);
+    const card = cardBy.get(u.id);
+    const own = policiesBy.get(u.id) ?? [];
     const allClasses = own.find((p) => p.groupId === 0);
     return {
       id: u.id,
