@@ -19,7 +19,7 @@ export function LiveNow({ onNavigate }: { onNavigate?: () => void }) {
 
   const live = data.filter((s) => s.status === 'LIVE')
   const next = data.find((s) => s.status === 'SCHEDULED' && new Date(s.startsAt).getTime() > Date.now() - 60 * 60000)
-  const box = 'flex flex-col gap-3 rounded-xl border border-white/15 bg-white/8 p-3.5'
+  const box = 'flex flex-col gap-3 rounded-panel border border-white/15 bg-white/8 p-3.5'
 
   if (live.length > 0) {
     return (
@@ -57,7 +57,7 @@ export function LiveNow({ onNavigate }: { onNavigate?: () => void }) {
       <h2 className="text-xs font-semibold text-on-dark">{next ? 'Next class' : 'Today'}</h2>
       {next ? (
         <Link to="/today" onClick={onNavigate} className="-m-1 flex flex-col rounded-lg p-1 hover:bg-white/10">
-          <span className="text-2xl font-extrabold tracking-[-0.02em] tabular-nums">{timeOf(next.startsAt)}</span>
+          <span className="text-2xl font-display font-semibold tracking-[-0.02em] tabular-nums">{timeOf(next.startsAt)}</span>
           <span className="truncate text-sm font-semibold">{next.groupName}</span>
           <span className="text-xs text-on-dark">{next.counts.expected} expected{next.room ? ` · ${next.room}` : ''}</span>
         </Link>

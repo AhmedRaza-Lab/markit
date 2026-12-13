@@ -2,86 +2,137 @@
 @import 'tailwindcss';
 @import '@fontsource-variable/inter';
 
-/* @theme turns these into Tailwind classes: bg-primary, text-ink, border-line, ... */
-/* Design System v2 (docs/06 Design/06 Design System v2.md): exact values from the dashboard redesign. */
+/* Lexend: the display face that matches the MarkIt wordmark (ADR-021). Self-hosted, latin only, variable weight. */
+@font-face {
+  font-family: 'Lexend Variable';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('./assets/fonts/lexend-latin-wght-normal.woff2') format('woff2-variations');
+}
+
+/* @theme turns these into Tailwind classes: bg-primary, text-ink, border-line, font-display, text-label, ...
+   Design System v3 (docs/06 Design/07 Design System v3.md): every colour comes from the logo.
+   Logo indigo #3A2FA0 is the brand; logo green #23C55E is the check, so it means "marked present". */
 @theme {
-  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-sans: 'Inter Variable', system-ui, sans-serif; /* body, tables, forms */
+  --font-display: 'Lexend Variable', 'Inter Variable', system-ui, sans-serif; /* headings, big numbers, wordmark */
 
-  /* Brand blues */
-  --color-primary: #2563eb;
-  --color-primary-dark: #1d4ed8; /* hover, links */
-  --color-primary-deep: #1743b8; /* text on soft blue */
-  --color-primary-light: #dbe7ff; /* avatars, chip hover */
-  --color-primary-subtle: #eff5ff; /* selected card, ghost hover */
-  --color-outline: #bfd3fa; /* outline button border */
-  --color-chip-line: #cfdcf7; /* chip border */
-  --color-bar: #9dbbfa; /* chart bars */
-  --color-focus: #93b4fb; /* focus ring, chart target line */
-  --color-on-dark: #dce8ff; /* small text on the nav gradient */
-  --color-on-hero: #e4edff; /* small text on the hero gradient */
+  /* Type scale (px): 11 2xs, 12 xs, 13 label, 14 sm, 15 md, 16 base, 18 lg, 20 xl, 24 2xl, 32 title, 56 hero */
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1rem;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.25rem;
+  --text-md: 0.9375rem;
+  --text-md--line-height: 1.5rem;
+  --text-title: 2rem;
+  --text-title--line-height: 2.5rem;
+  --text-title--letter-spacing: -0.02em;
+  --text-hero: 3.5rem;
+  --text-hero--line-height: 1;
+  --text-hero--letter-spacing: -0.03em;
 
-  /* Neutrals */
-  --color-ink: #0b1b3f; /* main text */
-  --color-muted: #4b5b7c; /* secondary text */
-  --color-faint: #8a94ad; /* placeholders (v1, not in the redesign) */
-  --color-line: #dce6fa; /* borders */
-  --color-line-strong: #cfdcf7; /* input borders (v2 chip border; assumption, the design has no inputs) */
-  --color-canvas: #eef3ff; /* page background */
-  --color-surface-soft: #f5f8ff; /* inner panels, row hover */
-  --color-surface-muted: #eef3ff; /* quiet fills, hover on white (v2 canvas blue) */
-  --color-info-soft: #e3edff; /* undo bar */
-  --color-brand-800: #1e3a8a;
-  --color-brand-950: #0b1b4d; /* deep navy: scan screen */
+  /* Brand indigo (logo "M" and wordmark) */
+  --color-primary: #3a2fa0;
+  --color-primary-dark: #2e2484; /* hover, links */
+  --color-primary-deep: #2b2280; /* text on soft indigo */
+  --color-primary-light: #e4e2f8; /* avatars, chip hover */
+  --color-primary-subtle: #f1f0fc; /* selected card, ghost hover */
+  --color-outline: #c8c3ee; /* outline button border */
+  --color-chip-line: #d6d2f2; /* chip border */
+  --color-bar: #aea7e8; /* chart bars */
+  --color-focus: #8b82de; /* focus ring (3.3:1 on white), chart target line */
+  --color-on-dark: #e2dfff; /* small text on the nav gradient */
+  --color-on-hero: #e9e6ff; /* small text on the hero gradient */
 
-  /* Attendance status: main / soft fill / ink (text on the soft fill) */
-  --color-present: #2563eb;
-  --color-present-subtle: #dbe7ff;
-  --color-present-ink: #1743b8;
+  /* Brand green (logo check). Only for decoration on dark brand panels; too light for text or marks on white. */
+  --color-brand-green: #23c55e;
+
+  /* Neutrals, tinted toward the brand indigo */
+  --color-ink: #15123a; /* main text */
+  --color-muted: #55527a; /* secondary text */
+  --color-faint: #8986a6; /* placeholders, disabled */
+  --color-line: #e3e1f3; /* borders */
+  --color-line-strong: #d2cfea; /* input borders */
+  --color-canvas: #f4f3fb; /* page background */
+  --color-surface-soft: #f8f7fd; /* inner panels, row hover */
+  --color-surface-muted: #efeef9; /* quiet fills, hover on white */
+  --color-info-soft: #e9e7fb; /* undo bar */
+  --color-brand-800: #241c6b;
+  --color-brand-950: #140f40; /* deep indigo: scan screen */
+
+  /* Attendance status: main / soft fill / ink (text on the soft fill) / on-hero (marks on the brand gradient) */
+  --color-present: #16a34a; /* logo green, one step darker so dots and bars read on white */
+  --color-present-subtle: #dcfce7;
+  --color-present-ink: #166534;
+  --color-present-on-hero: #86efac;
+  --color-present-strong: #15803d; /* big Present panels with white text (kiosk), 5:1 */
   --color-warning: #b45309; /* Late */
   --color-warning-subtle: #fef0d4;
   --color-warning-ink: #8a3f06;
+  --color-warning-on-hero: #fcd34d;
   --color-danger: #b91c1c; /* Absent, errors */
   --color-danger-subtle: #fde4e4;
   --color-danger-ink: #971616;
+  --color-danger-on-hero: #fca5a5;
   --color-leave: #0e7490; /* On leave */
   --color-leave-subtle: #d8f3f9;
   --color-leave-ink: #0b5c73;
+  --color-leave-on-hero: #67e8f9;
   --color-notyet: #475569; /* Not yet */
   --color-notyet-subtle: #e6eaf1;
   --color-notyet-ink: #334155;
-  --color-success: #15803d; /* non-attendance success only: toasts, Approved */
+  --color-success: #15803d; /* non-attendance success: toasts, Approved */
   --color-success-subtle: #e8f7ee;
+  --color-success-ink: #14532d;
 
-  /* Teal accent (2026-12-13, owner request): structure and focus only, never a status.
-     Frames tables, marks "look here" rails and active people. */
-  --color-teal: #0d9488;
-  --color-teal-ink: #115e59;
-  --color-teal-line: #99f6e4;
-  --color-teal-soft: #ccfbf1;
-  --color-teal-tint: #f0fdfa;
+  /* Accent: structure and focus only, never a status. Frames tables, marks selected items and active people.
+     (2026-12-13: was teal; now the brand lavender so it sits with the logo.) */
+  --color-accent: #5b50c8;
+  --color-accent-ink: #2b2280;
+  --color-accent-line: #cdc8f1;
+  --color-accent-soft: #e4e2f8;
+  --color-accent-tint: #f6f5fe;
 
-  /* Shadows */
-  --shadow-card: 0 1px 2px rgb(15 42 107 / 0.04);
-  --shadow-lift: 0 8px 20px rgb(37 99 235 / 0.14); /* KPI hover */
-  --shadow-cta: 0 4px 12px rgb(37 99 235 / 0.3); /* page header button */
-  --shadow-hero: 0 12px 28px rgb(37 99 235 / 0.25);
-  --shadow-overlay: 0 8px 24px rgb(11 21 48 / 0.12); /* drawers, modals, toasts only */
+  /* Radius: 10 control (buttons, nav items), 12 inner panel, 16 card, 20 hero; badges and chips are full pills */
+  --radius-control: 0.625rem;
+  --radius-panel: 0.75rem;
+  --radius-card: 1rem;
+  --radius-hero: 1.25rem;
+
+  /* Shadows, tinted with the brand indigo */
+  --shadow-card: 0 1px 2px rgb(21 18 58 / 0.05);
+  --shadow-lift: 0 8px 20px rgb(58 47 160 / 0.14); /* KPI hover */
+  --shadow-cta: 0 4px 12px rgb(58 47 160 / 0.28); /* page header button */
+  --shadow-hero: 0 12px 28px rgb(58 47 160 / 0.25);
+  --shadow-overlay: 0 8px 24px rgb(21 18 58 / 0.14); /* drawers, modals, toasts only */
 }
 
-/* v2 gradients: the sidebar and the dashboard hero */
+/* Brand gradients: the sidebar and the dashboard hero */
 .bg-nav-gradient {
-  background: linear-gradient(180deg, #0b2a7a 0%, #1743b8 100%);
+  background: linear-gradient(180deg, #1c1660 0%, #3a2fa0 100%);
 }
 .bg-hero-gradient {
-  background: linear-gradient(120deg, #1d4ed8 0%, #2563eb 55%, #3b82f6 100%);
+  background: linear-gradient(120deg, #2e2484 0%, #3a2fa0 55%, #5b50c8 100%);
 }
 
-/* v2 focus ring for buttons and links. In the base layer, so a component's own focus classes still win. */
+/* Focus ring for buttons, links and native checkboxes. In the base layer, so a component's own focus classes still win. */
 @layer base {
   button:focus-visible,
-  a:focus-visible {
+  a:focus-visible,
+  summary:focus-visible,
+  input[type='checkbox']:focus-visible,
+  input[type='radio']:focus-visible {
     outline: 3px solid var(--color-focus);
     outline-offset: 2px;
+  }
+  /* Native checkboxes, radios and range sliders take the brand colour */
+  :root {
+    accent-color: var(--color-primary);
+  }
+  ::selection {
+    background: var(--color-primary-light);
+    color: var(--color-ink);
   }
 }
 
@@ -109,7 +160,7 @@
 /* The one brand gradient: login panel, member Today card, dashboard rate card */
 .bg-brand-gradient {
   background: radial-gradient(60% 50% at 20% 0%, rgb(255 255 255 / 0.18), transparent),
-    linear-gradient(135deg, #2563eb 0%, #1e3a8a 65%, #0b1b4d 100%);
+    linear-gradient(135deg, #3a2fa0 0%, #241c6b 65%, #140f40 100%);
 }
 
 /* Moving shine for loading skeletons; off when the user prefers less motion */
@@ -118,7 +169,7 @@
   to { background-position: -200% 0; }
 }
 .skeleton {
-  background: linear-gradient(90deg, #e3edff 25%, #f5f8ff 50%, #e3edff 75%);
+  background: linear-gradient(90deg, var(--color-surface-muted) 25%, var(--color-surface-soft) 50%, var(--color-surface-muted) 75%);
   background-size: 200% 100%;
   animation: shimmer 1.4s linear infinite;
 }
@@ -128,6 +179,14 @@
 
 body {
   @apply bg-canvas font-sans text-ink antialiased;
+}
+
+/* Headings use the wordmark's face; body text stays Inter for reading */
+@layer base {
+  h1,
+  h2 {
+    font-family: var(--font-display);
+  }
 }
 
 /* Swiss direction (docs/06 Design/03 Components.md): numbers line up in columns everywhere */
@@ -155,21 +214,16 @@ time {
   }
 }
 
-/* Table panel (2026-12-13): a teal-framed tray; DataTable rows sit on it as separate white strips. */
+/* Table panel (2026-12-13): a lightly framed tray (owner asked for highlighted borders); DataTable rows sit on it as separate white strips. */
 .table-panel {
   overflow: hidden;
   border-radius: 1rem;
-  border: 1px solid var(--color-teal-line);
-  background: var(--color-teal-tint);
+  border: 1px solid var(--color-accent-line);
+  background: var(--color-accent-tint);
   box-shadow: var(--shadow-card);
 }
 .table-panel > nav[aria-label='Pagination'] {
-  border-top-color: var(--color-teal-line);
-}
-
-/* "Look here" rail: a coloured left edge on whatever needs attention */
-.rail {
-  box-shadow: inset 4px 0 0 var(--rail, var(--color-teal));
+  border-top-color: var(--color-accent-line);
 }
 
 /* Live dot: one soft pulse loop, only for things happening now */

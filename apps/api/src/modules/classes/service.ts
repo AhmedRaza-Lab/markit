@@ -1,10 +1,10 @@
 // What a class looks like to the web (ClassGroup): teachers, student count, today's session,
 // this month's rate and anything that needs attention.
-import type { Group } from "@prisma/client";
+import { Prisma, type Group } from "@prisma/client";
 import { dbDate, monthStartOf, todayIn } from "../../lib/localTime.js";
 import { prisma } from "../../lib/prisma.js";
-import { countStatuses, rate } from "../../lib/rate.js";
-import { ref } from "../../lib/sessionView.js";
+import { rate, type StatusCount } from "../../lib/rate.js";
+import { personSelect, ref } from "../../lib/sessionView.js";
 import { loadTiming } from "../../lib/timingLayers.js";
 
 export type ClassRules = { kiosk: boolean; reasonRequired: boolean; markAll: boolean; minPct: number };
@@ -13,13 +13,21 @@ export const rulesOf = (g: { rules: unknown }): ClassRules => ({ ...DEFAULT_RULE
 
 // classId -> this month's attendance rate (ended sessions only)
 export async function monthRates(groupIds: number[], today: string) {
-  const sessions = await prisma.session.findMany({
-    where: { groupId: { in: groupIds }, status: "ENDED", date: { gte: dbDate(monthStartOf(today)) } },
-    select: { groupId: true, attendances: { select: { status: true } } },
-  });
-  const rows = new Map<number, { status: string }[]>();
-  for (const s of sessions) rows.set(s.groupId, [...(rows.get(s.groupId) ?? []), ...s.attendances]);
-  return new Map(groupIds.map((g) => [g, rate(countStatuses(rows.get(g) ?? []))]));
+  if (groupIds.length === 0) return new Map<number, number | null>();
+  // the database counts per (class, status), instead of sending every attendance row of the month
+  const lines = await prisma.$queryRaw<{ groupId: number; status: string; n: bigint }[]>(Prisma.sql`
+    SELECT s.groupId, a.status, COUNT(*) AS n
+    FROM Session s JOIN Attendance a ON a.sessionId = s.id
+    WHERE s.groupId IN (${Prisma.join(groupIds)}) AND s.status = 'ENDED' AND s.date >= ${dbDate(monthStartOf(today))}
+    GROUP BY s.groupId, a.status`);
+  const counts = new Map<number, StatusCount>();
+  for (const l of lines) {
+    const c = counts.get(l.groupId) ?? { present: 0, late: 0, absent: 0, leave: 0 };
+    const key = l.status.toLowerCase() as keyof StatusCount;
+    if (key in c) c[key] += Number(l.n);
+    counts.set(l.groupId, c);
+  }
+  return new Map(groupIds.map((g) => [g, counts.has(g) ? rate(counts.get(g)!) : null]));
 }
 
 export async function classViews(orgId: number, groups: Group[]) {
@@ -28,7 +36,7 @@ export async function classViews(orgId: number, groups: Group[]) {
   const today = todayIn(t.tz);
   const groupIds = groups.map((g) => g.id);
   const [enrollments, departments, sessions, rates] = await Promise.all([
-    prisma.enrollment.findMany({ where: { groupId: { in: groupIds }, active: true, user: { active: true } }, include: { user: true } }),
+    prisma.enrollment.findMany({ where: { groupId: { in: groupIds }, active: true, user: { active: true } }, include: { user: { select: personSelect } } }),
     prisma.department.findMany({ where: { orgId } }),
     prisma.session.findMany({ where: { groupId: { in: groupIds }, date: dbDate(today) }, orderBy: { startsAt: "asc" } }),
     monthRates(groupIds, today),

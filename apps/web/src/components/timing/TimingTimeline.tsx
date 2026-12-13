@@ -21,7 +21,7 @@ export function TimingTimeline({ start, end, opens, grace, cutoff, closes, after
   // The bar shows proportions; the legend under it always has the exact times (narrow parts cannot hold text).
   return (
     <figure aria-label={`Timeline: scans open ${hm(t0)}, on time until ${hm(t2)}, late until ${hm(t3)}, class ends ${hm(t4)}`}>
-      <div className="flex h-8 overflow-hidden rounded-lg border border-line text-[11px] font-semibold">
+      <div className="flex h-8 overflow-hidden rounded-lg border border-line text-2xs font-semibold">
         {parts.map((p) => <div key={p.label + p.from} style={{ width: w(p.from, p.to) }} className={`grid min-w-0 place-items-center overflow-hidden px-1 ${p.cls}`}>{w2(p.from, p.to) > 12 ? p.label : ""}</div>)}
       </div>
       <dl className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-xs text-muted tabular-nums">

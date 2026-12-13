@@ -369,6 +369,7 @@ enum AuditAction {
   DEVICE_CHANGE
   ENROLLMENT_CHANGE
   SESSION_CANCEL
+  SESSION_AUTO_END
 }
 
 // Who changed what, when and why

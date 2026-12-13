@@ -29,17 +29,17 @@ export default function MyQr() {
     <div className="mx-auto flex max-w-[460px] flex-col gap-5">
       <PageHeader title="My QR" subtitle={['Show this to your teacher or at the kiosk.']} />
       {error ? <ErrorCard title="Couldn't load your QR" reason={error.message} onRetry={reload} /> : (
-        <section className="flex flex-col items-center gap-5 rounded-2xl border border-line bg-white shadow-card p-6 max-md:p-5">
-          {data ? <QrDisplay svg={data.svg} size={320} label={`Your QR code for ID ${data.code}`} /> : <Skeleton className="size-72 rounded-xl" />}
+        <section className="flex flex-col items-center gap-5 rounded-card border border-line bg-white shadow-card p-6 max-md:p-5">
+          {data ? <QrDisplay svg={data.svg} size={320} label={`Your QR code for ID ${data.code}`} /> : <Skeleton className="size-72 rounded-panel" />}
           {data && (
             <div className="w-full text-center">
-              <p className="text-xl font-bold tracking-[-0.01em]">{data.name}</p>
+              <p className="font-display text-xl font-semibold tracking-[-0.01em]">{data.name}</p>
               <p className="mt-0.5 text-sm text-muted tabular-nums">{data.code} · {data.orgName}</p>
-              {data.classes.length > 0 && <p className="mt-2 text-[13px] text-muted">{data.classes.join(' · ')}</p>}
+              {data.classes.length > 0 && <p className="mt-2 text-label text-muted">{data.classes.join(' · ')}</p>}
               {data.version > 1 && <p className="mt-2 text-xs text-muted">Card v{data.version}. Your old card was replaced and no longer works.</p>}
             </div>
           )}
-          <p className="flex items-center gap-2 text-[13px] text-muted"><Icon name="info" className="size-4" /> Turn your screen brightness up.</p>
+          <p className="flex items-center gap-2 text-label text-muted"><Icon name="info" className="size-4" /> Turn your screen brightness up.</p>
           <div className="flex w-full flex-wrap gap-3">
             <Button variant="secondary" disabled={!data} className="flex-1" onClick={() => data && downloadCardPng({ orgName: data.orgName, name: data.name, code: data.code, classes, qrSvg: data.svg })}>Download PNG</Button>
             <Button disabled={!data} className="flex-1"

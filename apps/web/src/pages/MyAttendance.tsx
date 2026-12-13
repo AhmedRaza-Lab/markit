@@ -43,7 +43,7 @@ export default function MyAttendance() {
   return (
     <div className="mx-auto flex max-w-[720px] flex-col gap-5">
       <header className="flex items-center justify-between gap-3">
-        <h1 className="text-[32px] leading-tight font-extrabold tracking-[-0.02em] max-sm:text-[26px]">History</h1>
+        <h1 className="text-title font-display font-semibold tracking-[-0.02em] max-sm:text-2xl">History</h1>
         <div className="flex items-center gap-1" role="group" aria-label="Month">
           <button type="button" aria-label="Previous month" onClick={() => setMonth(shiftMonth(month, -1))} className="grid size-10 place-items-center rounded-lg text-muted hover:bg-surface-muted focus-visible:outline-3 focus-visible:outline-focus"><Icon name="chevronLeft" /></button>
           <span className="min-w-32 text-center text-sm font-semibold">{monthName(month)}</span>
@@ -52,16 +52,16 @@ export default function MyAttendance() {
       </header>
 
       {error ? <ErrorCard title="Couldn't load your attendance" reason={error.message} onRetry={reload} /> : !data ? (
-        <><Skeleton className="h-52 rounded-2xl" /><Skeleton className="h-40 rounded-2xl" /></>
+        <><Skeleton className="h-52 rounded-card" /><Skeleton className="h-40 rounded-card" /></>
       ) : marked.length === 0 ? (
-        <section className="rounded-2xl border border-line bg-white shadow-card"><EmptyState title={`No classes recorded in ${monthName(month)}`} help="Classes you attend will show here after your teacher scans your QR." /></section>
+        <section className="rounded-card border border-line bg-white shadow-card"><EmptyState title={`No classes recorded in ${monthName(month)}`} help="Classes you attend will show here after your teacher scans your QR." /></section>
       ) : (
         <>
           <RateCard counts={counts} label={monthName(month)} />
-          <section className="rounded-2xl border border-line bg-white shadow-card p-6 max-md:p-5" aria-label="Class days">
+          <section className="rounded-card border border-line bg-white shadow-card p-6 max-md:p-5" aria-label="Class days">
             <div className="mb-3 flex items-baseline justify-between gap-3"><h2 className="text-lg font-bold">Class days</h2><p className="text-xs text-muted">Tap a day to see it below</p></div>
             <RegisterStrip days={days} onPick={(d) => { setFilter('ALL'); requestAnimationFrame(() => document.getElementById(`day-${d}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' })) }} /></section>
-          <section className="rounded-2xl border border-line bg-white shadow-card">
+          <section className="rounded-card border border-line bg-white shadow-card">
             <div className="flex flex-wrap gap-2 border-b border-line p-4" role="group" aria-label="Filter by status">
               {/* Counts on each pill, so nobody taps "Absent" to find an empty list */}
               {FILTERS.map((f) => {
@@ -92,10 +92,10 @@ function Row({ r }: { r: MyRecord }) {
         </div>
         <StatusBadge status={r.status!} />
       </div>
-      <p className="text-[13px] text-muted tabular-nums">
+      <p className="text-label text-muted tabular-nums">
         {r.checkInAt ? <>Marked {timeOf(r.checkInAt)}{r.lateByMin ? <span className="font-semibold text-warning"> · late by {r.lateByMin} min</span> : ''}</> : 'No check-in'}
         {r.method && <> · {METHOD_TEXT[r.method]}{r.markedBy && r.method !== 'AUTO_ABSENT' && r.method !== 'LEAVE' ? ` (${r.markedBy.name})` : ''}</>}
-        {last && <span title={`${last.by.name} changed ${last.from ?? 'not marked'} to ${last.to}: ${last.reason}`} className="ml-2 rounded-md border border-primary/30 bg-primary-subtle px-1.5 py-0.5 text-[11px] font-medium text-primary-dark">Corrected</span>}
+        {last && <span title={`${last.by.name} changed ${last.from ?? 'not marked'} to ${last.to}: ${last.reason}`} className="ml-2 rounded-md border border-primary/30 bg-primary-subtle px-1.5 py-0.5 text-2xs font-medium text-primary-dark">Corrected</span>}
       </p>
     </li>
   )

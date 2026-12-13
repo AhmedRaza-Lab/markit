@@ -3,8 +3,8 @@
 import { z } from "zod";
 
 export const loginSchema = z.object({
-  identifier: z.string().trim().min(1, "Enter your email or ID code"), // email or ID code
-  password: z.string().min(1, "Enter your password"),
+  identifier: z.string().trim().min(1, "Enter your email or ID code").max(120), // email or ID code
+  password: z.string().min(1, "Enter your password").max(100),
 });
 
 export type LoginInput = z.infer<typeof loginSchema>;

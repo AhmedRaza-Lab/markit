@@ -22,6 +22,8 @@ function toPublicUser<U extends { org: { onboardedAt: Date | null } }>(user: U) 
   return { ...user, org: { ...org, onboarded: onboardedAt !== null } };
 }
 
+const DUMMY_HASH = bcrypt.hashSync("not-a-real-password", 10);
+
 export function createToken(userId: number) {
   return jwt.sign({ userId }, process.env.JWT_SECRET!, { expiresIn: "7d" });
 }
@@ -43,6 +45,8 @@ export async function login(input: LoginInput) {
       return getUser(u.id);
     }
   }
+  // Check a password even when nobody matched, so the answer takes as long either way (no hint which emails exist).
+  if (candidates.length === 0) await bcrypt.compare(input.password, DUMMY_HASH);
   // Same message for "no such user" and "wrong password" so we don't leak which emails exist.
   throw new AppError(401, "Incorrect email / ID code or password");
 }

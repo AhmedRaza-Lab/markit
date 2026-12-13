@@ -32,7 +32,7 @@ export function ScanFrame({ children, dim = false }: { children?: ReactNode; dim
       ))}
 
       {!dim && (
-        <span aria-hidden className="markit-scanline absolute inset-x-2 top-1/2 h-0.5 rounded-full bg-green-400 shadow-[0_0_8px_rgb(74_222_128/0.8)]" />
+        <span aria-hidden className="markit-scanline absolute inset-x-2 top-1/2 h-0.5 rounded-full bg-brand-green shadow-[0_0_8px_var(--color-brand-green)]" />
       )}
     </div>
   )

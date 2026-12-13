@@ -24,11 +24,19 @@ export async function sessionViews(orgId: number, sessions: Session[], timings?:
     prisma.user.findMany({ where: { id: { in: sessions.flatMap((s) => (s.startedById ? [s.startedById] : [])) } }, select: personSelect }),
     prisma.scheduleSlot.findMany({ where: { id: { in: sessions.flatMap((s) => (s.scheduleSlotId ? [s.scheduleSlotId] : [])) } } }),
   ]);
+  // index everything once (Maps), instead of searching the lists again for every session
   const marksBySession = new Map<number, typeof marks>();
-  for (const m of marks) marksBySession.set(m.sessionId, [...(marksBySession.get(m.sessionId) ?? []), m]);
+  for (const m of marks) {
+    const list = marksBySession.get(m.sessionId);
+    if (list) list.push(m);
+    else marksBySession.set(m.sessionId, [m]);
+  }
+  const groupById = new Map(groups.map((g) => [g.id, g]));
+  const starterById = new Map(starters.map((u) => [u.id, u]));
+  const slotById = new Map(slots.map((x) => [x.id, x]));
 
   return sessions.map((s) => {
-    const group = groups.find((g) => g.id === s.groupId)!;
+    const group = groupById.get(s.groupId)!;
     const members = new Set(group.enrollments.filter((e) => e.role === "MEMBER").map((e) => e.userId));
     const rows = marksBySession.get(s.id) ?? [];
     const n = (st: string) => rows.filter((r) => r.status === st).length;
@@ -41,7 +49,7 @@ export async function sessionViews(orgId: number, sessions: Session[], timings?:
       present: n("PRESENT"), late: n("LATE"), absent: n("ABSENT"), leave: n("LEAVE"),
       notYet: ended ? 0 : Math.max(0, members.size - rows.filter((r) => members.has(r.userId)).length),
     };
-    const starter = starters.find((u) => u.id === s.startedById);
+    const starter = s.startedById ? starterById.get(s.startedById) : undefined;
     return {
       id: s.id,
       groupId: s.groupId,
@@ -53,7 +61,7 @@ export async function sessionViews(orgId: number, sessions: Session[], timings?:
       status: s.status,
       startedBy: starter ? ref(starter) : undefined,
       isGate: s.isGate,
-      room: slots.find((x) => x.id === s.scheduleSlotId)?.room ?? group.room ?? undefined,
+      room: (s.scheduleSlotId ? slotById.get(s.scheduleSlotId)?.room : undefined) ?? group.room ?? undefined,
       teachers: group.enrollments.filter((e) => e.role === "MANAGER").map((e) => ref(e.user)),
       timing: t.effective(s.groupId, s),
       counts,
@@ -88,15 +96,23 @@ export async function recordViews(orgId: number, pairs: { sessionId: number; use
   const key = (a: number, b: number) => `${a}:${b}`;
   const rowByKey = new Map<string, Row>(rows.map((r) => [key(r.sessionId, r.userId), r]));
   const eventsByKey = new Map<string, ScanEvent[]>();
-  for (const e of events) eventsByKey.set(key(e.sessionId!, e.userId!), [...(eventsByKey.get(key(e.sessionId!, e.userId!)) ?? []), e]);
+  for (const e of events) {
+    const k = key(e.sessionId!, e.userId!);
+    const list = eventsByKey.get(k);
+    if (list) list.push(e);
+    else eventsByKey.set(k, [e]);
+  }
+  const deviceById = new Map(devices.map((d) => [d.id, d]));
+  const leavesBy = new Map<number, typeof leaves>();
+  for (const l of leaves) leavesBy.set(l.userId, [...(leavesBy.get(l.userId) ?? []), l]);
 
   return pairs.map(({ sessionId, userId }) => {
     const s = sessionById.get(sessionId)!;
     const r = rowByKey.get(key(sessionId, userId));
     const timing = t.effective(s.groupId, s, userId);
     const date = dateStr(s.date);
-    const leave = leaves.find((l) => l.userId === userId && l.fromDate <= dbDate(date) && l.toDate >= dbDate(date));
-    const device = devices.find((d) => d.id === r?.markedByDeviceId);
+    const leave = leavesBy.get(userId)?.find((l) => l.fromDate <= dbDate(date) && l.toDate >= dbDate(date));
+    const device = r?.markedByDeviceId ? deviceById.get(r.markedByDeviceId) : undefined;
     const marker = r?.markedById ? person.get(r.markedById) : undefined;
     const markedBy = !r ? undefined
       : device ? { name: device.name, kind: "DEVICE" as const }

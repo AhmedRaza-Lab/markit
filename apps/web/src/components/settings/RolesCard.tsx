@@ -20,7 +20,7 @@ export function RolesCard({ orgType }: { orgType: User['org']['type'] }) {
         {rows.map((r) => (
           <li key={r.name} className="py-4">
             <p className="text-sm font-semibold">{r.name}</p>
-            <p className="mt-0.5 text-[13px] text-muted">{r.text}</p>
+            <p className="mt-0.5 text-label text-muted">{r.text}</p>
           </li>
         ))}
       </ul>

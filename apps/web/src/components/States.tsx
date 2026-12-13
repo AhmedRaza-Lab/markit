@@ -19,7 +19,7 @@ export function EmptyState({ icon = 'inbox', title, help, action }: { icon?: Ico
 
 export function ErrorCard({ title, reason, onRetry }: { title: string; reason?: string; onRetry?: () => void }) {
   return (
-    <div role="alert" className="flex flex-col items-start gap-2 rounded-2xl border border-danger/30 bg-danger-subtle/40 px-6 py-8">
+    <div role="alert" className="flex flex-col items-start gap-2 rounded-card border border-danger/30 bg-danger-subtle/40 px-6 py-8">
       <span className="grid size-10 place-items-center rounded-full bg-danger-subtle text-danger"><Icon name="alert" /></span>
       <p className="font-semibold">{title}</p>
       {reason && <p className="text-sm text-muted">{reason}</p>}
@@ -53,6 +53,19 @@ export function TableSkeleton({ rows = 6 }: { rows?: number }) {
           <Skeleton className="h-4 w-24" />
         </div>
       ))}
+    </div>
+  )
+}
+
+// A whole page while it loads, in the page's own shape: title and subtitle, an optional row of number cards,
+// an optional tab bar, then the main panel. Nothing jumps when the real page arrives.
+export function PageSkeleton({ label, stats = 0, tabs = false }: { label: string; stats?: number; tabs?: boolean }) {
+  return (
+    <div role="status" aria-label={label} className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2"><Skeleton className="h-9 w-64 max-w-full rounded-control" /><Skeleton className="h-4 w-80 max-w-full" /></div>
+      {stats > 0 && <div className="flex flex-wrap gap-4">{Array.from({ length: stats }, (_, i) => <Skeleton key={i} className="h-28 flex-[1_1_150px] rounded-card" />)}</div>}
+      {tabs && <Skeleton className="h-10 w-full max-w-2xl rounded-control" />}
+      <Skeleton className="h-80 rounded-card" />
     </div>
   )
 }

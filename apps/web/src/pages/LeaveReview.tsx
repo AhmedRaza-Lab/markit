@@ -131,7 +131,7 @@ export default function LeaveReview() {
 
           {/* Bulk bar (pending tab only) */}
           {tab === 'PENDING' && pendingVisible.length > 1 && (
-            <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-line bg-white shadow-card px-4 py-2.5 text-sm">
+            <div className="flex flex-wrap items-center gap-3 rounded-card border border-line bg-white shadow-card px-4 py-2.5 text-sm">
               <label className="flex items-center gap-2 font-medium">
                 <input type="checkbox" className="size-4 accent-primary" checked={allSelected}
                   onChange={() => setSelected(allSelected ? new Set() : new Set(pendingVisible.map((l) => l.id)))} />
@@ -155,7 +155,7 @@ export default function LeaveReview() {
 
           {!lists && <CardsSkeleton />}
           {lists && visible.length === 0 && (
-            <div className="rounded-2xl border border-line bg-white shadow-card px-4">
+            <div className="rounded-card border border-line bg-white shadow-card px-4">
               {anyFilter
                 ? <EmptyState icon="search" title="No requests match" help="Try another name or type." />
                 : <EmptyState icon="inbox" title={EMPTY[tab].title} help={EMPTY[tab].help} />}
@@ -197,7 +197,7 @@ function CardsSkeleton() {
   return (
     <div role="status" aria-label="Loading" className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       {[0, 1, 2].map((i) => (
-        <div key={i} className="flex flex-col gap-3 rounded-2xl border border-line bg-white shadow-card p-5">
+        <div key={i} className="flex flex-col gap-3 rounded-card border border-line bg-white shadow-card p-5">
           <div className="flex items-center gap-3">
             <Skeleton className="size-10 rounded-full" />
             <Skeleton className="h-4 w-40" />

@@ -1,7 +1,7 @@
 // Keeps "who is logged in" in one place so every page can read it with useAuth().
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { api, ApiError, type User } from '../lib/api'
-import { setMockUser } from '../mocks/db'
+import { setMockUser } from '../mocks/currentUser'
 
 type AuthValue = {
   user: User | null

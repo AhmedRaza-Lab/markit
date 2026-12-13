@@ -14,7 +14,7 @@ type Filter = 'ALL' | 'NOT_YET' | Status
 type Sort = 'CODE' | 'NAME' | 'TIME'
 
 const OPTIONS: { value: Status; short: string; label: string; on: string }[] = [
-  { value: 'PRESENT', short: 'P', label: 'Present', on: 'bg-present text-white border-present' },
+  { value: 'PRESENT', short: 'P', label: 'Present', on: 'bg-present-strong text-white border-present-strong' },
   { value: 'LATE', short: 'L', label: 'Late', on: 'bg-warning text-white border-warning' },
   { value: 'ABSENT', short: 'A', label: 'Absent', on: 'bg-danger text-white border-danger' },
   { value: 'LEAVE', short: 'Lv', label: 'On leave', on: 'bg-leave text-white border-leave' },
@@ -94,7 +94,7 @@ export function Roster({ rows, draft, onChange, readOnly, memberLabel }: Props) 
   const allVisibleSelected = visible.length > 0 && visible.every((r) => selected.has(r.userId))
 
   return (
-    <div className="rounded-2xl border border-line bg-white shadow-card">
+    <div className="rounded-card border border-line bg-white shadow-card">
       {/* Toolbar */}
       <div className="flex flex-wrap items-center gap-3 border-b border-line p-4">
         {!readOnly && (
@@ -107,12 +107,12 @@ export function Roster({ rows, draft, onChange, readOnly, memberLabel }: Props) 
           <Icon name="search" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-faint" />
           <label htmlFor="roster-search" className="sr-only">Search by name or ID</label>
           <input id="roster-search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search name or ID"
-            className="h-10 w-full rounded-[10px] border border-line-strong pr-3 pl-9 text-sm outline-none placeholder:text-faint focus:border-primary focus:ring-2 focus:ring-focus/50" />
+            className="h-10 w-full rounded-control border border-line-strong pr-3 pl-9 text-sm outline-none placeholder:text-faint focus:border-primary focus:ring-2 focus:ring-focus/50" />
         </div>
         <label className="flex items-center gap-2 text-sm text-muted">
           Sort
           <select value={sort} onChange={(e) => setSort(e.target.value as Sort)}
-            className="h-10 rounded-[10px] border border-line-strong bg-white px-2 text-sm text-ink outline-none focus:border-primary">
+            className="h-10 rounded-control border border-line-strong bg-white px-2 text-sm text-ink outline-none focus:border-primary">
             <option value="CODE">Roll no.</option>
             <option value="NAME">Name</option>
             <option value="TIME">Check-in time</option>
@@ -124,7 +124,7 @@ export function Roster({ rows, draft, onChange, readOnly, memberLabel }: Props) 
             const label = f === 'ALL' ? 'All' : f === 'NOT_YET' ? 'Not yet' : OPTIONS.find((o) => o.value === f)!.label
             return (
               <button key={f} type="button" aria-pressed={filter === f} onClick={() => setFilter(f)}
-                className={`h-9 cursor-pointer rounded-[18px] border px-3.5 text-[13px] font-semibold tabular-nums transition-colors ${filter === f ? 'border-primary bg-primary text-white' : 'border-chip-line bg-white text-primary-deep hover:bg-primary-light'}`}>
+                className={`h-9 cursor-pointer rounded-full border px-3.5 text-label font-semibold tabular-nums transition-colors ${filter === f ? 'border-primary bg-primary text-white' : 'border-chip-line bg-white text-primary-deep hover:bg-primary-light'}`}>
                 {label} {n}
               </button>
             )

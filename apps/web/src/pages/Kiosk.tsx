@@ -2,7 +2,7 @@
 // USB scanner (it types the code and presses Enter). The numpad stays as a fallback ("Type ID instead"). The device logs in
 // with ITS OWN key from Settings → Devices. Each result fills the panel for 3 s; "Not you? Undo" stays for 10 s.
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
-import { Html5Qrcode } from 'html5-qrcode'
+import type { Html5Qrcode } from 'html5-qrcode'
 import type { Device, ScanResponse } from '../api/contracts'
 import { kioskUndo, scan } from '../api/endpoints/sessions'
 import { lookupDevice } from '../api/endpoints/reports'
@@ -103,9 +103,11 @@ export default function Kiosk() {
   // Camera (optional): the same send() as the USB scanner
   useEffect(() => {
     if (!camera) return
-    const sc = new Html5Qrcode('kiosk-reader')
-    const started = sc.start({ facingMode: 'user' }, { fps: 10, qrbox: { width: 240, height: 240 } }, (t) => send(t), () => {}).then(() => true).catch(() => { setCamera(false); return false })
-    return () => { started.then((ok) => (ok ? sc.stop() : undefined)).catch(() => {}) }
+    let sc: Html5Qrcode | null = null
+    const started = import('html5-qrcode')
+      .then(({ Html5Qrcode }) => { sc = new Html5Qrcode('kiosk-reader'); return sc.start({ facingMode: 'user' }, { fps: 10, qrbox: { width: 240, height: 240 } }, (t) => send(t), () => {}) })
+      .then(() => true).catch(() => { setCamera(false); return false })
+    return () => { started.then((ok) => (ok ? sc?.stop() : undefined)).catch(() => {}) }
   }, [camera, send])
 
   if (!key) {
@@ -113,10 +115,10 @@ export default function Kiosk() {
       <div className="flex min-h-screen flex-col bg-canvas">
         <KioskTopBar />
         <main className="flex flex-1 items-center justify-center p-6">
-          <form className="flex w-full max-w-[420px] flex-col gap-5 rounded-2xl border border-line bg-white shadow-card p-8"
+          <form className="flex w-full max-w-[420px] flex-col gap-5 rounded-card border border-line bg-white shadow-card p-8"
             onSubmit={(e) => { e.preventDefault(); const v = keyDraft.trim(); if (!v) return; localStorage.setItem(STORE_KEY, v); setKey(v); setKeyError(''); focusInput() }}>
             <div>
-              <h1 className="text-[32px] font-extrabold tracking-[-0.02em]">Set up this kiosk</h1>
+              <h1 className="text-title font-display font-semibold tracking-[-0.02em]">Set up this kiosk</h1>
               <p className="mt-1 text-sm text-muted">Paste the device key from Settings → Devices. It is saved on this device only.</p>
             </div>
             <Input label="Device key" type="password" autoFocus autoComplete="off" value={keyDraft} onChange={(e) => setKeyDraft(e.target.value)} error={keyError || undefined} />
@@ -141,17 +143,16 @@ export default function Kiosk() {
 
       <main className="flex flex-1 items-center justify-center p-10 max-md:p-4">
         <div className={`relative w-full max-w-[1000px] ${outcome ? 'min-h-[440px]' : ''}`}>
-          <form onSubmit={submit} className={`grid gap-10 rounded-2xl border border-line bg-white shadow-card p-10 max-md:p-5 ${pad ? 'lg:grid-cols-[1fr_380px]' : ''}`}>
+          <form onSubmit={submit} className={`grid gap-10 rounded-card border border-line bg-white shadow-card p-10 max-md:p-5 ${pad ? 'lg:grid-cols-[1fr_380px]' : ''}`}>
             <div className="flex flex-col gap-6">
               <div>
-                <h1 className="text-[32px] leading-tight font-bold tracking-[-0.02em]">{pad ? 'Enter your ID / roll number' : 'Show your QR to the scanner'}</h1>
-                <p className="mt-1 text-[15px] text-muted">{pad ? 'Type your ID, then press Enter.' : 'Hold your card or phone in front of the camera or scanner.'}</p>
+                <h1 className="text-title font-bold tracking-[-0.02em]">{pad ? 'Enter your ID / roll number' : 'Show your QR to the scanner'}</h1>
+                <p className="mt-1 text-md text-muted">{pad ? 'Type your ID, then press Enter.' : 'Hold your card or phone in front of the camera or scanner.'}</p>
               </div>
-              {camera && <div className="mx-auto w-full max-w-[320px] overflow-hidden rounded-2xl bg-ink"><div id="kiosk-reader" /></div>}
-              <label htmlFor="kiosk-code" className="sr-only">{pad ? 'ID or roll number' : 'Scanner input'}</label>
+              {camera && <div className="mx-auto w-full max-w-[320px] overflow-hidden rounded-card bg-ink"><div id="kiosk-reader" /></div>}
               <input id="kiosk-code" ref={input} autoFocus value={code} disabled={offline} onChange={(e) => setCode(e.target.value)} autoComplete="off" autoCapitalize="characters" spellCheck={false}
                 aria-label={pad ? 'ID or roll number' : 'Scanner input'}
-                className={`h-14 w-full rounded-xl border-2 border-primary bg-white px-5 text-2xl font-semibold tracking-wide text-ink tabular-nums outline-none placeholder:font-normal placeholder:text-faint focus:ring-4 focus:ring-focus/50 disabled:border-line-strong disabled:bg-surface-muted ${pad ? '' : 'h-12 text-base'}`}
+                className={`h-14 w-full rounded-panel border-2 border-primary bg-white px-5 text-2xl font-semibold tracking-wide text-ink tabular-nums outline-none placeholder:font-normal placeholder:text-faint focus:ring-4 focus:ring-focus/50 disabled:border-line-strong disabled:bg-surface-muted ${pad ? '' : 'h-12 text-base'}`}
                 placeholder={pad ? 'Your ID' : 'Scanner ready'} />
               {pad && <Button type="submit" loading={busy} disabled={!code.trim() || offline} className="h-14 text-base max-md:h-14">{busy ? 'Marking…' : 'Mark present'}</Button>}
               <div className="flex flex-wrap gap-3">
@@ -178,7 +179,7 @@ export default function Kiosk() {
 function UndoButton({ undo, left, onUndo, dark }: { undo: Undo; left: number; onUndo: () => void; dark?: boolean }) {
   return (
     <div className="flex flex-col items-center gap-2">
-      <button type="button" onClick={onUndo} className={`rounded-xl px-6 py-3 text-base font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 ${dark ? 'border border-line-strong text-ink hover:bg-surface-muted focus-visible:outline-focus' : 'border border-white/60 text-white hover:bg-white/10 focus-visible:outline-white'}`}>
+      <button type="button" onClick={onUndo} className={`rounded-panel px-6 py-3 text-base font-semibold focus-visible:outline-3 focus-visible:outline-offset-2 ${dark ? 'border border-line-strong text-ink hover:bg-surface-muted focus-visible:outline-focus' : 'border border-white/60 text-white hover:bg-white/10 focus-visible:outline-white'}`}>
         Not you? Undo
       </button>
       <span aria-hidden className={`block h-1 w-40 overflow-hidden rounded-full ${dark ? 'bg-surface-muted' : 'bg-white/30'}`}><span className={`block h-full ${dark ? 'bg-primary' : 'bg-white'}`} style={{ width: `${Math.max(0, (left / UNDO_MS) * 100)}%` }} /></span>

@@ -18,7 +18,7 @@ Node.js + Express + TypeScript, Prisma + MySQL, Zod, React + Vite + Tailwind. No
 - Roles in code are only `ADMIN`, `MANAGER`, `MEMBER`; "Teacher/Student/Employee" are display labels
 - Validate every request body with Zod; never trust the client for role or orgId
 - No location/GPS features (see `docs/04 Decisions/ADR-001 No location check.md`)
-- Colors and components follow the Figma design tokens (primary #2563EB, Inter font)
+- Colors and components follow Design System v3 from the logo (`docs/06 Design/07 Design System v3.md`, ADR-021): primary indigo #3A2FA0, Present green, Inter for text and Lexend for headings. Use the tokens in `apps/web/src/index.css`, never raw colours
 
 ## After finishing a task
 1. Tick the item in `docs/03 Plan/Roadmap.md`

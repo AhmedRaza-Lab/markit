@@ -30,8 +30,8 @@ export function StudentReportDrawer({ student, onClose }: { student: { id: numbe
         <>
           <div className="flex items-center gap-4"><Avatar name={student.name} size="lg" /><div><p className="text-3xl font-bold tabular-nums">{pct(counts.rate)}</p><p className="text-xs text-muted">attendance in this period</p></div></div>
           <RegisterStrip days={days} />
-          <p className="text-[13px] tabular-nums text-muted">Present {counts.present} · Late {counts.late} · Absent {counts.absent} · Leave {counts.leave}</p>
-          <ul className="divide-y divide-line rounded-xl border border-line">
+          <p className="text-label tabular-nums text-muted">Present {counts.present} · Late {counts.late} · Absent {counts.absent} · Leave {counts.leave}</p>
+          <ul className="divide-y divide-line rounded-panel border border-line">
             {data.slice(0, 40).map((r) => (
               <li key={r.id} className="flex items-start justify-between gap-3 px-3 py-2.5 text-sm">
                 <div className="min-w-0"><p className="truncate font-medium">{r.className}</p>

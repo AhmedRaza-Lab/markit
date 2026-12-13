@@ -1,5 +1,5 @@
 // The MarkIt logo, used everywhere the brand shows (sign-in, sidebar, phone header, kiosk, onboarding).
-// tone="light" is for white backgrounds (purple text); tone="dark" is for the blue panels (white text).
+// tone="light" is for white backgrounds (indigo text); tone="dark" is for the indigo panels (white letters, green check).
 // The image files live in public/brand/ (from the owner's logo pack).
 
 type Props = { tone?: 'light' | 'dark'; className?: string }

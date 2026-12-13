@@ -10,7 +10,7 @@ export function FilterBar({ children, onClear, active }: { children: ReactNode; 
     <div className={`flex flex-wrap items-center gap-2 max-md:grid max-md:grid-cols-[1fr_auto] max-md:[&>*:not([role=search]):not([data-filter-toggle])]:col-span-2 ${open ? '' : 'max-md:[&>*:not([role=search]):not([data-filter-toggle])]:hidden'}`}>
       {children}
       <button type="button" data-filter-toggle aria-expanded={open} onClick={() => setOpen(!open)}
-        className={`[[role=search]~&]:col-start-2 [[role=search]~&]:row-start-1 h-11 rounded-[10px] border bg-white px-3 text-sm font-semibold md:hidden ${active ? 'border-primary text-primary' : 'border-line-strong text-ink'}`}>
+        className={`[[role=search]~&]:col-start-2 [[role=search]~&]:row-start-1 h-11 rounded-control border bg-white px-3 text-sm font-semibold md:hidden ${active ? 'border-primary text-primary' : 'border-line-strong text-ink'}`}>
         {open ? 'Hide filters' : active ? 'Filters on' : 'Filters'}
       </button>
       {active && onClear && <button type="button" onClick={onClear} className="h-10 px-2 text-left text-sm font-semibold text-primary-dark hover:underline focus-visible:outline-3 focus-visible:outline-focus max-md:col-span-2">Clear filters</button>}
@@ -21,7 +21,7 @@ export function FilterBar({ children, onClear, active }: { children: ReactNode; 
 // An on/off filter ("Needs attention") drawn like the other 40 px controls, so the row stays aligned.
 export function FilterToggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className={`flex h-10 cursor-pointer items-center gap-2 rounded-[10px] border bg-white px-3 text-sm whitespace-nowrap focus-within:ring-2 focus-within:ring-focus/50 ${checked ? 'border-primary text-primary' : 'border-line-strong text-ink'}`}>
+    <label className={`flex h-10 cursor-pointer items-center gap-2 rounded-control border bg-white px-3 text-sm whitespace-nowrap focus-within:ring-2 focus-within:ring-focus/50 ${checked ? 'border-primary text-primary' : 'border-line-strong text-ink'}`}>
       <input type="checkbox" checked={checked} onChange={(e) => onChange(e.target.checked)} className="size-4 accent-primary" />
       {label}
     </label>
@@ -42,19 +42,19 @@ export function SearchBox({ value, onChange, placeholder, label = 'Search' }: { 
       <Icon name="search" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-faint" />
       <label htmlFor="filter-search" className="sr-only">{label}</label>
       <input id="filter-search" value={text} onChange={(e) => setText(e.target.value)} placeholder={placeholder}
-        className="h-10 w-72 rounded-[10px] border border-line-strong bg-white pr-3 pl-9 text-sm outline-none placeholder:text-faint focus:border-primary focus:ring-2 focus:ring-focus/50 max-md:w-full" />
+        className="h-10 w-72 rounded-control border border-line-strong bg-white pr-3 pl-9 text-sm outline-none placeholder:text-faint focus:border-primary focus:ring-2 focus:ring-focus/50 max-md:w-full" />
     </div>
   )
 }
 
 // A small select for a filter. The label is for screen readers; the first option ("All departments") names the filter on screen,
-// so every control in the row lines up at the same height. A chosen value gets a blue border so active filters stand out.
+// so every control in the row lines up at the same height. A chosen value gets a brand border so active filters stand out.
 export function FilterSelect({ label, value, onChange, options, any = 'All' }: { label: string; value: string; onChange: (v: string) => void; options: { value: string; label: string }[]; any?: string }) {
   return (
     <label className="flex min-w-0 flex-col">
       <span className="sr-only">{label}</span>
       <select value={value} onChange={(e) => onChange(e.target.value)} title={label}
-        className={`h-10 min-w-36 rounded-[10px] border bg-white px-3 text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-focus/50 max-md:w-full max-md:min-w-0 ${value ? 'border-primary' : 'border-line-strong'}`}>
+        className={`h-10 min-w-36 rounded-control border bg-white px-3 text-sm text-ink outline-none focus:border-primary focus:ring-2 focus:ring-focus/50 max-md:w-full max-md:min-w-0 ${value ? 'border-primary' : 'border-line-strong'}`}>
         <option value="">{any}</option>
         {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
@@ -84,12 +84,12 @@ export function DateRangePicker({ value, onChange }: { value: Range; onChange: (
   const [custom, setCustom] = useState(cur === 'custom')
   const presets: { id: Exclude<Preset, 'custom'>; label: string }[] = [{ id: 'today', label: 'Today' }, { id: 'week', label: 'This week' }, { id: 'month', label: 'This month' }, { id: 'last-month', label: 'Last month' }]
   const showDates = custom || cur === 'custom'
-  const seg = (on: boolean) => `h-8 cursor-pointer rounded-lg px-3 text-[13px] font-semibold whitespace-nowrap transition-colors ${on ? 'bg-primary text-white' : 'text-primary-deep hover:bg-primary-light'}`
-  const date = 'h-10 rounded-[10px] border border-line-strong bg-white px-2 text-sm tabular-nums outline-none focus:border-primary focus:ring-2 focus:ring-focus/50'
+  const seg = (on: boolean) => `h-8 cursor-pointer rounded-lg px-3 text-label font-semibold whitespace-nowrap transition-colors ${on ? 'bg-primary text-white' : 'text-primary-deep hover:bg-primary-light'}`
+  const date = 'h-10 rounded-control border border-line-strong bg-white px-2 text-sm tabular-nums outline-none focus:border-primary focus:ring-2 focus:ring-focus/50'
   return (
     <div role="group" aria-label="Date range" className="max-md:col-span-2">
       <div className="flex flex-wrap items-center gap-2">
-        <div role="group" aria-label="Quick ranges" className="inline-flex gap-1 rounded-xl bg-white p-1 ring-1 ring-line-strong ring-inset max-md:flex-wrap">
+        <div role="group" aria-label="Quick ranges" className="inline-flex gap-1 rounded-panel bg-white p-1 ring-1 ring-line-strong ring-inset max-md:flex-wrap">
           {presets.map((p) => (
             <button key={p.id} type="button" aria-pressed={!showDates && cur === p.id} onClick={() => { setCustom(false); onChange(presetRange(p.id)) }} className={seg(!showDates && cur === p.id)}>{p.label}</button>
           ))}

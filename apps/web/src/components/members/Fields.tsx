@@ -15,13 +15,13 @@ export function TextField({ label, error, hint, trailing, ...rest }: FieldProps)
   const noteId = `${id}-note`
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-[13px] font-medium text-ink">{label}</label>
-      <div className={`flex h-11 items-center rounded-[10px] border bg-white transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-focus/50 ${error ? 'border-danger' : 'border-line-strong'}`}>
+      <label htmlFor={id} className="text-label font-medium text-ink">{label}</label>
+      <div className={`flex h-11 items-center rounded-control border bg-white transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-focus/50 ${error ? 'border-danger' : 'border-line-strong'}`}>
         <input
           id={id}
           aria-invalid={!!error}
           aria-describedby={error || hint ? noteId : undefined}
-          className="h-full min-w-0 flex-1 rounded-[10px] bg-transparent px-3 text-sm text-ink outline-none placeholder:text-faint"
+          className="h-full min-w-0 flex-1 rounded-control bg-transparent px-3 text-sm text-ink outline-none placeholder:text-faint"
           {...rest}
         />
         {trailing}
@@ -49,7 +49,7 @@ type PasswordProps = { label: string; value: string; onChange: (v: string) => vo
 
 export function PasswordField({ label, value, onChange, error, hint }: PasswordProps) {
   const [shown, setShown] = useState(false)
-  const small = 'h-8 shrink-0 rounded-md px-2 text-[13px] font-semibold focus-visible:outline-3 focus-visible:outline-focus'
+  const small = 'h-8 shrink-0 rounded-md px-2 text-label font-semibold focus-visible:outline-3 focus-visible:outline-focus'
   return (
     <TextField
       label={label}
@@ -84,8 +84,8 @@ type SegmentProps<T extends string> = {
 export function Segmented<T extends string>({ label, showLabel, options, value, onChange }: SegmentProps<T>) {
   return (
     <div className="flex flex-col gap-1.5">
-      {showLabel && <span className="text-[13px] font-medium text-ink">{label}</span>}
-      <div role="radiogroup" aria-label={label} className="grid auto-cols-fr grid-flow-col gap-1 rounded-xl bg-canvas p-1">
+      {showLabel && <span className="text-label font-medium text-ink">{label}</span>}
+      <div role="radiogroup" aria-label={label} className="grid auto-cols-fr grid-flow-col gap-1 rounded-panel bg-canvas p-1">
         {options.map((o) => (
           <button
             key={o.value}
@@ -94,7 +94,7 @@ export function Segmented<T extends string>({ label, showLabel, options, value, 
             aria-checked={value === o.value}
             disabled={o.disabled}
             onClick={() => onChange(o.value)}
-            className={`h-9 rounded-lg text-[13px] font-semibold transition-colors focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50 max-md:h-10 ${
+            className={`h-9 rounded-lg text-label font-semibold transition-colors focus-visible:outline-3 focus-visible:outline-offset-1 focus-visible:outline-focus disabled:cursor-not-allowed disabled:opacity-50 max-md:h-10 ${
               value === o.value ? 'bg-primary text-white' : 'text-primary-deep hover:bg-primary-light'
             }`}
           >

@@ -19,13 +19,13 @@ export function FilterMore({ count, children, onClear }: { count: number; childr
   return (
     <div ref={box} className="relative">
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}
-        className={`inline-flex h-10 cursor-pointer items-center gap-2 rounded-[10px] border bg-white px-3.5 text-sm font-semibold transition-colors ${count ? 'border-primary text-primary-dark' : 'border-line-strong text-ink hover:bg-primary-subtle'}`}>
+        className={`inline-flex h-10 cursor-pointer items-center gap-2 rounded-control border bg-white px-3.5 text-sm font-semibold transition-colors ${count ? 'border-primary text-primary-dark' : 'border-line-strong text-ink hover:bg-primary-subtle'}`}>
         <Icon name="menu" className="size-4" /> More filters
-        {count > 0 && <span className="grid size-5 place-items-center rounded-full bg-primary text-[11px] text-white tabular-nums">{count}</span>}
+        {count > 0 && <span className="grid size-5 place-items-center rounded-full bg-primary text-2xs text-white tabular-nums">{count}</span>}
       </button>
       {open && (
         <div role="dialog" aria-label="More filters"
-          className="absolute left-0 z-30 mt-2 flex w-72 flex-col gap-3 rounded-2xl border border-teal-line bg-white p-4 shadow-[var(--shadow-overlay)] [&_select]:w-full">
+          className="absolute left-0 z-30 mt-2 flex w-72 flex-col gap-3 rounded-card border border-accent-line bg-white p-4 shadow-overlay [&_select]:w-full">
           {children}
           <div className="flex items-center justify-between gap-2 border-t border-line pt-3">
             {onClear && count > 0 ? <button type="button" onClick={onClear} className="cursor-pointer text-sm font-semibold text-primary-dark hover:underline">Clear these</button> : <span />}

@@ -11,14 +11,14 @@ import { EmptyState, ErrorCard } from '../States'
 
 const ACTION: Record<AuditAction, string> = {
   CORRECTION: 'Correction', KIOSK_UNDO: 'Kiosk undo', CARD_REISSUE: 'Card reissue', TIMING_CHANGE: 'Timing change', DEVICE_CHANGE: 'Device change',
-  ENROLLMENT_CHANGE: 'Enrollment change', SESSION_CANCEL: 'Session cancelled',
+  ENROLLMENT_CHANGE: 'Enrollment change', SESSION_CANCEL: 'Session cancelled', SESSION_AUTO_END: 'Session ended by itself',
 }
 const DEFAULTS = { actor: '', action: '', from: '', to: '', page: '1' }
 
 export function AuditTab() {
   const { values: v, set, reset, active } = useQuery(DEFAULTS)
   const { data, error, loading, reload } = useApi(() => auditLog({ actor: v.actor, action: v.action, from: v.from, to: v.to, page: Number(v.page), pageSize: 25 }), [v.actor, v.action, v.from, v.to, v.page])
-  const date = 'h-10 rounded-[10px] border border-line-strong bg-white px-2 text-sm tabular-nums outline-none focus:border-primary focus:ring-2 focus:ring-primary/20'
+  const date = 'h-10 rounded-control border border-line-strong bg-white px-2 text-sm tabular-nums outline-none focus:border-primary focus:ring-2 focus:ring-focus/50'
   return (
     <div className="flex flex-col gap-4">
       <FilterBar active={active} onClear={reset}>
@@ -35,13 +35,13 @@ export function AuditTab() {
         <section className="table-panel">
           <DataTable<AuditEntry> label="Audit log" rows={data?.items ?? []} loading={loading && !data} rowKey={(r) => r.id}
             columns={[
-              { key: 'at', header: 'When', render: (r) => <time dateTime={r.at} className="whitespace-nowrap text-[13px] tabular-nums">{new Date(r.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false })}</time> },
+              { key: 'at', header: 'When', render: (r) => <time dateTime={r.at} className="whitespace-nowrap text-label tabular-nums">{new Date(r.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false })}</time> },
               { key: 'who', header: 'Who', render: (r) => <span>{r.actor.name}<span className="ml-1.5 text-xs text-muted">{r.actor.type === 'DEVICE' ? 'device' : r.actor.type === 'SYSTEM' ? 'system' : ''}</span></span> },
-              { key: 'action', header: 'Action', render: (r) => <span className="rounded-xl bg-primary-light px-2.5 py-1 text-xs font-semibold text-primary-deep">{ACTION[r.action] ?? r.action}</span> },
+              { key: 'action', header: 'Action', render: (r) => <span className="rounded-panel bg-primary-light px-2.5 py-1 text-xs font-semibold text-primary-deep">{ACTION[r.action] ?? r.action}</span> },
               { key: 'target', header: 'About', render: (r) => <span className="text-sm">{r.target}</span> },
               { key: 'diff', header: 'Before → after', render: (r) => r.before || r.after ? (
                 <span className="inline-flex flex-wrap items-center gap-1.5 text-xs"><span className="max-w-48 truncate text-muted line-through" title={r.before}>{r.before ?? '—'}</span><span aria-hidden className="text-faint">→</span><span className="max-w-48 truncate font-medium text-ink" title={r.after}>{r.after ?? '—'}</span></span>) : <span className="text-faint">—</span> },
-              { key: 'reason', header: 'Reason', hideBelow: 'lg', render: (r) => <span className="text-[13px] text-muted">{r.reason ?? '—'}</span> },
+              { key: 'reason', header: 'Reason', hideBelow: 'lg', render: (r) => <span className="text-label text-muted">{r.reason ?? '—'}</span> },
             ]}
             card={(r) => (
               <div className="flex flex-col gap-1"><div className="flex justify-between gap-2"><span className="text-sm font-semibold">{ACTION[r.action]}</span><time className="text-xs text-muted">{new Date(r.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false })}</time></div>

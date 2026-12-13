@@ -1,4 +1,4 @@
-// The big card that answers every scan (v2 colours): blue Present, amber Late by N min, slate Already marked, red a reason.
+// The big card that answers every scan (v3 colours): green Present, amber Late by N min, slate Already marked, red a reason.
 // It is an aria-live "assertive" region, so a screen reader announces the result without moving focus.
 import type { ReactNode } from 'react'
 import type { ScanResponse } from '../../api/contracts'
@@ -19,11 +19,11 @@ const BAD_TITLE: Record<string, string> = {
 
 export function ScanResultCard({ result, action, idle }: { result: ScanResponse | null; action?: ReactNode; idle?: string }) {
   if (!result)
-    return <div aria-live="assertive" className="grid min-h-28 place-items-center rounded-2xl border border-dashed border-line-strong bg-white px-4 text-center text-sm text-muted">{idle ?? 'Waiting for a card…'}</div>
+    return <div aria-live="assertive" className="grid min-h-28 place-items-center rounded-card border border-dashed border-line-strong bg-white px-4 text-center text-sm text-muted">{idle ?? 'Waiting for a card…'}</div>
   const tone = toneOf(result), look = LOOK[tone]
   const title = tone === 'bad' ? (result.result === 'ACCEPTED' ? 'Counted as Absent' : BAD_TITLE[result.result] ?? 'Not marked') : tone === 'late' ? `Late by ${result.lateByMin ?? 0} min` : tone === 'info' ? `Already marked ${timeOf(result.firstScanAt)}` : 'Present'
   return (
-    <div aria-live="assertive" role="status" className={`flex items-center gap-4 rounded-2xl border p-4 ${look.panel}`}>
+    <div aria-live="assertive" role="status" className={`flex items-center gap-4 rounded-card border p-4 ${look.panel}`}>
       <span aria-hidden className="grid size-14 shrink-0 place-items-center rounded-full bg-white/70 text-lg font-bold">{result.student ? initials(result.student.name) : <Icon name={look.icon} className="size-7" />}</span>
       <div className="min-w-0 flex-1">
         <p className="flex items-center gap-2 text-xl font-bold tracking-[-0.01em]"><Icon name={look.icon} className="size-5 shrink-0" />{title}</p>

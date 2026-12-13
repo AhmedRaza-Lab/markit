@@ -18,11 +18,11 @@ export class ErrorBoundary extends Component<{ children: ReactNode }, State> {
   render() {
     if (!this.state.crashed) return this.props.children
     return (
-      <div role="alert" className="flex max-w-xl flex-col items-start gap-2 rounded-2xl border border-danger/30 bg-white p-6">
+      <div role="alert" className="flex max-w-xl flex-col items-start gap-2 rounded-card border border-danger/30 bg-white p-6">
         <p className="font-semibold">Something went wrong</p>
         <p className="text-sm text-muted">This page hit an error. Reloading usually fixes it.</p>
         <button type="button" onClick={() => location.reload()}
-          className="mt-2 inline-flex h-10 items-center rounded-[10px] bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-dark">
+          className="mt-2 inline-flex h-10 items-center rounded-control bg-primary px-4 text-sm font-semibold text-white hover:bg-primary-dark">
           Reload
         </button>
       </div>

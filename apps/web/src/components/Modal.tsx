@@ -32,7 +32,7 @@ export function Modal({ open, title, children, confirmLabel, onConfirm, onClose,
 
   return (
     <dialog ref={ref} onClose={onClose} aria-labelledby="modal-title"
-      className="m-auto w-[min(440px,calc(100%-32px))] rounded-2xl border border-line p-0 text-ink shadow-[var(--shadow-overlay)] backdrop:bg-ink/40">
+      className="m-auto w-[min(440px,calc(100%-32px))] rounded-card border border-line p-0 text-ink shadow-overlay backdrop:bg-ink/40">
       <div className="p-6">
         <h2 id="modal-title" className="text-xl font-bold tracking-[-0.01em]">{title}</h2>
         <div className="mt-2 text-sm text-muted">{children}</div>

@@ -34,13 +34,13 @@ export function DepartmentsTab() {
         <div className="max-w-sm flex-1"><TextField label="New department" value={name} onChange={(e) => setName(e.target.value)} error={err} placeholder="e.g. Computer Science" /></div>
         <Button block={false} className="mt-[26px]" type="submit" disabled={name.trim().length < 2}>Add department</Button>
       </form>
-      {!data ? <Skeleton className="h-40 rounded-2xl" /> : data.length === 0 ? <EmptyState title="No departments yet" help="Classes belong to a department. Add your first one above." /> : (
+      {!data ? <Skeleton className="h-40 rounded-card" /> : data.length === 0 ? <EmptyState title="No departments yet" help="Classes belong to a department. Add your first one above." /> : (
         <ul className="flex flex-col gap-3">
           {data.map((d) => (
-            <li key={d.id} className="overflow-hidden rounded-2xl border border-line bg-white shadow-card">
+            <li key={d.id} className="overflow-hidden rounded-card border border-line bg-white shadow-card">
               <div className="flex flex-wrap items-center gap-3 px-4 py-3.5">
                 {renaming?.id === d.id ? (
-                  <><input aria-label="Department name" autoFocus value={renaming.name} onChange={(e) => setRenaming({ id: d.id, name: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && rename()} className="h-10 flex-1 rounded-[10px] border border-line-strong px-3 text-sm outline-none focus:border-primary" />
+                  <><input aria-label="Department name" autoFocus value={renaming.name} onChange={(e) => setRenaming({ id: d.id, name: e.target.value })} onKeyDown={(e) => e.key === 'Enter' && rename()} className="h-10 flex-1 rounded-control border border-line-strong px-3 text-sm outline-none focus:border-primary" />
                     <Button block={false} onClick={rename}>Save</Button><Button variant="secondary" block={false} onClick={() => setRenaming(null)}>Cancel</Button></>
                 ) : (
                   <><div className="min-w-0 flex-1"><p className={`text-sm font-semibold ${d.archived ? 'text-muted line-through' : ''}`}>{d.name}</p><p className="text-xs text-muted">{d.classCount} {d.classCount === 1 ? 'class' : 'classes'}</p></div>

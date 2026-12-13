@@ -22,7 +22,7 @@ export function RegisterStrip({ days, onPick }: { days: StripDay[]; onPick?: (da
         const label = `${date.toLocaleDateString([], { weekday: 'long', day: 'numeric', month: 'long' })}, ${c.word}`
         const body = (
           <>
-            <span className="text-[10px] leading-none opacity-80 tabular-nums">{date.getDate()}</span>
+            <span className="text-2xs leading-none opacity-80 tabular-nums">{date.getDate()}</span>
             <span className="text-xs leading-none font-bold">{c.letter}</span>
           </>
         )

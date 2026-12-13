@@ -130,3 +130,21 @@ Spec: [[06 Design System v2]]. Report: [[Dashboard Redesign Report]]. Decision: 
 - [x] D4 Backend: today's roster, `GET /dashboard/trend`, `POST /leaves/:id/undo`
 - [x] D5 Apply v2 to the remaining pages, 5 batches, tested ([[All Pages Redesign Report]])
 - [ ] Owner review, then the owner commits
+
+## Gaps, tests and speed, branch `fix/gaps-tests-speed` (2026-12-13)
+Decision: [[ADR-020 Auto-end and midnight kiosk]]. Notes: Dev Log 2026-12-13.
+- [x] G1 Forgotten sessions end by themselves 15 min after the scan window closes (audit line "Session ended by itself")
+- [x] G2 A teacher can find any student (name and ID only) to add to a class: `GET /students/pick`
+- [x] G3 Kiosk works for a class that starts just after midnight, and for one still open just after midnight
+- [x] G4 Safety: production refuses example secrets, login inputs capped, same timing for unknown users, safety headers
+- [x] T1 API tests: `npm.cmd test` in `apps/api` (24 tests, its own throwaway org)
+- [x] P1 Slow spots: reports, students, classes, dashboard; measured with `scripts/perf-check.ts` (1,500 students, 102,400 marks)
+- [x] P2 Web loads each page on its own; camera and Excel code load only when used (first load 1,068 kB → 277 kB)
+- [x] R1 Reports overview redesign (summary with status split, needs attention, classes on a rate scale, weekly line)
+- [x] D1 Design System v3 from the logo: tokens, Lexend headings, one badge look, used on every page ([[ADR-021 Brand from the logo]])
+- [x] D2 Frontend pass: keyboard-reachable table rows, one rate badge, page-shaped loading, sign-in offline error, stronger green for white text
+- [x] D3 Every Reports tab redesigned like the Overview: summary band, action-first lists, register week lines and daily %
+- [ ] Fix the 3 old migrations that use lowercase table names before hosting on Linux (see Dev Log)
+- [ ] Owner hand tests: phone camera, USB scanner, printing and downloads, the new Reports overview and the new colours on every page in a browser
+- [ ] Update the Figma file to the v3 colours and fonts
+- [ ] Owner review, then the owner merges
