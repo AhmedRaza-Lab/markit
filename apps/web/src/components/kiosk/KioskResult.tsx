@@ -10,7 +10,7 @@ export type KioskOutcome =
   | { kind: 'already' | 'error' | 'cancelled'; message: string }
 
 const LOOK: Record<KioskOutcome['kind'], { panel: string; icon: IconName }> = {
-  present: { panel: 'bg-present', icon: 'check' },
+  present: { panel: 'bg-present-strong', icon: 'check' },
   late: { panel: 'bg-warning', icon: 'clock' },
   already: { panel: 'bg-notyet', icon: 'info' },
   error: { panel: 'bg-danger', icon: 'alert' },

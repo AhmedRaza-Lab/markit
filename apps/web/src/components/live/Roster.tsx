@@ -14,7 +14,7 @@ type Filter = 'ALL' | 'NOT_YET' | Status
 type Sort = 'CODE' | 'NAME' | 'TIME'
 
 const OPTIONS: { value: Status; short: string; label: string; on: string }[] = [
-  { value: 'PRESENT', short: 'P', label: 'Present', on: 'bg-present text-white border-present' },
+  { value: 'PRESENT', short: 'P', label: 'Present', on: 'bg-present-strong text-white border-present-strong' },
   { value: 'LATE', short: 'L', label: 'Late', on: 'bg-warning text-white border-warning' },
   { value: 'ABSENT', short: 'A', label: 'Absent', on: 'bg-danger text-white border-danger' },
   { value: 'LEAVE', short: 'Lv', label: 'On leave', on: 'bg-leave text-white border-leave' },

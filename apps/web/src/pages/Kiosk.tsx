@@ -150,7 +150,6 @@ export default function Kiosk() {
                 <p className="mt-1 text-md text-muted">{pad ? 'Type your ID, then press Enter.' : 'Hold your card or phone in front of the camera or scanner.'}</p>
               </div>
               {camera && <div className="mx-auto w-full max-w-[320px] overflow-hidden rounded-card bg-ink"><div id="kiosk-reader" /></div>}
-              <label htmlFor="kiosk-code" className="sr-only">{pad ? 'ID or roll number' : 'Scanner input'}</label>
               <input id="kiosk-code" ref={input} autoFocus value={code} disabled={offline} onChange={(e) => setCode(e.target.value)} autoComplete="off" autoCapitalize="characters" spellCheck={false}
                 aria-label={pad ? 'ID or roll number' : 'Scanner input'}
                 className={`h-14 w-full rounded-panel border-2 border-primary bg-white px-5 text-2xl font-semibold tracking-wide text-ink tabular-nums outline-none placeholder:font-normal placeholder:text-faint focus:ring-4 focus:ring-focus/50 disabled:border-line-strong disabled:bg-surface-muted ${pad ? '' : 'h-12 text-base'}`}

@@ -66,6 +66,7 @@
   --color-present-subtle: #dcfce7;
   --color-present-ink: #166534;
   --color-present-on-hero: #86efac;
+  --color-present-strong: #15803d; /* big Present panels with white text (kiosk), 5:1 */
   --color-warning: #b45309; /* Late */
   --color-warning-subtle: #fef0d4;
   --color-warning-ink: #8a3f06;
