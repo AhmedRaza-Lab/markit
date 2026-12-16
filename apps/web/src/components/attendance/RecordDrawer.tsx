@@ -25,7 +25,7 @@ export function RecordDrawer({ record, className, onClose, onCorrect }: { record
           <div key={k}><dt className="text-xs text-muted">{k}</dt><dd className="font-medium tabular-nums">{v}</dd></div>
         ))}
       </dl>
-      {record.locked && <p className="rounded-xl bg-leave-subtle p-3 text-[13px] text-leave-ink">Approved leave covers this day, so the status is locked.</p>}
+      {record.locked && <p className="rounded-panel bg-leave-subtle p-3 text-label text-leave-ink">Approved leave covers this day, so the status is locked.</p>}
 
       <section aria-label="Timeline"><h3 className="mb-2 text-sm font-semibold">What happened</h3>
         {items.length === 0 ? <p className="text-sm text-muted">No scans yet.</p> : (
@@ -40,7 +40,7 @@ export function RecordDrawer({ record, className, onClose, onCorrect }: { record
         {record.corrections.length === 0 ? <p className="text-sm text-muted">Not corrected.</p> : (
           <ul className="flex flex-col gap-3">
             {[...record.corrections].reverse().map((c, i) => (
-              <li key={i} className="rounded-xl border border-line p-3 text-sm">
+              <li key={i} className="rounded-panel border border-line p-3 text-sm">
                 <p><span className="rounded bg-danger-subtle px-1.5 py-0.5 text-xs text-danger line-through">{word(c.from)}</span> → <span className="rounded bg-present-subtle px-1.5 py-0.5 text-xs text-present-ink">{word(c.to)}</span></p>
                 <p className="mt-1.5">“{c.reason}”</p><p className="mt-1 text-xs text-muted">{c.by.name} · {new Date(c.at).toLocaleString([], { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false })}</p>
               </li>

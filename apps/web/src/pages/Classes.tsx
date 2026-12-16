@@ -12,6 +12,7 @@ import { Avatar } from '../components/Avatar'
 import { BulkBar, BulkButton } from '../components/BulkBar'
 import { Button } from '../components/Button'
 import { ClassDrawer } from '../components/classes/ClassDrawer'
+import { RateBadge } from '../components/ds/RateBadge'
 import { DataTable, type SortState } from '../components/DataTable'
 import { FilterBar, FilterSelect, FilterToggle, SearchBox } from '../components/FilterBar'
 import { Icon } from '../components/Icon'
@@ -69,7 +70,7 @@ export default function Classes() {
     { key: 'today', header: 'Today', render: (c: ClassGroup) => <TodayCell c={c} /> },
     { key: 'timing', header: 'Timing', hideBelow: 'xl' as const, render: (c: ClassGroup) => <span className="text-xs text-muted tabular-nums">{c.timingShort}</span> },
     { key: 'rate', header: 'This month', sort: 'rate', align: 'right' as const, render: (c: ClassGroup) => (
-      <span className={c.monthRate !== null && c.monthRate < 75 ? 'font-semibold text-danger' : ''}>{pct(c.monthRate)}</span>) },
+      <RateBadge rate={c.monthRate} />) },
     { key: 'menu', header: '', className: 'w-10', render: (c: ClassGroup) => (
       <RowMenu label={`Actions for ${c.name}`} items={[
         { label: 'Open', onSelect: () => navigate(`/classes/${c.id}`) }, { label: 'Edit', onSelect: () => setDrawer(c) },
@@ -90,7 +91,7 @@ export default function Classes() {
 
       {list.error ? <ErrorCard title="Couldn't load classes" reason={list.error.message} onRetry={list.reload} /> : (
         <section className="table-panel">
-          <DataTable label="Classes" rows={list.data?.items ?? []} loading={list.loading && !list.data} rowKey={(c) => c.id}
+          <DataTable label="Classes" rows={list.data?.items ?? []} loading={list.loading && !list.data} rowKey={(c) => c.id} rowName={(c) => c.name}
             sort={{ key: key!, dir: dir as 'asc' | 'desc' } satisfies SortState} onSort={(s) => set({ sort: `${s.key}:${s.dir}` })}
             selected={admin ? selected : undefined} onSelect={setSelected} onRowClick={(c) => navigate(`/classes/${c.id}`)} columns={cols}
             card={(c) => (

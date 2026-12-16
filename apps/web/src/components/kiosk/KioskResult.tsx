@@ -1,5 +1,5 @@
 // The big coloured panel the kiosk shows for 3 seconds after each ID (spec S8 "Result").
-// Green = present, orange = late, red = not found or another problem, blue = already marked.
+// Green = present, amber = late, red = not found or another problem, slate = already marked.
 // `footer` is an empty slot for the later "Not you? Undo" button (ADR-014, needs API change D3).
 import type { ReactNode } from 'react'
 import { Icon, type IconName } from '../Icon'
@@ -10,7 +10,7 @@ export type KioskOutcome =
   | { kind: 'already' | 'error' | 'cancelled'; message: string }
 
 const LOOK: Record<KioskOutcome['kind'], { panel: string; icon: IconName }> = {
-  present: { panel: 'bg-present', icon: 'check' },
+  present: { panel: 'bg-present-strong', icon: 'check' },
   late: { panel: 'bg-warning', icon: 'clock' },
   already: { panel: 'bg-notyet', icon: 'info' },
   error: { panel: 'bg-danger', icon: 'alert' },
@@ -28,7 +28,7 @@ export function KioskResult({ outcome, footer }: { outcome: KioskOutcome; footer
   const marked = 'name' in outcome ? outcome : null
 
   return (
-    <div className={`flex flex-1 flex-col items-center justify-center gap-5 rounded-2xl px-8 py-12 text-center text-white ${look.panel}`}>
+    <div className={`flex flex-1 flex-col items-center justify-center gap-5 rounded-card px-8 py-12 text-center text-white ${look.panel}`}>
       {marked ? (
         <>
           <span aria-hidden className="grid size-24 place-items-center rounded-full bg-white/20 text-3xl font-semibold">

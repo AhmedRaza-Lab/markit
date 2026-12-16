@@ -37,11 +37,11 @@ export default function Profile() {
 function IdentityCard({ user, children }: { user: User; children?: ReactNode }) {
   const role = roleLabels(user.org.type)[user.role].one
   return (
-    <section className="flex flex-col items-center gap-1 rounded-2xl border border-line bg-white shadow-card p-6 text-center max-md:p-5">
+    <section className="flex flex-col items-center gap-1 rounded-card border border-line bg-white shadow-card p-6 text-center max-md:p-5">
       <Avatar name={user.name} size="xl" />
       <h2 className="mt-3 text-xl font-bold tracking-[-0.01em]">{user.name}</h2>
       <p className="text-sm text-muted tabular-nums">{[user.code, role].filter(Boolean).join(' · ')}</p>
-      <p className="text-[13px] text-muted">{user.org.name}</p>
+      <p className="text-label text-muted">{user.org.name}</p>
       {children}
     </section>
   )
@@ -80,12 +80,12 @@ function MonthTiles() {
       <div className="grid grid-cols-3 gap-2">
         {tiles
           ? tiles.map((t) => (
-              <div key={t.label} className="rounded-xl bg-surface-muted px-3 py-3 text-left">
+              <div key={t.label} className="rounded-panel bg-surface-muted px-3 py-3 text-left">
                 <div className={`text-lg font-bold tabular-nums ${t.color}`}>{t.value}</div>
                 <div className="text-xs text-muted">{t.label}</div>
               </div>
             ))
-          : [0, 1, 2].map((i) => <Skeleton key={i} className="h-[64px] rounded-xl" />)}
+          : [0, 1, 2].map((i) => <Skeleton key={i} className="h-[64px] rounded-panel" />)}
       </div>
     </div>
   )
@@ -104,16 +104,16 @@ function AttendanceLinks() {
     <section>
       <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">Attendance</h2>
       <Link to="/my-qr"
-        className="mb-2 flex min-h-14 items-center gap-3 rounded-2xl border border-line bg-white shadow-card px-4 transition-colors hover:bg-surface-soft focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">
-        <span className="grid size-10 place-items-center rounded-xl bg-primary-light text-primary-dark"><Icon name="user" className="size-[18px]" /></span>
+        className="mb-2 flex min-h-14 items-center gap-3 rounded-card border border-line bg-white shadow-card px-4 transition-colors hover:bg-surface-soft focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">
+        <span className="grid size-10 place-items-center rounded-panel bg-primary-light text-primary-dark"><Icon name="user" className="size-[18px]" /></span>
         <span className="flex-1 text-sm font-medium">My QR</span>
         <Icon name="chevronRight" className="size-4 text-faint" />
       </Link>
       <Link to="/leave"
-        className="flex min-h-14 items-center gap-3 rounded-2xl border border-line bg-white shadow-card px-4 transition-colors hover:bg-surface-soft focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">
-        <span className="grid size-10 place-items-center rounded-xl bg-primary-light text-primary-dark"><DsIcon name="leave" className="size-[18px]" /></span>
+        className="flex min-h-14 items-center gap-3 rounded-card border border-line bg-white shadow-card px-4 transition-colors hover:bg-surface-soft focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus">
+        <span className="grid size-10 place-items-center rounded-panel bg-primary-light text-primary-dark"><DsIcon name="leave" className="size-[18px]" /></span>
         <span className="flex-1 text-sm font-medium">My leave requests</span>
-        {pending !== null && pending > 0 && <span className="text-[13px] text-muted tabular-nums">{pending} pending</span>}
+        {pending !== null && pending > 0 && <span className="text-label text-muted tabular-nums">{pending} pending</span>}
         <Icon name="chevronRight" className="size-4 text-faint" />
       </Link>
     </section>
@@ -133,7 +133,7 @@ function PersonalInfo({ user }: { user: User }) {
   return (
     <section>
       <h2 className="mb-2 text-xs font-semibold tracking-wide text-muted uppercase">Personal info</h2>
-      <div className="rounded-2xl border border-line bg-white shadow-card px-4">
+      <div className="rounded-card border border-line bg-white shadow-card px-4">
         <dl className="divide-y divide-line">
           {rows.map((r) => (
             <div key={r.label} className="flex justify-between gap-4 py-3 text-sm">
@@ -143,7 +143,7 @@ function PersonalInfo({ user }: { user: User }) {
           ))}
         </dl>
       </div>
-      <p className="mt-2 text-[13px] text-muted">To change these details, ask your administrator.</p>
+      <p className="mt-2 text-label text-muted">To change these details, ask your administrator.</p>
     </section>
   )
 }

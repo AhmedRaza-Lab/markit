@@ -26,7 +26,7 @@ export function EntityPicker({ label, placeholder = 'Search by name or ID', sear
   const pick = (e: Entity) => { onPick(e); setQ(''); setOpen(false) }
   return (
     <div className="relative flex flex-col gap-1.5">
-      <label htmlFor={id} className={hideLabel ? 'sr-only' : 'text-[13px] font-medium text-ink'}>{label}</label>
+      <label htmlFor={id} className={hideLabel ? 'sr-only' : 'text-label font-medium text-ink'}>{label}</label>
       <input id={id} role="combobox" aria-expanded={open} aria-controls={`${id}-list`} aria-autocomplete="list" autoComplete="off" value={q} placeholder={placeholder}
         onFocus={() => setOpen(true)} onBlur={() => setTimeout(() => setOpen(false), 120)} onChange={(e) => { setQ(e.target.value); setOpen(true) }}
         onKeyDown={(e) => {
@@ -35,9 +35,9 @@ export function EntityPicker({ label, placeholder = 'Search by name or ID', sear
           else if (e.key === 'Enter' && open && items[at]) { e.preventDefault(); pick(items[at]!) }
           else if (e.key === 'Escape') setOpen(false)
         }}
-        className="h-11 rounded-[10px] border border-line-strong bg-white px-3 text-sm outline-none placeholder:text-faint focus:border-primary focus:ring-2 focus:ring-primary/20" />
+        className="h-11 rounded-control border border-line-strong bg-white px-3 text-sm outline-none placeholder:text-faint focus:border-primary focus:ring-2 focus:ring-focus/50" />
       {open && (
-        <ul id={`${id}-list`} role="listbox" className="absolute top-full z-30 mt-1 max-h-72 w-full overflow-auto rounded-xl border border-line bg-white py-1 shadow-[var(--shadow-overlay)]">
+        <ul id={`${id}-list`} role="listbox" className="absolute top-full z-30 mt-1 max-h-72 w-full overflow-auto rounded-panel border border-line bg-white py-1 shadow-overlay">
           {items.length === 0 ? <li className="px-3 py-3 text-sm text-muted">No match{q ? ` for “${q}”` : ''}</li> : items.map((it, i) => (
             <li key={it.id} role="option" aria-selected={i === at} onMouseDown={(e) => { e.preventDefault(); pick(it) }} onMouseEnter={() => setAt(i)}
               className={`flex cursor-pointer items-center gap-3 px-3 py-2 ${i === at ? 'bg-primary-subtle' : ''}`}>

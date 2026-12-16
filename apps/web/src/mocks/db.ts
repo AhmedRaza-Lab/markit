@@ -94,8 +94,5 @@ export const nextId = () => {
 }
 
 // ---- the logged-in user, mapped into the mock world --------------------------------------------------
-let me: { id: number; name: string; code: string | null; email: string | null; role: 'ADMIN' | 'MANAGER' | 'MEMBER' } | null = null
-export function setMockUser(u: typeof me) {
-  me = u
-}
-export const mockUser = () => me
+// kept in its own tiny file, so the real app can set it without loading the whole mock store
+export { mockUser, setMockUser } from './currentUser'

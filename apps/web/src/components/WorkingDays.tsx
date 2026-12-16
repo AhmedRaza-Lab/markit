@@ -17,7 +17,7 @@ export function WorkingDays({ value, onChange, error, label = 'Working days', hi
 
   return (
     <fieldset className="flex flex-col gap-2">
-      <legend className={hideLabel ? 'sr-only' : 'mb-2 text-[13px] font-medium text-ink'}>{label}</legend>
+      <legend className={hideLabel ? 'sr-only' : 'mb-2 text-label font-medium text-ink'}>{label}</legend>
       <div className="flex flex-wrap gap-2">
         {DAYS.map((d) => {
           const on = value.includes(d.value)
@@ -28,7 +28,7 @@ export function WorkingDays({ value, onChange, error, label = 'Working days', hi
               aria-pressed={on}
               aria-label={d.full}
               onClick={() => toggle(d.value)}
-              className={`h-9 w-14 cursor-pointer rounded-lg border text-[13px] font-semibold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus max-md:h-11 ${
+              className={`h-9 w-14 cursor-pointer rounded-lg border text-label font-semibold transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus max-md:h-11 ${
                 on ? 'border-primary bg-primary text-white' : 'border-line-strong bg-white text-muted hover:text-ink'
               }`}
             >

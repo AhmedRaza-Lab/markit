@@ -3,11 +3,11 @@ import { z } from "zod";
 import type { AuthUser } from "../../middleware/auth.js";
 import { mustManage } from "../../lib/access.js";
 import { audit, userActor } from "../../lib/audit.js";
+import { endForgotten } from "../../lib/autoEnd.js";
+import { closeSession } from "../../lib/closeSession.js";
 import { AppError } from "../../lib/errors.js";
-import { leavesOn } from "../../lib/leave.js";
 import { dateStr, dbDate, hhmmIn, isoAt, todayIn } from "../../lib/localTime.js";
 import { prisma } from "../../lib/prisma.js";
-import { activeMember } from "../../lib/sessionView.js";
 import { fromMin, toMin } from "../../lib/timing.js";
 import { columnsOf, loadTiming } from "../../lib/timingLayers.js";
 import { assertTiming, timingSchema } from "../../lib/validate.js";
@@ -28,6 +28,7 @@ export async function findSession(orgId: number, sessionId: number) {
 // SCHEDULED -> LIVE, or (without a scheduled one) an extra session of one hour starting now.
 export async function start(user: AuthUser, input: z.infer<typeof startSchema>) {
   await mustManage(user, input.groupId);
+  await endForgotten(user.orgId); // a session left open from earlier must not block this one
   if (await prisma.session.count({ where: { groupId: input.groupId, status: "LIVE" } })) {
     throw new AppError(409, "This class already has a live session.");
   }
@@ -72,22 +73,7 @@ export async function end(user: AuthUser, sessionId: number) {
   const session = await findSession(user.orgId, sessionId);
   await mustManage(user, session.groupId);
   return prisma.$transaction(async (tx) => {
-    // only one request can end it
-    const changed = await tx.session.updateMany({ where: { id: session.id, status: "LIVE" }, data: { status: "ENDED", endedAt: new Date() } });
-    if (changed.count === 0) throw new AppError(409, "This session is not live.");
-    const members = await tx.enrollment.findMany({ where: { groupId: session.groupId, ...activeMember }, select: { userId: true } });
-    const marked = new Set((await tx.attendance.findMany({ where: { sessionId: session.id }, select: { userId: true } })).map((a) => a.userId));
-    const missing = members.map((m) => m.userId).filter((u) => !marked.has(u));
-    const onLeave = await leavesOn(missing, dateStr(session.date), tx);
-    await tx.attendance.createMany({
-      skipDuplicates: true,
-      data: missing.map((userId) => {
-        const leaveId = onLeave.get(userId);
-        return leaveId
-          ? { sessionId: session.id, userId, status: "LEAVE" as const, source: "LEAVE" as const, leaveId }
-          : { sessionId: session.id, userId, status: "ABSENT" as const, source: "AUTO_ABSENT" as const };
-      }),
-    });
+    if (!(await closeSession(tx, session))) throw new AppError(409, "This session is not live.");
     return tx.session.findUniqueOrThrow({ where: { id: session.id } });
   });
 }

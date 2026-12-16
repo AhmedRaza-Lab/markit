@@ -48,7 +48,7 @@ function TopBar({ step }: { step: 1 | 2 }) {
   return (
     <header className="flex items-center justify-between gap-4">
       <Logo className="h-9" />
-      <ol className="flex items-center gap-3 text-[13px]" aria-label="Setup steps">
+      <ol className="flex items-center gap-3 text-label" aria-label="Setup steps">
         <li className="flex items-center gap-2 font-semibold" aria-current={step === 1 ? 'step' : undefined}>
           <span className={`grid size-6 place-items-center rounded-full text-xs text-white ${step === 1 ? 'bg-primary' : 'bg-primary-deep'}`}>
             {step === 1 ? '1' : <Icon name="check" className="size-3.5" />}
@@ -162,7 +162,7 @@ export default function Onboarding() {
       {step === 1 ? (
         <section className="flex flex-1 flex-col items-center gap-8">
           <div className="text-center">
-            <h1 className="text-4xl font-extrabold tracking-[-0.02em] max-md:text-[28px]">Where will you use MarkIt?</h1>
+            <h1 className="text-4xl font-display font-semibold tracking-[-0.02em] max-md:text-[28px]">Where will you use MarkIt?</h1>
             <p className="mt-2 text-muted">Pick your organization type. It sets the right roles and labels.</p>
           </div>
           <div role="radiogroup" aria-label="Organization type" className="grid w-full grid-cols-1 gap-5 sm:grid-cols-2 xl:grid-cols-4">
@@ -181,7 +181,7 @@ export default function Onboarding() {
                   tabIndex={on || (!type && i === 0) ? 0 : -1}
                   onClick={() => setType(t.value)}
                   onKeyDown={(e) => onCardKey(e, i)}
-                  className={`relative flex cursor-pointer flex-col gap-3 rounded-2xl border p-6 text-left transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus ${
+                  className={`relative flex cursor-pointer flex-col gap-3 rounded-card border p-6 text-left transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus ${
                     on ? 'border-primary bg-primary-subtle shadow-[inset_0_0_0_1px_var(--color-primary)]' : 'border-line bg-white hover:border-line-strong'
                   }`}
                 >
@@ -215,7 +215,7 @@ export default function Onboarding() {
       ) : (
         <section className="flex flex-1 flex-col gap-8">
           <div className="text-center">
-            <h1 className="text-[32px] font-bold tracking-[-0.02em] max-md:text-[26px]">
+            <h1 className="text-title font-bold tracking-[-0.02em] max-md:text-[26px]">
               Tell us about your {picked && picked.value !== 'OTHER' ? picked.short.toLowerCase() : 'organization'}
             </h1>
             <p className="mt-2 text-muted">These details set up your {groupWord(type!).toLowerCase()}, timings and attendance rules.</p>
@@ -235,13 +235,13 @@ export default function Onboarding() {
                 />
 
                 <div className="flex flex-col gap-2">
-                  <label htmlFor="class-input" className="text-[13px] font-medium">
+                  <label htmlFor="class-input" className="text-label font-medium">
                     {groupWord(type!)}
                   </label>
                   {classes.length > 0 && (
                     <ul className="flex flex-wrap gap-2">
                       {classes.map((c) => (
-                        <li key={c} className="flex items-center gap-1 rounded-full bg-primary-subtle py-1 pr-1 pl-3 text-[13px] font-medium text-primary-dark">
+                        <li key={c} className="flex items-center gap-1 rounded-full bg-primary-subtle py-1 pr-1 pl-3 text-label font-medium text-primary-dark">
                           {c}
                           <button
                             type="button"
@@ -269,7 +269,7 @@ export default function Onboarding() {
                       aria-invalid={!!errors.classes}
                       aria-describedby={errors.classes ? 'class-error' : 'class-hint'}
                       placeholder="e.g. BSCS 5th – A"
-                      className={`h-10 w-full rounded-lg border bg-white px-3 text-sm outline-none placeholder:text-faint focus:border-primary focus:ring-2 focus:ring-primary/25 max-md:h-11 ${
+                      className={`h-10 w-full rounded-lg border bg-white px-3 text-sm outline-none placeholder:text-faint focus:border-primary focus:ring-2 focus:ring-focus/50 max-md:h-11 ${
                         errors.classes ? 'border-danger' : 'border-line-strong'
                       }`}
                     />
@@ -344,7 +344,7 @@ export default function Onboarding() {
 
       {/* Footer sticks to the bottom: a live summary on step 1, then Back and the next action. */}
       <footer className="sticky bottom-0 -mx-10 flex flex-wrap items-center justify-between gap-4 border-t border-line bg-canvas px-10 py-5 max-md:-mx-4 max-md:px-4">
-        <p className="text-[13px] text-muted" aria-live="polite">
+        <p className="text-label text-muted" aria-live="polite">
           {step === 1
             ? labels && picked
               ? `You picked ${picked.short}. Labels will show ${labels.MEMBER.many}, ${labels.MANAGER.many} and ${groupWord(picked.value)}.`

@@ -1,10 +1,10 @@
 // Class detail → Students and Teachers (plan D7). Students: search, sort, select, add (search or Excel), remove, move,
 // print QR cards. Teachers: add and remove; an admin can edit any class, a teacher only their own and may add co-teachers.
+import { RateBadge } from '../ds/RateBadge'
 import { useMemo, useState } from 'react'
-import { readSheet } from 'read-excel-file/browser'
 import type { ClassGroup, EnrollmentRow } from '../../api/contracts'
 import { changeEnrollments, listClasses, listEnrollments, listTeachers } from '../../api/endpoints/classes'
-import { cardsFor, listStudents } from '../../api/endpoints/people'
+import { cardsFor, listStudents, pickStudents } from '../../api/endpoints/people'
 import { pct } from '../../lib/format'
 import { useApi } from '../../lib/useApi'
 import { Avatar } from '../Avatar'
@@ -43,7 +43,7 @@ export function StudentsTab({ cls, onChanged }: { cls: ClassGroup; onChanged: ()
   }
   async function fromExcel(file: File) {
     try {
-      const rows = await readSheet(file)
+      const rows = await (await import('read-excel-file/browser')).readSheet(file)
       const codes = new Set(rows.flat().map((c) => String(c ?? '').trim().toLowerCase()).filter(Boolean))
       const all = await listStudents({ pageSize: 500 })
       const found = all.items.filter((s) => codes.has((s.code ?? '').toLowerCase()) && !(data ?? []).some((e) => e.user.id === s.id))
@@ -67,10 +67,10 @@ export function StudentsTab({ cls, onChanged }: { cls: ClassGroup; onChanged: ()
         <div className="min-w-64 flex-1">
           <EntityPicker label="Add students" hideLabel placeholder="Add a student by name or ID"
             exclude={(data ?? []).map((e) => e.user.id)}
-            search={async (q) => (await listStudents({ search: q, pageSize: 8, status: 'ACTIVE' })).items.map((s) => ({ id: s.id, name: s.name, sub: s.code }))}
+            search={async (q) => (q.trim().length < 2 ? [] : (await pickStudents(q.trim())).map((s) => ({ id: s.id, name: s.name, sub: s.code })))}
             onPick={(e) => run(() => changeEnrollments(cls.id, { add: [e.id] }), `${e.name} added`)} />
         </div>
-        <label className="inline-flex h-10 cursor-pointer items-center rounded-[10px] border border-line bg-white px-4 text-sm font-semibold hover:bg-primary-subtled focus-within:outline-2 focus-within:outline-primary">
+        <label className="inline-flex h-10 cursor-pointer items-center rounded-control border border-line bg-white px-4 text-sm font-semibold hover:bg-primary-subtled focus-within:outline-2 focus-within:outline-primary">
           Add from Excel
           <input type="file" accept=".xlsx" className="sr-only" onChange={(e) => { const f = e.target.files?.[0]; if (f) fromExcel(f); e.target.value = '' }} />
         </label>
@@ -80,9 +80,9 @@ export function StudentsTab({ cls, onChanged }: { cls: ClassGroup; onChanged: ()
           columns={[
             // "Inactive" shows only when it is true; an "Active" label on every row said nothing.
             { key: 'name', header: 'Student', sort: 'name', render: (r: EnrollmentRow) => <div className="flex items-center gap-3"><Avatar name={r.user.name} /><div className="min-w-0"><p className="flex items-center gap-2 truncate font-medium">{r.user.name}{!r.active && <InactiveBadge />}</p><p className="text-xs text-muted tabular-nums">{r.user.code}</p></div></div> },
-            { key: 'timing', header: 'Timing', hideBelow: 'md', render: (r: EnrollmentRow) => r.hasCustomTiming ? <span className="text-[13px] font-medium text-warning">Custom timing</span> : <span className="text-[13px] text-muted">Class timing</span> },
-            { key: 'rate', header: 'Rate', sort: 'rate', align: 'right', render: (r: EnrollmentRow) => <span className={r.rate !== null && r.rate < 75 ? 'font-semibold text-danger' : ''}>{pct(r.rate)}</span> },
-            { key: 'x', header: '', className: 'w-24 text-right', render: (r: EnrollmentRow) => <button type="button" aria-label={`Remove ${r.user.name} from ${cls.name}`} onClick={() => setRemove([r.user.id])} className="rounded-md px-2 py-1.5 text-[13px] font-medium text-muted hover:bg-danger-subtle hover:text-danger focus-visible:outline-3 focus-visible:outline-focus">Remove</button> },
+            { key: 'timing', header: 'Timing', hideBelow: 'md', render: (r: EnrollmentRow) => r.hasCustomTiming ? <span className="text-label font-medium text-warning">Custom timing</span> : <span className="text-label text-muted">Class timing</span> },
+            { key: 'rate', header: 'Rate', sort: 'rate', align: 'right', render: (r: EnrollmentRow) => <RateBadge rate={r.rate} /> },
+            { key: 'x', header: '', className: 'w-24 text-right', render: (r: EnrollmentRow) => <button type="button" aria-label={`Remove ${r.user.name} from ${cls.name}`} onClick={() => setRemove([r.user.id])} className="rounded-md px-2 py-1.5 text-label font-medium text-muted hover:bg-danger-subtle hover:text-danger focus-visible:outline-3 focus-visible:outline-focus">Remove</button> },
           ]}
           card={(r) => <div className="flex items-center gap-3"><Avatar name={r.user.name} /><div className="min-w-0 flex-1"><p className="flex items-center gap-2 truncate font-medium">{r.user.name}{!r.active && <InactiveBadge />}</p><p className="text-xs text-muted tabular-nums">{r.user.code} · {pct(r.rate)}{r.hasCustomTiming ? ' · Custom timing' : ''}</p></div></div>}
           empty={<EmptyState icon="users" title={search ? 'No student matches' : 'No one is enrolled yet'} help={search ? undefined : 'Search above to add students, or add many from an Excel file.'} />} />
@@ -105,7 +105,7 @@ export function StudentsTab({ cls, onChanged }: { cls: ClassGroup; onChanged: ()
   )
 }
 
-const InactiveBadge = () => <span className="inline-flex h-5 items-center rounded-xl bg-notyet-subtle px-2 text-[11px] font-semibold text-notyet-inkd">Inactive</span>
+const InactiveBadge = () => <span className="inline-flex h-5 items-center rounded-panel bg-notyet-subtle px-2 text-2xs font-semibold text-notyet-inkd">Inactive</span>
 
 export function TeachersTab({ cls, onChanged }: { cls: ClassGroup; onChanged: () => void }) {
   const toast = useToast()
@@ -123,7 +123,7 @@ export function TeachersTab({ cls, onChanged }: { cls: ClassGroup; onChanged: ()
           onPick={(e) => save([...ids, e.id], `${e.name} added`)} />
       </div>
       {cls.teachers.length === 0 ? <EmptyState title="No teacher yet" help="Add a teacher so they can start sessions for this class." /> : (
-        <ul className="divide-y divide-line rounded-2xl border border-line bg-white shadow-card">
+        <ul className="divide-y divide-line rounded-card border border-line bg-white shadow-card">
           {cls.teachers.map((t) => (
             <li key={t.id} className="flex items-center gap-3 px-4 py-3"><Avatar name={t.name} /><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{t.name}</p><p className="text-xs text-muted">{t.code}</p></div>
               <Button variant="secondary" block={false} loading={busy} disabled={ids.length === 1} title={ids.length === 1 ? 'A class needs at least one teacher' : undefined} onClick={() => save(ids.filter((x) => x !== t.id), `${t.name} removed`)}>Remove</Button></li>

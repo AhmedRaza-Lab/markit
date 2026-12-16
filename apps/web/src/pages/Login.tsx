@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext'
 import { ApiError } from '../lib/api'
 import { AuthLayout } from '../components/AuthLayout'
+import { Icon } from '../components/Icon'
 import { Button } from '../components/Button'
 import { Input } from '../components/Input'
 
@@ -52,6 +53,9 @@ export default function Login() {
         if (err.status === 401) setErrors({ password: 'Email/ID or password is incorrect' })
         else if (err.fields.identifier || err.fields.password) setErrors(err.fields)
         else setErrors({ form: err.message })
+      } else {
+        // No answer from the server (offline, server stopped): say so instead of doing nothing
+        setErrors({ form: "Couldn't reach MarkIt. Check your connection and try again." })
       }
     } finally {
       setLoading(false)
@@ -95,11 +99,12 @@ export default function Login() {
           }
         />
         {errors.form && (
-          <p role="alert" className="rounded-xl bg-danger-subtle px-4 py-3 text-sm text-danger-ink">
+          <p role="alert" className="flex items-start gap-2.5 rounded-panel border border-danger/25 bg-danger-subtle px-4 py-3 text-sm text-danger-ink">
+            <Icon name="alert" className="mt-0.5 size-4 shrink-0" />
             {errors.form}
           </p>
         )}
-        <Button type="submit" size="lg" loading={loading} className="mt-1 h-12! text-[15px]">
+        <Button type="submit" size="lg" loading={loading} className="mt-1 h-12! text-md">
           {loading ? 'Signing in…' : 'Sign in'}
         </Button>
         <p className="border-t border-line pt-5 text-sm leading-relaxed text-muted">Forgot your password or don't have an account yet? Your administrator can reset it or set one up for you.</p>

@@ -18,13 +18,13 @@ export function WedgeInput({ onCode, disabled }: { onCode: (code: string) => voi
 
   return (
     <form onSubmit={(e) => { e.preventDefault(); const c = text.trim(); if (c) { onCode(c); setText('') } }} className="flex flex-col gap-1.5">
-      <label htmlFor="wedge" className="flex items-center gap-2 text-[13px] font-medium">
+      <label htmlFor="wedge" className="flex items-center gap-2 text-label font-medium">
         <span className={`size-2 rounded-full ${ready ? 'bg-primary' : 'bg-faint'}`} aria-hidden />
         {ready ? 'Scanner input ready' : 'Click here to use a USB scanner'}
       </label>
       <input ref={ref} id="wedge" value={text} disabled={disabled} autoComplete="off" autoCapitalize="off" spellCheck={false} placeholder="A USB scanner types here. Or paste a code and press Enter."
         onFocus={() => setReady(true)} onBlur={() => setReady(false)} onChange={(e) => setText(e.target.value)}
-        className="h-11 rounded-[10px] border border-line-strong bg-white px-3 text-sm outline-none placeholder:text-faint focus:border-primary focus:ring-2 focus:ring-primary/20" />
+        className="h-11 rounded-control border border-line-strong bg-white px-3 text-sm outline-none placeholder:text-faint focus:border-primary focus:ring-2 focus:ring-focus/50" />
     </form>
   )
 }

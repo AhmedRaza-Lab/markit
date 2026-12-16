@@ -18,10 +18,10 @@ export function Pagination({ page, pageSize, total, onPage, onSize, sizes = [25,
   const btn = 'grid size-9 cursor-pointer place-items-center rounded-lg text-sm font-medium tabular-nums focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-focus max-md:size-11'
   return (
     <nav aria-label="Pagination" className="flex flex-wrap items-center justify-between gap-3 border-t border-line px-4 py-3">
-      <p className="text-[13px] text-muted tabular-nums">Showing {from.toLocaleString()}–{to.toLocaleString()} of {total.toLocaleString()}</p>
+      <p className="text-label text-muted tabular-nums">Showing {from.toLocaleString()}–{to.toLocaleString()} of {total.toLocaleString()}</p>
       <div className="flex items-center gap-1">
         {onSize && (
-          <label className="mr-3 flex items-center gap-2 text-[13px] text-muted max-md:hidden">
+          <label className="mr-3 flex items-center gap-2 text-label text-muted max-md:hidden">
             Rows
             <select value={pageSize} onChange={(e) => onSize(Number(e.target.value))} className="h-9 rounded-lg border border-line-strong bg-white px-2 text-sm text-ink">
               {sizes.map((n) => <option key={n}>{n}</option>)}
@@ -33,7 +33,7 @@ export function Pagination({ page, pageSize, total, onPage, onSize, sizes = [25,
           ? <span key={`e${i}`} className="px-1 text-muted">…</span>
           : <button key={n} type="button" aria-current={n === page ? 'page' : undefined} onClick={() => onPage(n)}
               className={`${btn} max-md:hidden ${n === page ? 'bg-primary text-white' : 'text-ink hover:bg-primary-subtle'}`}>{n}</button>)}
-        <span className="px-2 text-[13px] text-muted tabular-nums md:hidden">{page} / {last}</span>
+        <span className="px-2 text-label text-muted tabular-nums md:hidden">{page} / {last}</span>
         <button type="button" aria-label="Next page" disabled={page >= last} onClick={() => onPage(page + 1)} className={`${btn} text-muted hover:bg-primary-subtle disabled:opacity-40`}><Icon name="chevronRight" className="size-4" /></button>
       </div>
     </nav>

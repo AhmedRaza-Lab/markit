@@ -24,7 +24,7 @@ export function RequestCard({ leave: l, memberLabel, selected, onSelect, onAppro
   const long = (l.reason?.length ?? 0) > LONG
   return (
     <article aria-label={`Leave request from ${l.user.name}`}
-      className={`flex h-full flex-col rounded-2xl border bg-white shadow-card transition-colors ${selected ? 'border-primary ring-2 ring-primary/25' : 'border-line hover:border-teal-line'}`}>
+      className={`flex h-full flex-col rounded-card border bg-white shadow-card transition-colors ${selected ? 'border-primary ring-2 ring-primary/25' : 'border-line hover:border-accent-line'}`}>
       <div className="flex items-center gap-3 px-4 pt-4">
         {pending && (
           <input type="checkbox" checked={selected} onChange={onSelect} aria-label={`Select request from ${l.user.name}`}
@@ -39,9 +39,9 @@ export function RequestCard({ leave: l, memberLabel, selected, onSelect, onAppro
       </div>
 
       {/* The dates are what the reviewer decides on, so they get the most weight */}
-      <div className="rail mx-4 mt-3 flex items-baseline justify-between gap-2 rounded-lg bg-teal-tint py-2 pr-3 pl-4">
-        <span className="text-[15px] font-bold tabular-nums">{rangeText(l.fromDate, l.toDate)}</span>
-        <span className="shrink-0 text-xs font-semibold text-teal-ink tabular-nums">{daysText(dayCount(l.fromDate, l.toDate))}</span>
+      <div className="mx-4 mt-3 flex items-baseline justify-between gap-2 rounded-lg border border-accent-line bg-accent-tint px-3 py-2">
+        <span className="text-md font-bold tabular-nums">{rangeText(l.fromDate, l.toDate)}</span>
+        <span className="shrink-0 text-xs font-semibold text-accent-ink tabular-nums">{daysText(dayCount(l.fromDate, l.toDate))}</span>
       </div>
 
       <div className="flex-1 px-4 pt-3">

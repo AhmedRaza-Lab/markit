@@ -5,7 +5,7 @@ import { Icon } from './Icon'
 
 export { TextField, PasswordField, Segmented } from './members/Fields'
 
-const box = 'h-11 w-full rounded-[10px] border bg-white px-3 text-sm text-ink outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-focus/50 disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-muted'
+const box = 'h-11 w-full rounded-control border bg-white px-3 text-sm text-ink outline-none transition-colors focus:border-primary focus:ring-2 focus:ring-focus/50 disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-muted'
 
 function Note({ id, error, hint }: { id: string; error?: string; hint?: string }) {
   if (error) return <p id={id} className="flex items-center gap-1.5 text-xs text-danger"><Icon name="alert" className="size-3.5 shrink-0" />{error}</p>
@@ -20,7 +20,7 @@ export function SelectField({ label, value, onChange, options, placeholder, erro
   const id = useId()
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className={hideLabel ? 'sr-only' : 'text-[13px] font-medium text-ink'}>{label}</label>
+      <label htmlFor={id} className={hideLabel ? 'sr-only' : 'text-label font-medium text-ink'}>{label}</label>
       <select id={id} value={value} onChange={(e) => onChange(e.target.value)} aria-invalid={!!error} aria-describedby={error || hint ? `${id}-n` : undefined}
         className={`${box} ${error ? 'border-danger' : 'border-line-strong'} ${value ? '' : 'text-faint'}`} {...rest}>
         {placeholder !== undefined && <option value="">{placeholder}</option>}
@@ -38,11 +38,11 @@ export function NumberField({ label, value, onChange, min = 0, max = 240, suffix
   const id = useId()
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-[13px] font-medium text-ink">{label}</label>
-      <div className={`flex items-center rounded-[10px] border bg-white focus-within:border-primary focus-within:ring-2 focus-within:ring-focus/50 ${error ? 'border-danger' : 'border-line-strong'} ${disabled ? 'bg-surface-muted' : ''}`}>
+      <label htmlFor={id} className="text-label font-medium text-ink">{label}</label>
+      <div className={`flex items-center rounded-control border bg-white focus-within:border-primary focus-within:ring-2 focus-within:ring-focus/50 ${error ? 'border-danger' : 'border-line-strong'} ${disabled ? 'bg-surface-muted' : ''}`}>
         <input id={id} type="number" inputMode="numeric" min={min} max={max} disabled={disabled} value={value ?? ''} aria-invalid={!!error} aria-describedby={error || hint ? `${id}-n` : undefined}
           onChange={(e) => onChange(e.target.value === '' ? undefined : Number(e.target.value))}
-          className="h-11 min-w-0 flex-1 rounded-[10px] bg-transparent px-3 text-sm tabular-nums outline-none disabled:text-muted" />
+          className="h-11 min-w-0 flex-1 rounded-control bg-transparent px-3 text-sm tabular-nums outline-none disabled:text-muted" />
         <span className="pr-3 text-xs text-muted">{suffix}</span>
       </div>
       <Note id={`${id}-n`} error={error} hint={hint} />
@@ -54,7 +54,7 @@ export function TimeField({ label, value, onChange, error, hint, disabled }: { l
   const id = useId()
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-[13px] font-medium text-ink">{label}</label>
+      <label htmlFor={id} className="text-label font-medium text-ink">{label}</label>
       <input id={id} type="time" disabled={disabled} value={value ?? ''} onChange={(e) => onChange(e.target.value || undefined)} aria-invalid={!!error}
         aria-describedby={error || hint ? `${id}-n` : undefined} className={`${box} tabular-nums ${error ? 'border-danger' : 'border-line-strong'}`} />
       <Note id={`${id}-n`} error={error} hint={hint} />
@@ -82,11 +82,11 @@ export function ChipSelect({ label, options, value, onChange, error, hint }: {
   const chosen = options.filter((o) => value.includes(o.value))
   return (
     <div className="flex flex-col gap-1.5">
-      <label htmlFor={id} className="text-[13px] font-medium text-ink">{label}</label>
+      <label htmlFor={id} className="text-label font-medium text-ink">{label}</label>
       {chosen.length > 0 && (
         <ul className="flex flex-wrap gap-1.5">
           {chosen.map((o) => (
-            <li key={o.value} className="flex items-center gap-1 rounded-full bg-primary-subtle py-1 pr-1 pl-3 text-[13px] font-medium text-primary-dark">
+            <li key={o.value} className="flex items-center gap-1 rounded-full bg-primary-subtle py-1 pr-1 pl-3 text-label font-medium text-primary-dark">
               {o.label}
               <button type="button" aria-label={`Remove ${o.label}`} onClick={() => onChange(value.filter((v) => v !== o.value))}
                 className="grid size-5 place-items-center rounded-full hover:bg-primary/10 focus-visible:outline-3 focus-visible:outline-focus"><Icon name="x" className="size-3" /></button>

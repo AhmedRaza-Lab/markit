@@ -28,7 +28,7 @@ export function Tabs<T extends string>({ items, value, onChange, style = 'underl
         const look =
           style === 'underline'
             ? `pb-3 text-sm font-semibold ${active ? 'text-primary-dark shadow-[inset_0_-3px_0_var(--color-primary)]' : 'text-muted hover:text-ink'}`
-            : `h-9 rounded-[18px] border px-3.5 text-[13px] font-semibold transition-colors ${active ? 'border-primary bg-primary text-white' : 'border-chip-line bg-white text-primary-deep hover:bg-primary-light'}`
+            : `h-9 rounded-full border px-3.5 text-label font-semibold transition-colors ${active ? 'border-primary bg-primary text-white' : 'border-chip-line bg-white text-primary-deep hover:bg-primary-light'}`
         return (
           <button key={t.value} id={`tab-${label}-${t.value}`} role="tab" type="button" aria-selected={active}
             tabIndex={active ? 0 : -1} onClick={() => onChange(t.value)} onKeyDown={(e) => onKey(e, i)}

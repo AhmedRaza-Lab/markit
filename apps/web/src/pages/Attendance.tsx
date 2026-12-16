@@ -75,16 +75,16 @@ function SessionsList({ admin }: { admin: boolean }) {
       </div>
 
       {list.error ? <ErrorCard title="Couldn't load sessions" reason={list.error.message} onRetry={list.reload} /> : !list.data ? (
-        <div className="flex flex-col gap-2">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-16 rounded-xl" />)}</div>
+        <div className="flex flex-col gap-2">{[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-16 rounded-panel" />)}</div>
       ) : items.length === 0 ? (
-        <section className="rounded-2xl border border-teal-line bg-white shadow-card"><EmptyState icon="calendar" title="No sessions in this range" help="Try a longer range or reset the filters." action={active ? <button type="button" onClick={reset} className="text-sm font-semibold text-primary-dark hover:underline">Reset filters</button> : undefined} /></section>
+        <section className="rounded-card border border-accent-line bg-white shadow-card"><EmptyState icon="calendar" title="No sessions in this range" help="Try a longer range or reset the filters." action={active ? <button type="button" onClick={reset} className="text-sm font-semibold text-primary-dark hover:underline">Reset filters</button> : undefined} /></section>
       ) : (
         <>
           {/* What to look at first, counted on this page */}
           {(live > 0 || low > 0) && (
             <div className="flex flex-wrap gap-2" aria-label="Needs a look">
-              {live > 0 && <span className="rail inline-flex items-center gap-2 rounded-xl bg-primary-subtle py-2 pr-3.5 pl-4 text-sm font-semibold text-primary-deep [--rail:var(--color-primary)]"><span aria-hidden className="size-2 rounded-full bg-primary" />{live} live now</span>}
-              {low > 0 && <span className="rail inline-flex items-center gap-2 rounded-xl bg-danger-subtle py-2 pr-3.5 pl-4 text-sm font-semibold text-danger-ink [--rail:var(--color-danger)]">{low} ended under 75%</span>}
+              {live > 0 && <span className="inline-flex items-center gap-2 rounded-panel border border-primary/30 bg-primary-subtle px-3.5 py-2 text-sm font-semibold text-primary-deep"><span aria-hidden className="size-2 rounded-full bg-primary" />{live} live now</span>}
+              {low > 0 && <span className="inline-flex items-center gap-2 rounded-panel border border-danger/25 bg-danger-subtle px-3.5 py-2 text-sm font-semibold text-danger-ink"><Icon name="alert" className="size-4" />{low} ended under 75%</span>}
             </div>
           )}
           <section className="table-panel" aria-label="Sessions">
@@ -104,8 +104,8 @@ function DayGroup({ date, sessions, onOpen }: { date: string; sessions: Session[
   return (
     <div className="px-3 pt-3 pb-1 last:pb-3">
       <h2 className="flex items-baseline gap-3 px-1 pb-2">
-        <span className="text-[15px] font-bold">{date === today ? 'Today' : dateLong(date)}</span>
-        <span className="text-xs font-medium text-teal-ink tabular-nums">{sessions.length} {sessions.length === 1 ? 'session' : 'sessions'}{avg !== null ? ` · average ${avg}%` : ''}</span>
+        <span className="text-md font-bold">{date === today ? 'Today' : dateLong(date)}</span>
+        <span className="text-xs font-medium text-accent-ink tabular-nums">{sessions.length} {sessions.length === 1 ? 'session' : 'sessions'}{avg !== null ? ` · average ${avg}%` : ''}</span>
       </h2>
       <ul className="flex flex-col gap-1.5">{sessions.map((s) => <SessionRow key={s.id} s={s} onOpen={() => onOpen(s)} />)}</ul>
     </div>
@@ -114,15 +114,15 @@ function DayGroup({ date, sessions, onOpen }: { date: string; sessions: Session[
 
 function SessionRow({ s, onOpen }: { s: Session; onOpen: () => void }) {
   const r = rateOf(s)
-  const look = s.status === 'LIVE' ? 'rail border-primary/40 bg-primary-subtle [--rail:var(--color-primary)]'
-    : r !== null && r < 75 ? 'rail border-danger/30 bg-white [--rail:var(--color-danger)]'
+  const look = s.status === 'LIVE' ? 'border-primary/40 bg-primary-subtle'
+    : r !== null && r < 75 ? 'border-danger/40 bg-danger-subtle/40'
     : 'border-line bg-white'
   const quiet = s.status === 'SCHEDULED' || s.status === 'CANCELLED'
   return (
     <li>
       <button type="button" onClick={onOpen} aria-label={`${s.groupName}, ${timeOf(s.startsAt)}, ${s.status.toLowerCase()}`}
-        className={`group grid w-full cursor-pointer grid-cols-[4.5rem_minmax(0,1fr)_auto_11rem_3.5rem_1rem] items-center gap-4 rounded-xl border py-3 pr-3 pl-5 text-left transition-colors hover:border-teal-line max-lg:grid-cols-[4rem_minmax(0,1fr)_auto_1rem] max-lg:gap-x-3 max-lg:gap-y-2 ${look}`}>
-        <span className={`text-[15px] font-bold tabular-nums ${quiet ? 'text-muted' : ''}`}>{timeOf(s.startsAt)}</span>
+        className={`group grid w-full cursor-pointer grid-cols-[4.5rem_minmax(0,1fr)_auto_11rem_3.5rem_1rem] items-center gap-4 rounded-panel border py-3 pr-3 pl-5 text-left transition-colors hover:border-accent-line max-lg:grid-cols-[4rem_minmax(0,1fr)_auto_1rem] max-lg:gap-x-3 max-lg:gap-y-2 ${look}`}>
+        <span className={`text-md font-bold tabular-nums ${quiet ? 'text-muted' : ''}`}>{timeOf(s.startsAt)}</span>
         <span className="min-w-0">
           <span className={`block truncate text-sm font-semibold ${quiet ? 'text-muted' : ''} ${s.status === 'CANCELLED' ? 'line-through' : ''}`}>{s.groupName}</span>
           <span className="block truncate text-xs text-muted">{[s.teachers.map((t) => t.name).join(', '), s.room].filter(Boolean).join(' · ')}</span>
@@ -130,7 +130,7 @@ function SessionRow({ s, onOpen }: { s: Session; onOpen: () => void }) {
         <StatusBadge status={s.status} />
         <span className="max-lg:col-span-2 max-lg:col-start-2 max-lg:row-start-2"><Mix s={s} /></span>
         <span className="text-right max-lg:col-start-3 max-lg:row-start-2">{r !== null ? <RateBadge rate={r} /> : null}</span>
-        <Icon name="chevronRight" className="size-4 text-faint group-hover:text-teal max-lg:col-start-4 max-lg:row-span-2 max-lg:row-start-1" />
+        <Icon name="chevronRight" className="size-4 text-faint group-hover:text-accent max-lg:col-start-4 max-lg:row-span-2 max-lg:row-start-1" />
       </button>
     </li>
   )

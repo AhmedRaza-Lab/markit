@@ -1,5 +1,5 @@
 // Students: the admin's list, add / edit, bulk actions, and one student's records.
-// A teacher may search the students of their own classes (used by the class page).
+// A teacher sees the students of their own classes, and may search all students by name or ID to add them (/pick).
 import bcrypt from "bcryptjs";
 import type { Prisma } from "@prisma/client";
 import { Router } from "express";
@@ -27,6 +27,19 @@ async function visible(user: AuthUser): Promise<Prisma.UserWhereInput> {
   return { ...base, enrollments: { some: { role: "MEMBER", active: true, groupId: { in: await myGroupIds(user) } } } };
 }
 
+// Search box for "Add students" on a class page. A teacher may find ANY active student of the organization here
+// (only name and ID are shown), so they can add someone who is not in their classes yet. The admin sees the same.
+studentsRouter.get("/pick", async (req, res) => {
+  const q = z.object({ search: z.string().trim().min(2, "Type at least 2 letters.").max(60) }).parse(req.query);
+  const users = await prisma.user.findMany({
+    where: { orgId: req.user!.orgId, role: "MEMBER", active: true, OR: [{ name: { contains: q.search } }, { code: { contains: q.search } }] },
+    select: { id: true, name: true, code: true },
+    orderBy: { name: "asc" },
+    take: 20,
+  });
+  res.json(users.map((u) => ({ id: u.id, name: u.name, code: u.code ?? undefined })));
+});
+
 studentsRouter.get("/", async (req, res) => {
   const q = z
     .object({
@@ -47,12 +60,24 @@ studentsRouter.get("/", async (req, res) => {
   if (q.departmentId) and.push({ enrollments: { some: { role: "MEMBER", active: true, group: { departmentId: q.departmentId } } } });
   if (q.status) and.push({ active: q.status === "ACTIVE" });
   if (q.card) and.push({ credentials: { some: { version: { gt: 1 }, revokedAt: null } } });
-  const users = await prisma.user.findMany({ where: { AND: and }, orderBy: { name: "asc" } });
+  const [key, dir] = q.sort.split(":");
 
+  // Fast path: sorting by name or ID with no rate / timing filter -> the database picks the page,
+  // and only those 25 people get their classes and rate worked out (not the whole school).
+  if ((key === "name" || key === "code") && q.customTiming !== "1" && q.below75 !== "1") {
+    const order = dir === "desc" ? ("desc" as const) : ("asc" as const);
+    const [total, users] = await Promise.all([
+      prisma.user.count({ where: { AND: and } }),
+      prisma.user.findMany({ where: { AND: and }, orderBy: [{ [key]: order }, { id: order }], skip: (q.page - 1) * q.pageSize, take: q.pageSize }),
+    ]);
+    res.json({ items: await studentViews(req.user!.orgId, users), page: q.page, pageSize: q.pageSize, total });
+    return;
+  }
+
+  const users = await prisma.user.findMany({ where: { AND: and }, orderBy: { name: "asc" } });
   let list = await studentViews(req.user!.orgId, users);
   if (q.customTiming === "1") list = list.filter((s) => s.hasCustomTiming);
   if (q.below75 === "1") list = list.filter((s) => s.rate !== null && s.rate < 75);
-  const [key, dir] = q.sort.split(":");
   const sign = dir === "desc" ? -1 : 1;
   list.sort((a, b) =>
     key === "code" ? (a.code ?? "").localeCompare(b.code ?? "") * sign

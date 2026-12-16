@@ -1,5 +1,5 @@
 // The MarkIt logo, used everywhere the brand shows (sign-in, sidebar, phone header, kiosk, onboarding).
-// tone="light" is for white backgrounds (purple text); tone="dark" is for the blue panels (white text).
+// tone="light" is for white backgrounds (indigo text); tone="dark" is for the indigo panels (white letters, green check).
 // symbol = only the M-with-tick mark (collapsed sidebar). Image files live in public/brand/ (owner's logo pack;
 // symbol-white.png is cut from logo-white.png).
 

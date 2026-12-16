@@ -6,7 +6,7 @@ import type { Student } from '../api/contracts'
 import { listClasses, listDepartments } from '../api/endpoints/classes'
 import { bulkStudents, cardsFor, listStudents, reissueCard } from '../api/endpoints/people'
 import { useAuth } from '../auth/AuthContext'
-import { pct, timeOf } from '../lib/format'
+import { timeOf } from '../lib/format'
 import { roleLabels } from '../lib/labels'
 import { useApi } from '../lib/useApi'
 import { useQuery } from '../lib/useQuery'
@@ -16,6 +16,8 @@ import { Button } from '../components/Button'
 import { DataTable, type SortState } from '../components/DataTable'
 import { DemoDataChip } from '../components/DemoDataChip'
 import { FilterBar, FilterSelect, FilterToggle, SearchBox } from '../components/FilterBar'
+import { RateBadge } from '../components/ds/RateBadge'
+import { Flag } from '../components/ds/Flag'
 import { StatusBadge } from '../components/StatusBadge'
 import { Icon } from '../components/Icon'
 import { ImportDrawer } from '../components/ImportDrawer'
@@ -83,15 +85,15 @@ export default function Students() {
 
       {list.error ? <ErrorCard title={`Couldn't load ${labels.many.toLowerCase()}`} reason={list.error.message} onRetry={list.reload} /> : (
         <section className="table-panel">
-          <DataTable<Student> label={labels.many} rows={rows} loading={list.loading && !list.data} rowKey={(s) => s.id} sort={{ key: key!, dir: dir as 'asc' | 'desc' } satisfies SortState} onSort={(s) => set({ sort: `${s.key}:${s.dir}` })}
+          <DataTable<Student> label={labels.many} rows={rows} loading={list.loading && !list.data} rowKey={(s) => s.id} rowName={(s) => s.name} sort={{ key: key!, dir: dir as 'asc' | 'desc' } satisfies SortState} onSort={(s) => set({ sort: `${s.key}:${s.dir}` })}
             selected={selected} onSelect={setSelected} onRowClick={setReport}
             columns={[
               { key: 'name', header: labels.one, sort: 'name', render: (s) => <div className="flex items-center gap-3"><Avatar name={s.name} /><div className="min-w-0"><p className="truncate font-medium">{s.name}</p><p className="truncate text-xs text-muted">{s.email}</p></div></div> },
               { key: 'code', header: 'ID', sort: 'code', hideBelow: 'md', render: (s) => <span className="whitespace-nowrap tabular-nums">{s.code}</span> },
-              { key: 'classes', header: 'Classes', hideBelow: 'lg', render: (s) => <div className="flex flex-wrap gap-1">{s.classes.slice(0, 2).map((c) => <span key={c.id} className="rounded-xl bg-primary-light px-2 py-0.5 text-xs font-medium text-primary-deep">{c.name}</span>)}{s.classes.length > 2 && <span className="text-xs text-muted">+{s.classes.length - 2}</span>}{s.classes.length === 0 && <span className="text-xs text-muted">None</span>}</div> },
-              { key: 'rate', header: 'Rate', sort: 'rate', align: 'right', render: (s) => s.rate === null ? <span className="text-faint">—</span> : <span className={s.rate < 75 ? 'font-semibold text-danger' : ''} title={s.rate < 75 ? 'Below 75%: Short' : undefined}>{s.rate}%</span> },
-              { key: 'last', header: 'Last check-in', sort: 'lastSeen', hideBelow: 'xl', render: (s) => <span className="text-[13px] tabular-nums text-muted">{s.lastCheckInAt ? new Date(s.lastCheckInAt).toLocaleDateString([], { day: 'numeric', month: 'short' }) + ' · ' + timeOf(s.lastCheckInAt) : '—'}</span> },
-              { key: 'card', header: 'QR card', hideBelow: 'lg', render: (s) => !s.card ? <span className="text-[13px] font-medium text-warning">No card</span> : <span className="text-[13px] text-muted">{s.card.version > 1 ? `Reissued (v${s.card.version})` : 'Issued'}</span> },
+              { key: 'classes', header: 'Classes', hideBelow: 'lg', render: (s) => <div className="flex flex-wrap gap-1">{s.classes.slice(0, 2).map((c) => <span key={c.id} className="rounded-panel bg-primary-light px-2 py-0.5 text-xs font-medium text-primary-deep">{c.name}</span>)}{s.classes.length > 2 && <span className="text-xs text-muted">+{s.classes.length - 2}</span>}{s.classes.length === 0 && <span className="text-xs text-muted">None</span>}</div> },
+              { key: 'rate', header: 'Rate', sort: 'rate', align: 'right', render: (s) => <RateBadge rate={s.rate} /> },
+              { key: 'last', header: 'Last check-in', sort: 'lastSeen', hideBelow: 'xl', render: (s) => <span className="text-label tabular-nums text-muted">{s.lastCheckInAt ? new Date(s.lastCheckInAt).toLocaleDateString([], { day: 'numeric', month: 'short' }) + ' · ' + timeOf(s.lastCheckInAt) : '—'}</span> },
+              { key: 'card', header: 'QR card', hideBelow: 'lg', render: (s) => !s.card ? <Flag tone="warning" icon="alert">No card</Flag> : <span className="text-label text-muted">{s.card.version > 1 ? `Reissued (v${s.card.version})` : 'Issued'}</span> },
               { key: 'status', header: 'Status', hideBelow: 'md', render: (s) => <StatusBadge status={s.active ? 'ACTIVE' : 'INACTIVE'} /> },
               { key: 'menu', header: '', className: 'w-10', render: (s) => <RowMenu label={`Actions for ${s.name}`} items={[
                 { label: 'View attendance', onSelect: () => setReport(s) }, { label: 'Edit', onSelect: () => setDrawer(s) }, { label: 'Print QR card', onSelect: () => printSelected([s.id]) },
@@ -99,7 +101,7 @@ export default function Students() {
                 { label: 'Reissue QR card', onSelect: () => setConfirm({ kind: 'reissue', ids: [s.id], names: s.name }) },
                 { label: s.active ? 'Deactivate' : 'Activate', danger: s.active, onSelect: () => (s.active ? setConfirm({ kind: 'deactivate', ids: [s.id], names: s.name }) : run(() => bulkStudents({ ids: [s.id], action: 'ACTIVATE' }), `${s.name} activated`)) }]} /> },
             ]}
-            card={(s) => <div className="flex items-start justify-between gap-2"><div className="flex min-w-0 items-center gap-3"><Avatar name={s.name} /><div className="min-w-0"><p className="truncate font-medium">{s.name}</p><p className="truncate text-xs text-muted tabular-nums">{s.code} · {s.classes.map((c) => c.name).join(', ') || 'No class'}</p></div></div><span className="text-sm tabular-nums">{pct(s.rate)}</span></div>}
+            card={(s) => <div className="flex items-start justify-between gap-2"><div className="flex min-w-0 items-center gap-3"><Avatar name={s.name} /><div className="min-w-0"><p className="truncate font-medium">{s.name}</p><p className="truncate text-xs text-muted tabular-nums">{s.code} · {s.classes.map((c) => c.name).join(', ') || 'No class'}</p></div></div><RateBadge rate={s.rate} /></div>}
             empty={active ? <EmptyState title="No one matches these filters" action={<Button variant="secondary" block={false} onClick={reset}>Clear filters</Button>} />
               : <EmptyState icon="users" title={`No ${labels.many.toLowerCase()} yet`} help="Add one by hand, or import many from an Excel file." action={<Button block={false} onClick={() => setDrawer('new')}>Add {labels.one.toLowerCase()}</Button>} />} />
           {list.data && list.data.total > 0 && <Pagination page={list.data.page} pageSize={list.data.pageSize} total={list.data.total} onPage={(p) => set({ page: String(p) })} onSize={(n) => set({ pageSize: String(n) })} />}

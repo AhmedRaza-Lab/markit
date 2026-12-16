@@ -3,6 +3,7 @@ import type { AttendanceRecord, MemberToday, MyQr, Page, Student, Teacher, Timin
 import { get, patch, post, qs } from '../client'
 
 export type StudentQuery = { search?: string; classId?: number; departmentId?: number; status?: 'ACTIVE' | 'INACTIVE'; card?: 'REISSUED'; customTiming?: boolean; below75?: boolean; sort?: string; page?: number; pageSize?: number }
+export const pickStudents = (search: string) => get<{ id: number; name: string; code?: string }[]>(`/students/pick${qs({ search })}`)
 export const listStudents = (q: StudentQuery) => get<Page<Student>>(`/students${qs(q)}`)
 export type StudentInput = { name: string; code: string; email?: string; classIds: number[]; active?: boolean; custom?: TimingFields | null; password?: string }
 export const createStudent = (b: StudentInput) => post<Student>('/students', b)

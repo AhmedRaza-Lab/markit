@@ -52,8 +52,8 @@ export function StudentDrawer({ student, onClose, onSaved, label = 'Student' }: 
       <TextField label="Email (optional)" type="email" value={f.email} onChange={(e) => set({ email: e.target.value })} error={errors.email} />
       {!student && <TextField label="Password" type="password" autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} error={errors.password} hint="At least 6 characters. Leave empty to use the ID as the password." />}
       <ChipSelect label="Classes" value={f.classIds} onChange={(v) => set({ classIds: v })} options={(classes.data?.items ?? []).map((c) => ({ value: c.id, label: c.name, group: c.departmentName }))} hint="A student can be in many classes." />
-      <fieldset className="flex flex-col gap-4 rounded-xl border border-line p-4">
-        <legend className="px-1 text-[13px] font-semibold">Timing</legend>
+      <fieldset className="flex flex-col gap-4 rounded-panel border border-line p-4">
+        <legend className="px-1 text-label font-semibold">Timing</legend>
         <Toggle label="Custom timing for this student" checked={custom !== null} onChange={(on) => setCustom(on ? {} : null)} hint="Off means the student follows each class's timing." />
         {custom && (
           <div className="grid gap-4 sm:grid-cols-2">

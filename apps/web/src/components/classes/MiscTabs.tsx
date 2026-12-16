@@ -39,7 +39,7 @@ export function OverviewTab({ cls }: { cls: ClassGroup }) {
   return (
     <div className="flex flex-col gap-5">
       {cls.needsAttention && cls.needsAttention.length > 0 && (
-        <ul aria-label="Needs attention" className="flex flex-col gap-1 rounded-2xl border border-warning/30 bg-warning-subtle/60 px-5 py-3 text-sm">
+        <ul aria-label="Needs attention" className="flex flex-col gap-1 rounded-card border border-warning/30 bg-warning-subtle/60 px-5 py-3 text-sm">
           {cls.needsAttention.map((n) => <li key={n} className="flex items-center gap-3"><Icon name="alert" className="size-4 shrink-0 text-warning" />{n}</li>)}
         </ul>
       )}
@@ -103,13 +103,13 @@ export function CustomTimingsTab({ cls, readOnly }: { cls: ClassGroup; readOnly:
             onPick={(e) => setEditing({ id: e.id, name: e.name })} />
         </div>
       )}
-      {!list.data ? <Skeleton className="h-32 rounded-2xl" /> : list.data.length === 0 ? <EmptyState icon="clock" title="No custom timings" help="Everyone follows the class timing." /> : (
-        <ul className="divide-y divide-line rounded-2xl border border-line bg-white shadow-card">
+      {!list.data ? <Skeleton className="h-32 rounded-card" /> : list.data.length === 0 ? <EmptyState icon="clock" title="No custom timings" help="Everyone follows the class timing." /> : (
+        <ul className="divide-y divide-line rounded-card border border-line bg-white shadow-card">
           {list.data.map((c) => (
             <li key={c.student.id} className="flex flex-wrap items-center gap-3 px-4 py-3">
               <Avatar name={c.student.name} /><div className="min-w-0 flex-1"><p className="truncate text-sm font-medium">{c.student.name}</p>
                 <p className="text-xs text-muted tabular-nums">{[c.fields.startTime && `starts ${c.fields.startTime}`, c.fields.graceMin !== undefined && `grace ${c.fields.graceMin} min`, c.fields.lateCutoffMin !== undefined && `late ${c.fields.lateCutoffMin} min`, c.fields.workingDays && c.fields.workingDays.join(' ')].filter(Boolean).join(' · ')}</p></div>
-              {!readOnly && <><Button variant="secondary" block={false} onClick={() => setEditing({ id: c.student.id, name: c.student.name })}>Edit</Button><button type="button" onClick={() => setClear({ id: c.student.id, name: c.student.name })} className="h-10 rounded-[10px] px-3 text-sm font-semibold text-muted hover:bg-surface-muted hover:text-ink focus-visible:outline-3 focus-visible:outline-focus">Clear</button></>}
+              {!readOnly && <><Button variant="secondary" block={false} onClick={() => setEditing({ id: c.student.id, name: c.student.name })}>Edit</Button><button type="button" onClick={() => setClear({ id: c.student.id, name: c.student.name })} className="h-10 rounded-control px-3 text-sm font-semibold text-muted hover:bg-surface-muted hover:text-ink focus-visible:outline-3 focus-visible:outline-focus">Clear</button></>}
             </li>
           ))}
         </ul>
@@ -132,7 +132,7 @@ function PersonTimingDrawer({ cls, person, onClose, onSaved }: { cls: ClassGroup
         <TimingEditor scope="PERSON" own={own.data} inherited={inherited.data} keys={PERSON_KEYS} serverErrors={errs} saveLabel="Save custom timing"
           onSave={async (f) => { try { await saveCustomTiming(cls.id, person.id, f); toast.success('Custom timing saved'); onSaved() } catch (e) { if (e instanceof ApiError) { setErrs(e.fields); toast.error(e.message) } } }} />
       )}
-      {effective.data && <div className="rounded-xl border border-line p-4"><p className="mb-2 text-[13px] font-semibold">Effective for {person.name} now</p><EffectiveTimingSummary timing={effective.data} /></div>}
+      {effective.data && <div className="rounded-panel border border-line p-4"><p className="mb-2 text-label font-semibold">Effective for {person.name} now</p><EffectiveTimingSummary timing={effective.data} /></div>}
     </Drawer>
   )
 }
@@ -147,7 +147,7 @@ export function RulesTab({ cls, readOnly, onChanged }: { cls: ClassGroup; readOn
     try { await updateClass(cls.id, { rules: r }); toast.success('Rules saved'); onChanged() } catch (e) { toast.error((e as Error).message) } finally { setSaving(false) }
   }
   return (
-    <div className="flex max-w-xl flex-col gap-5 rounded-2xl border border-line bg-white shadow-card p-6 max-md:p-4">
+    <div className="flex max-w-xl flex-col gap-5 rounded-card border border-line bg-white shadow-card p-6 max-md:p-4">
       <Toggle label="Allow kiosk check-in" hint="Students can be marked at a kiosk or gate scanner." checked={r.kiosk} disabled={readOnly} onChange={(v) => setR({ ...r, kiosk: v })} />
       <Toggle label="Require a reason for corrections" hint="Anyone who changes a record has to write why. It is kept in the history." checked={r.reasonRequired} disabled={readOnly} onChange={(v) => setR({ ...r, reasonRequired: v })} />
       <Toggle label="“Mark all present” is allowed" hint="The roster shortcut for students without a card or phone." checked={r.markAll} disabled={readOnly} onChange={(v) => setR({ ...r, markAll: v })} />
@@ -161,7 +161,7 @@ export function RulesTab({ cls, readOnly, onChanged }: { cls: ClassGroup; readOn
 export function SessionsTab({ cls }: { cls: ClassGroup }) {
   const { data, error, reload } = useApi(() => classSessions(cls.id), [cls.id])
   if (error) return <ErrorCard title="Couldn't load sessions" reason={error.message} onRetry={reload} />
-  if (!data) return <Skeleton className="h-48 rounded-2xl" />
+  if (!data) return <Skeleton className="h-48 rounded-card" />
   if (data.length === 0) return <EmptyState icon="calendar" title="No sessions yet" help="Sessions appear here once the class has a schedule or a teacher starts one." />
   // A table with named columns instead of "20 P · 4 L · 1 A". The date links to the records (or the live screen).
   const rate = (s: Session) => { const a = s.counts.present + s.counts.late, d = a + s.counts.absent; return d ? `${Math.round((a / d) * 100)}%` : '—' }

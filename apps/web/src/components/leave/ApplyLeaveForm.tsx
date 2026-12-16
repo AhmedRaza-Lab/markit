@@ -54,18 +54,18 @@ export function ApplyLeaveForm({ onSent, onCancel }: { onSent: () => void; onCan
   }
 
   return (
-    <form onSubmit={submit} noValidate className="flex flex-col gap-5 rounded-2xl border border-line bg-white shadow-card p-6 max-md:p-4">
+    <form onSubmit={submit} noValidate className="flex flex-col gap-5 rounded-card border border-line bg-white shadow-card p-6 max-md:p-4">
       <h2 className="text-lg font-bold">New leave request</h2>
 
       {/* Segmented control: real radio buttons, so arrow keys work */}
       <fieldset>
-        <legend className="mb-1.5 text-[13px] font-medium">Leave type</legend>
+        <legend className="mb-1.5 text-label font-medium">Leave type</legend>
         <div className="grid grid-cols-4 gap-2 max-sm:grid-cols-2">
           {LEAVE_TYPES.map((t) => (
             <label key={t.value} className="relative">
               <input type="radio" name="leave-type" value={t.value} checked={type === t.value}
                 onChange={() => setType(t.value)} className="peer sr-only" />
-              <span className="flex h-10 cursor-pointer items-center justify-center rounded-[18px] border border-chip-line bg-white text-sm font-semibold text-primary-deep transition-colors hover:bg-primary-light
+              <span className="flex h-10 cursor-pointer items-center justify-center rounded-full border border-chip-line bg-white text-sm font-semibold text-primary-deep transition-colors hover:bg-primary-light
                 peer-checked:border-primary peer-checked:bg-primary peer-checked:text-white
                 peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-focus max-md:h-11">
                 {t.short}
@@ -89,7 +89,7 @@ export function ApplyLeaveForm({ onSent, onCancel }: { onSent: () => void; onCan
       )}
 
       <div className="flex flex-col gap-1.5">
-        <label htmlFor="leave-reason" className="text-[13px] font-medium">Reason (optional)</label>
+        <label htmlFor="leave-reason" className="text-label font-medium">Reason (optional)</label>
         <textarea id="leave-reason" rows={3} value={reason} maxLength={MAX_REASON} aria-describedby="leave-reason-count"
           onChange={(e) => setReason(e.target.value)} placeholder={teacher ? 'Why do you need leave?' : 'Tell your teacher why you need leave'}
           aria-invalid={!!errors.reason}

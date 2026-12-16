@@ -16,7 +16,7 @@ export function TimingPanel({ scope, scopeId, title, readOnly, keys }: { scope: 
   const [serverErrors, setErrors] = useState<Partial<Record<TimingKey, string>>>({})
 
   if (own.error || up.error) return <ErrorCard title="Couldn't load the timing" reason={(own.error ?? up.error)!.message} onRetry={() => { own.reload(); up.reload() }} />
-  if (!own.data) return <Skeleton className="h-64 rounded-xl" />
+  if (!own.data) return <Skeleton className="h-64 rounded-panel" />
 
   async function save(fields: TimingFields) {
     try {

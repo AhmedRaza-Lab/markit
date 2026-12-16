@@ -53,7 +53,7 @@ export function ClassDrawer({ cls, onClose, onSaved }: { cls?: ClassGroup; onClo
       {admin ? (
         <ChipSelect label="Teachers" value={f.teacherIds} onChange={(v) => set({ teacherIds: v })} options={(teachers.data ?? []).map((t) => ({ value: t.id, label: t.name }))} />
       ) : (
-        <p className="rounded-xl bg-surface-muted p-3 text-[13px] text-muted">You will be the teacher of this class. An admin can add co-teachers.</p>
+        <p className="rounded-panel bg-surface-muted p-3 text-label text-muted">You will be the teacher of this class. An admin can add co-teachers.</p>
       )}
     </Drawer>
   )

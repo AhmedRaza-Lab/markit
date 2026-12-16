@@ -1,4 +1,4 @@
-// Left menu (Design System v2): dark blue gradient, logo, organization card, menu by role with a white count badge
+// Left menu (Design System v3): deep indigo gradient, logo, organization card, menu by role with a white count badge
 // on Leave requests, and the user card (avatar, name, role label, sign out) at the bottom.
 // Desktop can collapse it to a 72 px icon rail with the M symbol (remembered in this browser); the phone drawer is always full.
 import { useEffect, useState } from 'react'
@@ -87,7 +87,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       </div>
 
       {!mini && (
-        <div className="flex flex-col gap-0.5 rounded-xl bg-white/12 px-3.5 py-3">
+        <div className="flex flex-col gap-0.5 rounded-panel bg-white/12 px-3.5 py-3">
           <span className="text-xs text-on-dark">Organization</span>
           <span className="text-sm font-semibold">{user.org.name}</span>
           <span className="text-xs text-on-dark">{TYPE_LABEL[user.org.type] ?? user.org.type}</span>
@@ -104,7 +104,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
             title={mini ? labelOf(item) : undefined}
             aria-label={mini ? labelOf(item) : undefined}
             className={({ isActive }) =>
-              `relative flex h-11 items-center gap-3 rounded-[10px] text-sm transition-colors ${mini ? 'justify-center' : 'px-3'} ${
+              `relative flex h-11 items-center gap-3 rounded-control text-sm transition-colors ${mini ? 'justify-center' : 'px-3'} ${
                 isActive ? 'bg-white/20 font-semibold shadow-[inset_3px_0_0_#fff]' : 'font-medium hover:bg-white/12'
               }`
             }
@@ -115,7 +115,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
               <span className="absolute top-2 right-2.5 size-2 rounded-full bg-white" aria-label={`${pending} waiting`} />
             )}
             {!mini && item.to === '/leave' && reviewer && pending > 0 && (
-              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-[10px] bg-white px-1.5 text-xs font-bold text-primary-deep tabular-nums"
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-control bg-white px-1.5 text-xs font-bold text-primary-deep tabular-nums"
                 aria-label={`${pending} waiting`}>
                 {pending}
               </span>
@@ -127,7 +127,7 @@ export function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       {/* Fills the space between the menu and the user card with what is happening now */}
       <div className="flex flex-1 flex-col justify-end">{reviewer && !mini && <LiveNow onNavigate={onNavigate} />}</div>
 
-      <div className={`flex items-center rounded-xl bg-white/12 ${mini ? 'flex-col gap-2 py-3' : 'gap-3 p-3'}`}>
+      <div className={`flex items-center rounded-panel bg-white/12 ${mini ? 'flex-col gap-2 py-3' : 'gap-3 p-3'}`}>
         {/* The user card opens the Profile page */}
         <NavLink to="/profile" onClick={onNavigate} title={mini ? user.name : undefined}
           className={`flex min-w-0 items-center gap-3 rounded-lg ${mini ? '' : 'flex-1'}`}>
