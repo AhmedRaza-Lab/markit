@@ -62,7 +62,7 @@ export default function StaffDashboard() {
           <section aria-label="Filter roster by status" className="flex flex-wrap gap-4">
             {STATUS_ORDER.map((k) => (
               <KpiCard key={k} label={STATUS_META[k].label} dot={STATUS_META[k].dot} value={countOf(data, k)}
-                sub={k === 'NOT_YET' ? `of ${data.summary.expected} expected` : KPI_SUB[k]}
+                sub={k === 'NOT_YET' ? notYetSub(data.summary.expected) : KPI_SUB[k]}
                 pressed={filter === k} onClick={() => setFilter(filter === k ? 'ALL' : k)} />
             ))}
           </section>
@@ -86,6 +86,8 @@ export default function StaffDashboard() {
 const KPI_SUB: Record<Exclude<RosterStatus, 'NOT_YET'>, string> = {
   PRESENT: 'Checked in on time', LATE: 'Arrived after start', ABSENT: 'Recorded today', LEAVE: 'Approved leave',
 }
+// "expected" only counts classes that have started, so say so instead of "of 0 expected" before the first class
+const notYetSub = (expected: number) => (expected === 0 ? 'No class started yet' : `of ${expected} in started classes`)
 const countOf = (d: DashboardV2, k: RosterStatus) =>
   ({ PRESENT: d.summary.present, LATE: d.summary.late, ABSENT: d.summary.absent, LEAVE: d.summary.leave, NOT_YET: d.summary.notYet })[k]
 

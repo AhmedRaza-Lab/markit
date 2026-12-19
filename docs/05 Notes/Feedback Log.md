@@ -96,3 +96,7 @@ Related: [[Roadmap]], [[Design Audit]]
 - **"markit logo folder paste that into my project folder and replace the current logo with that logo … light and dark and different aspect ratio, login page home page everywhere use them … tab icon show favicon"** (2026-12-13) → Logo pack added to `apps/web/public`, one `Logo` component used in all 5 logo spots, favicon set. Details: `Dev Log/2026-12-13.md`.
 - **"login page logo is not good it kind of stretch"** (2026-12-13) → Logo keeps its own width; larger on sign-in desktop.
 - **"use the symbol logo for the collapsed sidebar"** (2026-12-13) → No collapsed mode existed; owner chose to add one. Desktop collapse to a 72 px rail with the white M symbol.
+
+## 2026-12-19
+- **"test full application before doing anything"** → Full walk-through as admin, teacher, student and kiosk; 4 issues found. Details: `Dev Log/2026-12-19.md`.
+- **"Fix all four"** → W1–W4: kiosk letter keys, kiosk exit needs the device key, dashboard "Not yet" wording, report summary labels wrap. Not committed.

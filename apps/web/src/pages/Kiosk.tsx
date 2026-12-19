@@ -9,6 +9,7 @@ import { lookupDevice } from '../api/endpoints/reports'
 import { Button } from '../components/Button'
 import { Icon } from '../components/Icon'
 import { Input } from '../components/Input'
+import { Modal } from '../components/Modal'
 import { KioskResult, outcomeText, type KioskOutcome } from '../components/kiosk/KioskResult'
 import { KioskTopBar } from '../components/kiosk/KioskTopBar'
 import { Numpad } from '../components/kiosk/Numpad'
@@ -41,6 +42,9 @@ export default function Kiosk() {
   const [left, setLeft] = useState(0)
   const [busy, setBusy] = useState(false)
   const [offline, setOffline] = useState(false)
+  const [exitOpen, setExitOpen] = useState(false) // Exit asks for the device key, so a student can't close the kiosk
+  const [exitDraft, setExitDraft] = useState('')
+  const [exitError, setExitError] = useState('')
   const input = useRef<HTMLInputElement>(null)
   const sending = useRef(false)
   const last = useRef({ token: '', at: 0 })
@@ -74,6 +78,11 @@ export default function Kiosk() {
     return () => window.removeEventListener('keydown', onKey)
   }, [key])
 
+  function closeExit() { setExitOpen(false); setExitDraft(''); setExitError(''); focusInput() }
+  function confirmExit() {
+    if (exitDraft.trim() !== key) return setExitError("That is not this kiosk's key.")
+    closeExit(); exitKiosk()
+  }
   function exitKiosk() { localStorage.removeItem(STORE_KEY); setKey(''); setDevice(null); setKeyDraft(''); setOutcome(null); setUndo(null) }
 
   const send = useCallback(async (value: string, byCode = false) => {
@@ -131,7 +140,7 @@ export default function Kiosk() {
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas">
-      <KioskTopBar onExit={exitKiosk} />
+      <KioskTopBar onExit={() => setExitOpen(true)} />
       {device && <p className="border-b border-line bg-white px-10 py-1.5 text-xs text-muted max-md:px-4">{device.name}{device.place ? ` · ${device.place}` : ''}</p>}
       {offline && (
         <div role="alert" className="flex items-center justify-between gap-4 bg-danger px-10 py-3 text-sm font-semibold text-white max-md:px-4">
@@ -165,6 +174,13 @@ export default function Kiosk() {
           {outcome && <div className="absolute inset-0 flex"><KioskResult outcome={outcome} footer={undo && 'name' in outcome ? <UndoButton undo={undo} left={left} onUndo={doUndo} /> : undefined} /></div>}
         </div>
       </main>
+
+      <Modal open={exitOpen} title="Exit kiosk?" confirmLabel="Exit kiosk" danger onConfirm={confirmExit} onClose={closeExit}>
+        <p className="mb-4">Enter the device key from Settings → Devices. Check-ins stop until the key is entered again.</p>
+        <form onSubmit={(e) => { e.preventDefault(); confirmExit() }}>
+          <Input label="Device key" type="password" autoComplete="off" value={exitDraft} onChange={(e) => { setExitDraft(e.target.value); setExitError('') }} error={exitError || undefined} />
+        </form>
+      </Modal>
 
       {/* After the 3 s panel, "Not you?" stays at the bottom until 10 s have passed */}
       {undo && !outcome && (

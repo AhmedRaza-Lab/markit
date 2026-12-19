@@ -14,18 +14,19 @@ type Stat = { label: string; value: ReactNode; note?: ReactNode; dot?: string }
 // The summary band: lead number on the left, supporting numbers on the right (2 columns on phones).
 export function ReportSummary({ label, value, badge, note, stats }: { label: string; value: ReactNode; badge?: ReactNode; note?: ReactNode; stats: Stat[] }) {
   return (
-    <section aria-label="Summary" className="grid items-center gap-6 rounded-card border border-line bg-white p-6 shadow-card max-md:p-4 lg:grid-cols-[minmax(220px,auto)_minmax(0,1fr)]">
+    <section aria-label="Summary" className="grid items-center gap-6 rounded-card border border-line bg-white p-6 shadow-card max-md:p-4 xl:grid-cols-[minmax(220px,auto)_minmax(0,1fr)]">
       <div>
         <h2 className="text-label font-semibold text-muted">{label}</h2>
         <p className="mt-1 text-5xl leading-none font-display font-semibold tracking-[-0.03em] tabular-nums max-sm:text-4xl">{value}</p>
         {(badge || note) && <div className="mt-3 flex flex-wrap items-center gap-2">{badge}{note && <span className="text-sm text-muted">{note}</span>}</div>}
       </div>
-      <dl className="grid min-w-0 grid-cols-4 gap-4 max-sm:grid-cols-2 lg:border-l lg:border-line lg:pl-6">
+      {/* Columns are at least 8.5rem wide and wrap to a new row when there is no room, so labels are never cut off */}
+      <dl className="grid min-w-0 grid-cols-[repeat(auto-fit,minmax(8.5rem,1fr))] gap-4 max-sm:grid-cols-2 xl:border-l xl:border-line xl:pl-6">
         {stats.map((s) => (
           <div key={s.label} className="min-w-0">
-            <dt className="flex items-center gap-1.5 text-label text-muted">{s.dot && <span aria-hidden className={`size-2 shrink-0 rounded-full ${s.dot}`} />}<span className="truncate">{s.label}</span></dt>
+            <dt className="flex items-center gap-1.5 text-label text-muted">{s.dot && <span aria-hidden className={`size-2 shrink-0 rounded-full ${s.dot}`} />}<span>{s.label}</span></dt>
             <dd className="mt-0.5 truncate text-2xl font-display font-semibold tabular-nums">{s.value}</dd>
-            {s.note && <dd className="truncate text-xs text-muted">{s.note}</dd>}
+            {s.note && <dd className="text-xs text-muted">{s.note}</dd>}
           </div>
         ))}
       </dl>

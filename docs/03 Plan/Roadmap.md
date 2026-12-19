@@ -148,3 +148,10 @@ Decision: [[ADR-020 Auto-end and midnight kiosk]]. Notes: Dev Log 2026-12-13.
 - [ ] Owner hand tests: phone camera, USB scanner, printing and downloads, the new Reports overview and the new colours on every page in a browser
 - [ ] Update the Figma file to the v3 colours and fonts
 - [ ] Owner review, then the owner merges
+
+## Full app walk-through fixes, on `main` (2026-12-19)
+Notes: Dev Log 2026-12-19.
+- [x] W1 Kiosk keypad has an ABC page (A–Z and "-"), so IDs like TEST-004 can be typed on a touch-only kiosk
+- [x] W2 Exit kiosk asks for the device key, so a student at the gate can't close it
+- [x] W3 Dashboard "Not yet" says "No class started yet" / "of N in started classes" instead of "of 0 expected"
+- [x] W4 Reports summary band: stat labels wrap instead of being cut off; band stacks below 1280 px
